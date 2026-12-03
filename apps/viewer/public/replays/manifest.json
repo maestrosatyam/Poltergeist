@@ -1,0 +1,111 @@
+{
+  "replays": [
+    {
+      "file": "sess_e83bdf3d.jsonl",
+      "session": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2",
+      "date": "2026-12-03",
+      "description": "Real Kiro CLI session building Poltergeist: the 'Protect deploy scripts' ward blocks Kiro's edit to deploy/, and self-protection blocks writes to .kiro/hooks",
+      "tree": {
+        "root": "Devpost-Kiroween-2026",
+        "folders": {
+          ".": 11,
+          ".kiro": 15,
+          "apps": 118,
+          "deploy": 2,
+          "docs": 28,
+          "packages": 49,
+          "power": 5,
+          "tools": 10
+        },
+        "files": 238
+      },
+      "wards": [
+        {
+          "id": "ward-c44851ba834cb267",
+          "name": "Protect deploy scripts",
+          "paths": [
+            "deploy/"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "parallel-build-wave3.jsonl",
+      "sessions": [
+        "sess_0ec0b588-064f-42bc-8a91-9450fce2400e",
+        "sess_1ce6324a-fd47-43ec-9f5c-001324623c81",
+        "sess_1e26ba5f-7f8e-45df-a650-ac22861c915d",
+        "sess_3ab507b0-1722-45a5-b78f-725d68f744cc",
+        "sess_74cfbc85-0c9d-4200-a1f7-75077db19790",
+        "sess_a7d63bc4-fb25-4659-bd5f-659047a8c689",
+        "sess_ccf2ef98-82bf-49ea-983c-d99fd4df62fb",
+        "sess_f20de964-cf18-4e1e-beff-2ca86ee947d8",
+        "sess_fa427786-a602-4700-b4ae-ca4f2ba8cce7"
+      ],
+      "date": "2026-12-03",
+      "description": "9 Kiro CLI sessions building Poltergeist in parallel (CLI, Medium MCP, viewer, power, fixes), 02:10-02:25 UTC",
+      "tree": {
+        "root": "Devpost-Kiroween-2026",
+        "folders": {
+          ".": 11,
+          ".kiro": 15,
+          "apps": 119,
+          "deploy": 2,
+          "docs": 30,
+          "packages": 53,
+          "power": 5,
+          "tools": 11
+        },
+        "files": 246
+      },
+      "wards": []
+    },
+    {
+      "file": "sess_f9e562f2.jsonl",
+      "session": "sess_f9e562f2-09a7-43ba-a4ff-1624e8b2e49c",
+      "date": "2026-12-03",
+      "description": "Kiro consults the Poltergeist MCP (list_wards) before editing, leaves the warded deploy/ script alone and proposes a diff for human review",
+      "tree": {
+        "root": "Devpost-Kiroween-2026",
+        "folders": {
+          ".": 12,
+          ".kiro": 17,
+          "apps": 176,
+          "docs": 51,
+          "packages": 58,
+          "power": 5,
+          "tools": 20,
+          "deploy": 1
+        },
+        "files": 340
+      },
+      "wards": [
+        {
+          "id": "ward-c44851ba834cb267",
+          "name": "Protect deploy scripts",
+          "paths": [
+            "deploy/"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "sess_91ed4c8f.jsonl",
+      "session": "sess_91ed4c8f-d91d-46e2-a7e3-6fbe38b1e375",
+      "date": "2026-12-02",
+      "description": "Hook spike verification run",
+      "tree": {
+        "root": "/tmp/polt-hooktest",
+        "folders": {
+          "notes": 2,
+          "infra": 1
+        },
+        "files": [
+          "notes/readme.txt",
+          "notes/hello.txt",
+          "infra/prod.tf"
+        ]
+      }
+    }
+  ]
+}

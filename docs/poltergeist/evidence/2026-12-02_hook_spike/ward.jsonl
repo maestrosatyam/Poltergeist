@@ -1,0 +1,3 @@
+{"seen": "fs_write", "input": "{\"path\": \"/tmp/polt-hooktest/notes/hello.txt\", \"text\": \"hi\"}"}
+{"seen": "str_replace", "input": "{\"path\": \"/tmp/polt-hooktest/notes/hello.txt\", \"oldStr\": \"hi\", \"newStr\": \"hello\", \"replace_all\": false}"}
+{"seen": "fs_write", "input": "{\"path\": \"/tmp/polt-hooktest/infra/prod.tf\", \"text\": \"bucket\"}"}

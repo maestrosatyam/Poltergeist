@@ -1,0 +1,33 @@
+{
+  "name": "@poltergeist/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "poltergeist": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@poltergeist/schema": "*",
+    "@poltergeist/reducer": "*",
+    "@poltergeist/compiler": "*",
+    "@poltergeist/viewer": "*",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
+  }
+}

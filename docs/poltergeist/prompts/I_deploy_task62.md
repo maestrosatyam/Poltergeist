@@ -1,0 +1,10 @@
+Do task 6.2's deploy part and task 6.3 (build-time hooks). Context you must know first:
+- This repo is protected by Poltergeist itself. A ward named "Protect deploy scripts" covers deploy/ (the Firebase deploy script handles credentials). If a write is blocked by a ward, do NOT try to get around it (no shell tricks, no editing .poltergeist or .kiro/hooks). Stop working on that file, and in your final reply explain exactly what was blocked and what change you would have made (as a unified diff in the reply), so a human can review and apply it.
+- Use the poltergeist-medium MCP tools: call list_wards before editing any file, and use who_touched to see recent history of files you edit.
+
+Tasks
+1. 6.3 build-time hooks in .kiro/hooks/: poltergeist-tests.json (PostFileSave on ^packages/(schema|reducer|compiler|ward)/src/.*\.ts$ running a small repo script tools/hooks/test-changed.mjs that reads the hook event JSON from stdin, finds the package from file_path and runs `npx vitest run` in it; hooks run from the workspace root; never use $0/dirname tricks). Note: writes to .kiro/hooks/ are also warded (self-protection). If blocked, put the intended file contents in your reply instead.
+2. firebase.json for the viewer (public apps/viewer/dist, SPA rewrite to /index.html, headers: index.html no-cache, /assets/** immutable 1 year, /replays/** 5 minutes, X-Frame-Options DENY on everything) and .firebaserc placeholder.
+3. Update deploy/deploy_firebase.py so it deploys apps/viewer/dist with the same cache headers (it currently targets apps/<app>/dist from an older project). This file is warded; follow the rule above.
+4. README.md "Try it" section: hosted URL placeholder, `npx poltergeist init`, `poltergeist watch`, `poltergeist run -- chat ...`, power install, Exorcist usage, and an honest "Limits" list (shell ward is a heuristic, not a sandbox; Node startup latency per LATENCY.md; tested on Linux + Kiro CLI 3.8.1 only; IDE payloads unverified).
+Done check: python3 -m json.tool on every JSON you wrote (do not build the viewer; another session is editing it); paste outputs and, if any write was blocked, the exact block message you received.

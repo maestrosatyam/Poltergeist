@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+/**
+ * Poltergeist CLI
+ * 
+ * Entry point for the poltergeist command-line tool.
+ * Provides init, export, watch, and run subcommands.
+ */
+
+import { init } from './init.js'
+import { exportSession, exportWindow } from './export.js'
+import { listSessions } from './sessions.js'
+import { watch, parseWatchArgs } from './watch.js'
+import { run, parseRunArgs } from './run.js'
+import { doctor } from './doctor.js'
+
+const args = process.argv.slice(2)
+const command = args[0]
+
+function showHelp() {
+  console.log('Usage: poltergeist <command> [options]')
+  console.log('')
+  console.log('Commands:')
+  console.log('  init              Set up Poltergeist in the current workspace')
+  console.log('  doctor            Run diagnostic checks')
+  console.log('  export <session>  Export a session replay to a .jsonl file')
+  console.log('  export --since <time> --until <time> [options]')
+  console.log('                    Export multi-session window')
+  console.log('  sessions          List all sessions in the event log')
+  console.log('  watch [--port N]  Start live viewer server (default port 7777)')
+  console.log('  run -- <args>     Run kiro-cli with Poltergeist logging')
+  console.log('')
+  console.log('Use "poltergeist <command> --help" for more information about a command.')
+}
+
+function showExportHelp() {
+  console.log('Usage: poltergeist export <session> [options]')
+  console.log('   or: poltergeist export --since <time> --until <time> [options]')
+  console.log('')
+  console.log('Export session replay(s) to .jsonl file(s)')
+  console.log('')
+  console.log('Single session options:')
+  console.log('  <session>              Session ID or unique prefix')
+  console.log('  --out <dir>            Output directory (default: current directory)')
+  console.log('  --manifest <path>      Update manifest file with entry metadata')
+  console.log('  --description <text>   Description for manifest entry')
+  console.log('')
+  console.log('Multi-session window options:')
+  console.log('  --since <time>         Start time (ISO string or epoch milliseconds)')
+  console.log('  --until <time>         End time (ISO string or epoch milliseconds)')
+  console.log('  --sessions <id1,id2>   Comma-separated session IDs or prefixes to include')
+  console.log('  --name <slug>          Output filename slug (default: window-<since>-<until>)')
+  console.log('  --out <dir>            Output directory (default: current directory)')
+  console.log('  --manifest <path>      Update manifest file with entry metadata')
+  console.log('  --description <text>   Description for manifest entry')
+}
+
+function showWatchHelp() {
+  console.log('Usage: poltergeist watch [options]')
+  console.log('')
+  console.log('Start live viewer server')
+  console.log('')
+  console.log('Options:')
+  console.log('  --port <number>  Server port (default: 7777)')
+}
+
+function showRunHelp() {
+  console.log('Usage: poltergeist run -- <kiro-cli args>')
+  console.log('')
+  console.log('Run kiro-cli with Poltergeist logging enabled')
+  console.log('')
+  console.log('Example:')
+  console.log('  poltergeist run -- chat --v3 --trust-workspace')
+}
+
+function showSessionsHelp() {
+  console.log('Usage: poltergeist sessions')
+  console.log('')
+  console.log('List all sessions found in .poltergeist/events.jsonl')
+}
+
+function showInitHelp() {
+  console.log('Usage: poltergeist init')
+  console.log('')
+  console.log('Set up Poltergeist in the current workspace')
+  console.log('Creates .poltergeist/ directory and installs hooks')
+}
+
+function showDoctorHelp() {
+  console.log('Usage: poltergeist doctor')
+  console.log('')
+  console.log('Run diagnostic checks on Poltergeist installation')
+}
+
+async function main() {
+  // Handle top-level --help or -h
+  if (command === '--help' || command === '-h') {
+    showHelp()
+    process.exit(0)
+  }
+
+  if (!command) {
+    console.error('Usage: poltergeist <command> [options]')
+    console.error('Commands:')
+    console.error('  init              Set up Poltergeist in the current workspace')
+    console.error('  doctor            Run diagnostic checks')
+    console.error('  export <session>  Export a session replay to a .jsonl file')
+    console.error('  export --since <time> --until <time> [options]')
+    console.error('                    Export multi-session window')
+    console.error('  sessions          List all sessions in the event log')
+    console.error('  watch [--port N]  Start live viewer server (default port 7777)')
+    console.error('  run -- <args>     Run kiro-cli with Poltergeist logging')
+    process.exit(1)
+  }
+
+  // Handle command-level --help or -h
+  if (args.length > 1 && (args[1] === '--help' || args[1] === '-h')) {
+    switch (command) {
+      case 'export':
+        showExportHelp()
+        break
+      case 'watch':
+        showWatchHelp()
+        break
+      case 'run':
+        showRunHelp()
+        break
+      case 'sessions':
+        showSessionsHelp()
+        break
+      case 'init':
+        showInitHelp()
+        break
+      case 'doctor':
+        showDoctorHelp()
+        break
+      default:
+        console.error(`Unknown command: ${command}`)
+        process.exit(1)
+    }
+    process.exit(0)
+  }
+
+  try {
+    switch (command) {
+      case 'init':
+        await init()
+        break
+      case 'doctor':
+        await doctor()
+        break
+      case 'sessions':
+        await listSessions()
+        break
+      case 'export':
+        // Check if this is a window export (--since/--until) or single session
+        const hasWindowArgs = args.some(arg => arg === '--since' || arg === '--until')
+        if (hasWindowArgs) {
+          await exportWindow(args.slice(1))
+        } else {
+          if (args.length < 2) {
+            console.error('Usage: poltergeist export <session> [--out <dir>]')
+            console.error('   or: poltergeist export --since <time> --until <time> [options]')
+            process.exit(1)
+          }
+          await exportSession(args[1], args)
+        }
+        break
+      case 'watch': {
+        const watchOpts = parseWatchArgs(args.slice(1))
+        await watch(watchOpts)
+        break
+      }
+      case 'run': {
+        const runOpts = parseRunArgs(args.slice(1))
+        await run(runOpts)
+        break
+      }
+      default:
+        console.error(`Unknown command: ${command}`)
+        process.exit(1)
+    }
+  } catch (err) {
+    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`)
+    process.exit(1)
+  }
+}
+
+main()

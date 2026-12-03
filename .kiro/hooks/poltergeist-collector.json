@@ -1,0 +1,98 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "poltergeist-sessionstart",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js SessionStart"
+      }
+    },
+    {
+      "name": "poltergeist-userpromptsubmit",
+      "trigger": "UserPromptSubmit",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js UserPromptSubmit"
+      }
+    },
+    {
+      "name": "poltergeist-pretooluse",
+      "trigger": "PreToolUse",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js PreToolUse"
+      },
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-posttooluse",
+      "trigger": "PostToolUse",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js PostToolUse"
+      },
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-postfilecreate",
+      "trigger": "PostFileCreate",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js PostFileCreate"
+      },
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-postfilesave",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js PostFileSave"
+      },
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-postfiledelete",
+      "trigger": "PostFileDelete",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js PostFileDelete"
+      },
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-subagentstop",
+      "trigger": "SubagentStop",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js SubagentStop"
+      }
+    },
+    {
+      "name": "poltergeist-stop",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js Stop"
+      }
+    },
+    {
+      "name": "poltergeist-pretaskexec",
+      "trigger": "PreTaskExec",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js PreTaskExec"
+      }
+    },
+    {
+      "name": "poltergeist-posttaskexec",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/collector/dist/index.js PostTaskExec"
+      }
+    }
+  ]
+}

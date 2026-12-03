@@ -1,0 +1,13 @@
+Implement task 5.1 (Draw a Ward UI) and task 6.1 (accessibility pass) in apps/viewer only, building on the existing viewer (read apps/viewer/src first; keep its structure). Requirements 21 and 17; design.md "Viewer Scene Graph", "Watch Server API".
+
+Draw a ward (the product's primary action, must feel effortless):
+- Rooms are selectable by click and by keyboard (a room list in the side panel with checkboxes mirrors the 3D selection). Selected rooms get a pale yellow outline.
+- A "Draw a ward" button is always visible in the control bar. It opens an accessible <dialog> (focus trapped, Esc closes, labelled) asking for a ward name (default suggestion from the room names) and listing the selected paths.
+- On confirm: the salt circle animates in on each warded room floor (a white ring drawn clockwise over ~0.8 s, faint rune glyphs, gentle glow; instant under prefers-reduced-motion).
+- Live mode (page served by `poltergeist watch`, detected by GET /api/health or the presence of window.__POLTERGEIST_LIVE__ set by the server): POST /api/wards with JSON { name, paths } and header X-Poltergeist-Token taken from a <meta name="poltergeist-token"> the server injects. On success show "Ward drawn. Agents can no longer write to <paths>." On failure show a ghost-voice error that says what to do next.
+- Hosted replay mode (no server): build wards.json and the Kiro hook file in the browser with compileAllWards from @poltergeist/compiler (ward ids are generated slugs ^[a-z0-9-]{1,40}$), offer both as downloads, and show three copy-paste install steps (save to .poltergeist/wards.json and .kiro/hooks/poltergeist-wards.json, or run `npx poltergeist init`). Copy buttons work by keyboard.
+- A "Try it" nudge for first-time visitors: after the bundled replay finishes, a small ghost tooltip points at the Draw a ward button ("Don't want ghosts in infra/? Draw a ward."). Dismissible, shown once (localStorage).
+
+Accessibility (6.1): everything in Requirement 17. Run axe-core against the built page (add `axe-core` usage through a vitest + jsdom test or a small script using the already-installed packages; if axe-core is not installed, write the checks you can without new dependencies and list what remains). No flashing above 3 Hz. At <= 360 px the 3D canvas is hidden and the event log is the main view; the Draw a ward flow still works there via the room list.
+
+Done check: cd apps/viewer && npx vitest run && npx tsc --noEmit -p . && npx vite build. Paste output. Touch only apps/viewer and the 5.1/6.1 checkboxes in tasks.md. Do not run npm install; if you truly need a dependency (e.g. axe-core), stop and name it.

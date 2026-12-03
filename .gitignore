@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.poltergeist/*
+!.poltergeist/wards.json
+__pycache__/
+docs/poltergeist/release/video/narration/*.wav
+Kiroween_Handoff.zip
+packages/*/.poltergeist/
+apps/*/.poltergeist/

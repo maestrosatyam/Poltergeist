@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "poltergeist-no-self-kill",
+      "description": "Block pattern-based process kills that can kill the Kiro agent itself",
+      "trigger": "PreToolUse",
+      "matcher": "execute_bash",
+      "action": { "type": "command", "command": "node tools/hooks/no-self-kill.mjs" },
+      "timeout": 10
+    }
+  ]
+}

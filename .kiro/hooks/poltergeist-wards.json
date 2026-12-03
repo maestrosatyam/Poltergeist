@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "poltergeist-ward-all",
+      "trigger": "PreToolUse",
+      "matcher": "^(fs_write|fs_append|str_replace|delete_file|execute_bash)$",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/@poltergeist/ward/dist/bin.js --all"
+      },
+      "timeout": 10000
+    }
+  ]
+}

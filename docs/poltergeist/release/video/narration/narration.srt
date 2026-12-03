@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:04,032
+This ghost is a Kiro agent, working in my repo right now.
+
+2
+00:00:04,632 --> 00:00:08,749
+I don't want it touching my deploy scripts. So I draw a ward.
+
+3
+00:00:09,349 --> 00:00:14,491
+Its next write is stopped. Kiro is told why, and stops to ask me instead.
+
+4
+00:00:15,091 --> 00:00:22,536
+Agents now run for an hour, in parallel, unattended. Afterwards you get a diff. You can't see where they went.
+
+5
+00:00:23,136 --> 00:00:34,037
+Poltergeist records every agent action through Kiro hooks, and replays it. These are the nine Kiro sessions that built Poltergeist, working at the same time.
+
+6
+00:00:34,637 --> 00:00:42,872
+A ward is not a picture. It compiles to a real Kiro pre-tool-use hook, and it is tested to block before it is saved.
+
+7
+00:00:43,472 --> 00:00:56,720
+Built with Kiro: a spec in spec mode, steering, hooks that recorded the whole build, an MCP server Kiro used to check wards before editing, a custom agent, and property-based tests.
+
+8
+00:00:57,320 --> 00:01:04,296
+When Kiro's work needed checking, we wrote gates it could not edit, and hooks that stop it from hurting itself.
+
+9
+00:01:04,896 --> 00:01:08,139
+Poltergeist. Open source. Try the live demo.

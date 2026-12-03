@@ -1,0 +1,1 @@
+Ad-hoc test scripts Kiro wrote into tools/ during the hardening sessions (J, J2), moved here on 2026-12-04 (only the checkout path was replaced with `<repo>`). Nothing ran them. Their checks are covered by `tools/acceptance/`.

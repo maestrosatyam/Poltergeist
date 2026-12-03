@@ -1,0 +1,14 @@
+Final viewer pass on apps/viewer (only). Thermal rule (.kiro/steering/thermal.md): builds, e2e and screenshot scripts through `bash tools/heavy.sh <cmd>`, one at a time; stop servers by PID file (pattern kills are blocked by a hook). You can view images; open the screenshots you take.
+
+reviewer measurements on the current build (headless Chromium, SwiftShader, 2 cores):
+- tools/visual-check/fps.mjs reports 2.2 fps, and Playwright screenshots time out after 30 s. Software rendering is slow anyway, but the scene is too heavy for weak integrated GPUs judges may use.
+- Room labels still overlap (.kiro over docs, tools under power) despite the de-collision code.
+- Rooms come out as long thin strips, so the mansion reads as rows of slabs.
+- /tmp/vdw/1-loaded.png shows the current look; open it.
+
+Do:
+1. Performance budget: at most 8 real-time lights in the scene at once (room light pools become emissive floor decals or a single shared light per room only when a ghost is in it); only the moon light casts shadows (shadow map 1024); bloom at half resolution; renderer.setPixelRatio(min(devicePixelRatio, 1.5)); merge/instance static props and walls (InstancedMesh or BufferGeometryUtils.mergeGeometries); no per-frame allocations. Adaptive quality: measure fps over 2 s; if < 30, drop bloom, then shadows, then the pixel ratio to 1, and show a small "Low-power mode" toggle (also manual). Expose fps and qualityLevel in window.__POLTERGEIST__.state(). Target under SwiftShader/2 cores: >= 8 fps at 1024x640 with the default replay (measure with tools/visual-check/fps.mjs and report before/after).
+2. Labels: compute label screen rects once per frame from projected anchors, sort by priority (touched files, then name), place greedily with vertical offsets, hide those that still collide (show on hover/focus and in the Rooms panel). Assert in e2e: no two visible label rects intersect (use getBoundingClientRect on the label elements).
+3. Layout: use a squarified treemap that keeps room aspect ratios <= 2.2 (pad rooms, minimum room size 3x3 units), so rooms look like rooms, not corridors; keep the doorway gaps and the garden ring.
+4. Keep everything that works (ward circles, self-protection labelling, ghosts, log, Rooms panel, Draw a ward).
+Gates (run each through tools/heavy.sh): cd apps/viewer && npx vitest run && npx tsc --noEmit -p . && npx vite build; start preview on a free port (PID file), then node ../../tools/visual-check/fps.mjs <url> (report fps) and node ../../tools/acceptance/viewer-draw-ward.mjs <url> /tmp/f7-ward (must show: draw button visible, dialog visible after selecting the deploy room, two download links whose hook file has "version":"v1" and a command starting with "node node_modules/@poltergeist/ward/dist/bin.js"); fix the viewer if that script fails (you may raise its timeouts but not weaken its checks). Paste outputs and final screenshot paths. Do not run npm install.

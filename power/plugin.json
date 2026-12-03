@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "poltergeist",
+  "version": "1.0.0",
+  "description": "Record Kiro agent activity with hooks and wards, replay sessions in a haunted mansion viewer, and enforce file protection boundaries",
+  "author": {
+    "name": "Poltergeist team"
+  },
+  "keywords": [
+    "poltergeist",
+    "kiro",
+    "hooks",
+    "agents",
+    "wards",
+    "monitoring",
+    "replay",
+    "session",
+    "audit",
+    "protection"
+  ],
+  "homepage": "https://github.com/maestrosatyam/Devpost-Kiroween-2026",
+  "repository": "https://github.com/maestrosatyam/Devpost-Kiroween-2026",
+  "license": "MIT"
+}

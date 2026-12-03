@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "wards": [
+    {
+      "id": "ward-c44851ba834cb267",
+      "name": "Protect deploy scripts",
+      "paths": [
+        "deploy/"
+      ]
+    }
+  ]
+}

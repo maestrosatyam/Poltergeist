@@ -1,0 +1,30 @@
+{
+  "name": "@poltergeist/viewer",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./package.json",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "node e2e/viewer.e2e.mjs"
+  },
+  "dependencies": {
+    "@poltergeist/compiler": "*",
+    "@poltergeist/reducer": "*",
+    "@poltergeist/schema": "*",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.3.3",
+    "vite": "^8.4.1",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "character-ghost": {
+    "file": "character-ghost.png",
+    "anchor": {
+      "x": 128,
+      "y": 96
+    }
+  },
+  "stone-wall": {
+    "file": "stone-wall.png",
+    "anchor": {
+      "x": 128,
+      "y": 104
+    }
+  },
+  "stone-wall-column": {
+    "file": "stone-wall-column.png",
+    "anchor": {
+      "x": 128,
+      "y": 103
+    }
+  },
+  "brick-wall": {
+    "file": "brick-wall.png",
+    "anchor": {
+      "x": 128,
+      "y": 103
+    }
+  },
+  "pillar-small": {
+    "file": "pillar-small.png",
+    "anchor": {
+      "x": 128,
+      "y": 131
+    }
+  },
+  "column-large": {
+    "file": "column-large.png",
+    "anchor": {
+      "x": 128,
+      "y": 133
+    }
+  },
+  "candle": {
+    "file": "candle.png",
+    "anchor": {
+      "x": 128,
+      "y": 102
+    }
+  },
+  "candle-multiple": {
+    "file": "candle-multiple.png",
+    "anchor": {
+      "x": 128,
+      "y": 90
+    }
+  },
+  "lantern-candle": {
+    "file": "lantern-candle.png",
+    "anchor": {
+      "x": 128,
+      "y": 108
+    }
+  },
+  "fire-basket": {
+    "file": "fire-basket.png",
+    "anchor": {
+      "x": 128,
+      "y": 87
+    }
+  },
+  "altar-stone": {
+    "file": "altar-stone.png",
+    "anchor": {
+      "x": 128,
+      "y": 101
+    }
+  },
+  "coffin": {
+    "file": "coffin.png",
+    "anchor": {
+      "x": 128,
+      "y": 97
+    }
+  },
+  "coffin-old": {
+    "file": "coffin-old.png",
+    "anchor": {
+      "x": 128,
+      "y": 95
+    }
+  },
+  "urn-round": {
+    "file": "urn-round.png",
+    "anchor": {
+      "x": 128,
+      "y": 105
+    }
+  },
+  "urn-square": {
+    "file": "urn-square.png",
+    "anchor": {
+      "x": 128,
+      "y": 105
+    }
+  },
+  "bench": {
+    "file": "bench.png",
+    "anchor": {
+      "x": 128,
+      "y": 103
+    }
+  },
+  "gravestone-round": {
+    "file": "gravestone-round.png",
+    "anchor": {
+      "x": 128,
+      "y": 127
+    }
+  },
+  "gravestone-cross": {
+    "file": "gravestone-cross.png",
+    "anchor": {
+      "x": 128,
+      "y": 140
+    }
+  },
+  "gravestone-decorative": {
+    "file": "gravestone-decorative.png",
+    "anchor": {
+      "x": 128,
+      "y": 128
+    }
+  },
+  "grave": {
+    "file": "grave.png",
+    "anchor": {
+      "x": 128,
+      "y": 95
+    }
+  },
+  "pine-crooked": {
+    "file": "pine-crooked.png",
+    "anchor": {
+      "x": 128,
+      "y": 139
+    }
+  },
+  "pumpkin-carved": {
+    "file": "pumpkin-carved.png",
+    "anchor": {
+      "x": 128,
+      "y": 90
+    }
+  },
+  "lightpost-single": {
+    "file": "lightpost-single.png",
+    "anchor": {
+      "x": 128,
+      "y": 141
+    }
+  },
+  "iron-fence": {
+    "file": "iron-fence.png",
+    "anchor": {
+      "x": 128,
+      "y": 111
+    }
+  },
+  "iron-fence-border-gate": {
+    "file": "iron-fence-border-gate.png",
+    "anchor": {
+      "x": 128,
+      "y": 106
+    }
+  },
+  "rocks": {
+    "file": "rocks.png",
+    "anchor": {
+      "x": 128,
+      "y": 97
+    }
+  },
+  "crypt-small": {
+    "file": "crypt-small.png",
+    "anchor": {
+      "x": 128,
+      "y": 103
+    }
+  },
+  "crypt-large": {
+    "file": "crypt-large.png",
+    "anchor": {
+      "x": 128,
+      "y": 127
+    }
+  }
+}

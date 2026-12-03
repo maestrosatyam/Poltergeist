@@ -1,0 +1,150 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "poltergeist-bootstrap-SessionStart",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py SessionStart"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-UserPromptSubmit",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "UserPromptSubmit",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py UserPromptSubmit"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-PreToolUse",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PreToolUse",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PreToolUse"
+      },
+      "timeout": 10,
+      "matcher": "*"
+    },
+    {
+      "name": "poltergeist-bootstrap-PostToolUse",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PostToolUse",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PostToolUse"
+      },
+      "timeout": 10,
+      "matcher": "*"
+    },
+    {
+      "name": "poltergeist-bootstrap-Stop",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py Stop"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-SubagentStop",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "SubagentStop",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py SubagentStop"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-SessionEnd",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "SessionEnd",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py SessionEnd"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-PostFileCreate",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PostFileCreate",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PostFileCreate"
+      },
+      "timeout": 10,
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-bootstrap-PostFileSave",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PostFileSave"
+      },
+      "timeout": 10,
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-bootstrap-PostFileDelete",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PostFileDelete",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PostFileDelete"
+      },
+      "timeout": 10,
+      "matcher": ".*"
+    },
+    {
+      "name": "poltergeist-bootstrap-PreTaskExec",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PreTaskExec",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PreTaskExec"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-PostTaskExec",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PostTaskExec"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-PreCompact",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PreCompact",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PreCompact"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "poltergeist-bootstrap-PostCompact",
+      "description": "Record agent activity for Poltergeist replays (bootstrap logger)",
+      "trigger": "PostCompact",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/bootstrap-logger/log.py PostCompact"
+      },
+      "timeout": 10
+    }
+  ]
+}

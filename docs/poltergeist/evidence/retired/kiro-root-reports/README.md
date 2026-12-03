@@ -1,0 +1,1 @@
+Reports Kiro wrote to the repo root during sessions on 2026-12-03, moved here unedited. They are Kiro's own claims (for example "production-ready"), not verified results; our gates and `tools/acceptance/release-check.sh` are the record of what was checked.

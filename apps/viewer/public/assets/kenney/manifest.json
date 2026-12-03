@@ -1,0 +1,22 @@
+{
+  "models": [
+    "character-ghost.glb",
+    "stone-wall.glb",
+    "stone-wall-curve.glb",
+    "coffin.glb",
+    "coffin-old.glb",
+    "candle.glb",
+    "candle-multiple.glb",
+    "altar-stone.glb",
+    "gravestone-decorative.glb",
+    "gravestone-cross.glb",
+    "iron-fence-bar.glb",
+    "pine-crooked.glb",
+    "pumpkin-carved.glb",
+    "lightpost-single.glb"
+  ],
+  "textures": [
+    "Textures/colormap.png"
+  ],
+  "license": "CC0 - Kenney Graveyard Kit"
+}

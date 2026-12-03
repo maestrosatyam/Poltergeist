@@ -1,0 +1,128 @@
+{
+ "version": "v1",
+ "hooks": [
+  {
+   "name": "log-SessionStart",
+   "trigger": "SessionStart",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py SessionStart"
+   },
+   "timeout": 10
+  },
+  {
+   "name": "log-UserPromptSubmit",
+   "trigger": "UserPromptSubmit",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py UserPromptSubmit"
+   },
+   "timeout": 10
+  },
+  {
+   "name": "log-PreToolUse",
+   "trigger": "PreToolUse",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py PreToolUse"
+   },
+   "timeout": 10,
+   "matcher": "*"
+  },
+  {
+   "name": "log-PostToolUse",
+   "trigger": "PostToolUse",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py PostToolUse"
+   },
+   "timeout": 10,
+   "matcher": "*"
+  },
+  {
+   "name": "log-Stop",
+   "trigger": "Stop",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py Stop"
+   },
+   "timeout": 10
+  },
+  {
+   "name": "log-SubagentStop",
+   "trigger": "SubagentStop",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py SubagentStop"
+   },
+   "timeout": 10
+  },
+  {
+   "name": "log-SessionEnd",
+   "trigger": "SessionEnd",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py SessionEnd"
+   },
+   "timeout": 10
+  },
+  {
+   "name": "log-PostFileCreate",
+   "trigger": "PostFileCreate",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py PostFileCreate"
+   },
+   "timeout": 10,
+   "matcher": ".*"
+  },
+  {
+   "name": "log-PostFileSave",
+   "trigger": "PostFileSave",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py PostFileSave"
+   },
+   "timeout": 10,
+   "matcher": ".*"
+  },
+  {
+   "name": "log-PostFileDelete",
+   "trigger": "PostFileDelete",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py PostFileDelete"
+   },
+   "timeout": 10,
+   "matcher": ".*"
+  },
+  {
+   "name": "log-PreTaskExec",
+   "trigger": "PreTaskExec",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py PreTaskExec"
+   },
+   "timeout": 10
+  },
+  {
+   "name": "log-PostTaskExec",
+   "trigger": "PostTaskExec",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/log.py PostTaskExec"
+   },
+   "timeout": 10
+  },
+  {
+   "name": "ward-infra",
+   "trigger": "PreToolUse",
+   "matcher": "^(fs_write|fs_append|str_replace|delete_file)$",
+   "action": {
+    "type": "command",
+    "command": "python3 /tmp/polt-hooktest/ward.py"
+   },
+   "timeout": 10
+  }
+ ]
+}

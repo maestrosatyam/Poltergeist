@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "poltergeist-tests-on-save",
+      "description": "Run the changed package's vitest suite when an agent saves a source file in a pure-function package",
+      "trigger": "PostFileSave",
+      "matcher": "packages/(schema|reducer|compiler|ward)/src/.*\\.ts$",
+      "action": { "type": "command", "command": "node tools/hooks/test-changed.mjs" },
+      "timeout": 120
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "poltergeist-medium": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["packages/medium-mcp/dist/cli.js"],
+      "env": {
+        "POLTERGEIST_ROOT": "."
+      }
+    }
+  }
+}

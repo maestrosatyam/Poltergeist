@@ -1,0 +1,25 @@
+{
+  "name": "poltergeist",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "fast-check": "^4.11.0",
+    "playwright": "^1.65.2",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0"
+  },
+  "scripts": {
+    "build": "npm run build -w packages/schema && npm run build -w packages/collector && npm run build -w packages/ward && npm run build -w packages/compiler && npm run build -w packages/reducer && npm run build -w packages/medium-mcp && npm run build -w packages/cli && npm run build -w apps/viewer",
+    "test": "npm run test --workspaces --if-present",
+    "acceptance": "tools/ward-acceptance.sh && tools/acceptance/hooks-block.sh && tools/acceptance/watch-exactly-once.sh",
+    "e2e": "npm run e2e -w apps/viewer",
+    "doctor": "node packages/cli/dist/index.js doctor",
+    "deploy": "npm run build -w apps/viewer && echo \"\\nTo deploy, run:\\n  python3 deploy/deploy_firebase.py <project> <site-id> apps/viewer/dist\""
+  }
+}
