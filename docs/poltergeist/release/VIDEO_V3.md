@@ -35,3 +35,4 @@ About 230 words of narration. Generate with `tools/video/narrate.py` after editi
 
 - The owner draws the ward and clicks "Allow this write once" on camera (1:15). The bundled replay's approval was given by us as a stand-in; the film should show a real person approving.
 - The 9-agent shot (1:30): in some frames two ghosts in neighbouring rooms overlap; pick a take where they don't.
+- Record the hosted shots in a fresh browser profile (or clear the site's data): the viewer remembers `poltergeist-onboarding-seen`, and the welcome card with "Watch it try to edit deploy/" only shows the first time.
