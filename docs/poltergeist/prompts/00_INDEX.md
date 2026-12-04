@@ -61,6 +61,10 @@ Every headless Kiro session that built Poltergeist was started by we with a narr
 | YY phone legibility | 12-04 | YY_phone_labels.md | main model |
 | ZZ interpreters reading their program from stdin (re-probe) | 12-04 | ZZ_stdin_interpreters.md | main model |
 | AAA stdin programs judged by the paths they mention; sed -n / awk read-only (re-probe 2) | 12-04 | AAA_stdin_rule.md | main model |
+| Film takes (real sessions in demo copies; take 3: the agent tried seven routes around the ward) | 12-04 | prompts inside `tools/video/film-live.mjs` | main model (via `poltergeist run`) |
+| BBB keyboard shortcuts stealing keys | 12-04 | BBB_keyboard_shortcuts.md | main model |
+| CCC agent-run ward rm; approval for self-protection blocks | 12-04 | CCC_ward_rm_approval.md | main model |
+| DDD git reverts, all of .kiro/, agent-run init, ward rm fail-open | 12-04 | DDD_disarm_routes.md | main model |
 | Probes (MCP use, vision, hook firing, Exorcist, self-kill guard) | 12-03 | inline one-liners; see evidence/ | various |
 
 Credits per session: first line of `.poltergeist/runs/<name>.log` and the `metadata` events of each ACP stream in `.poltergeist/acp/` (git-ignored; summarised in docs/poltergeist/release/KIRO_USAGE.md).

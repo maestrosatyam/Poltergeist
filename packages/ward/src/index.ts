@@ -34,7 +34,7 @@ const WARD_ID_PATTERN = /^[a-z0-9-]{1,40}$/
 // Self-protection paths that are always warded (entire directories)
 const SELF_PROTECTION_PATHS: string[] = [
   '.poltergeist/',
-  '.kiro/hooks/',
+  '.kiro/',
   'node_modules/@poltergeist/'
 ]
 
@@ -563,7 +563,14 @@ function extractGluedOptionPaths(tokens: string[]): string[] {
 
 /**
  * Check if command is a Git repo-wide rewrite operation.
- * Detects: git checkout -- ., git reset --hard, git clean -fdx
+ * Detects: 
+ *   - git checkout . / git checkout (no path)
+ *   - git restore . / git restore (no path)
+ *   - git stash / git stash -u (no path or ".")
+ *   - git rm -r . / git rm -r (no path) / git rm (affecting .)
+ *   - git mv . / git mv (affecting .)
+ *   - git reset --hard
+ *   - git clean -fdx
  */
 function isGitRepoWideRewrite(tokens: string[]): boolean {
   if (tokens.length < 2 || tokens[0] !== 'git') {
@@ -572,9 +579,72 @@ function isGitRepoWideRewrite(tokens: string[]): boolean {
   
   const subcmd = tokens[1]
   
-  // git checkout -- .
-  if (subcmd === 'checkout' && tokens.includes('--') && tokens.includes('.')) {
+  // git checkout . (with or without --)
+  if (subcmd === 'checkout') {
+    if (tokens.includes('.')) {
+      return true
+    }
+  }
+  
+  // git restore . / git restore (no path argument)
+  if (subcmd === 'restore') {
+    if (tokens.includes('.')) {
+      return true
+    }
+    // git restore with no path argument => repo-wide
+    // Check if there's any path argument after flags
+    let hasPathArg = false
+    for (let i = 2; i < tokens.length; i++) {
+      if (!tokens[i].startsWith('-')) {
+        hasPathArg = true
+        break
+      }
+    }
+    if (!hasPathArg) {
+      return true
+    }
+  }
+  
+  // git stash / git stash -u (always affects working tree)
+  if (subcmd === 'stash') {
+    // git stash without 'list', 'show', 'drop', 'pop', 'clear', 'branch', 'apply' subcommands
+    // is a push (default), which affects the entire working tree
+    if (tokens.length === 2) {
+      return true  // Just "git stash"
+    }
+    // Check if next token is a read-only subcommand
+    const readOnlyStashSubcmds = ['list', 'show', 'drop', 'clear', 'branch']
+    if (tokens.length >= 3 && readOnlyStashSubcmds.includes(tokens[2])) {
+      return false  // These subcommands don't affect working tree
+    }
+    // git stash with flags (like -u, -a, --include-untracked)
+    // or git stash push is repo-wide
     return true
+  }
+  
+  // git rm -r . / git rm -r (no path) / git rm .
+  if (subcmd === 'rm') {
+    if (tokens.includes('.')) {
+      return true
+    }
+    // Check if no path argument (repo-wide rm)
+    let hasPathArg = false
+    for (let i = 2; i < tokens.length; i++) {
+      if (!tokens[i].startsWith('-')) {
+        hasPathArg = true
+        break
+      }
+    }
+    if (!hasPathArg) {
+      return true
+    }
+  }
+  
+  // git mv . <dest> / git mv <src> . (affects .)
+  if (subcmd === 'mv') {
+    if (tokens.includes('.')) {
+      return true
+    }
   }
   
   // git reset --hard
@@ -781,11 +851,20 @@ function matchesBashWard(
  * This classification is used by both user wards and self-protection to allow
  * read-only operations on warded paths while blocking destructive ones.
  * 
- * Note: Commands with output redirects (>, >>, >|) are NOT read-only.
+ * Note: Commands with output redirects to actual files (not /dev/null, /dev/stdout, etc.) are NOT read-only.
  */
 function isReadOnlyCommand(command: string): boolean {
-  // Check for output redirects first
-  if (extractAllRedirectTargets(command).length > 0) {
+  // Check for output redirects first, but allow redirects to /dev/*
+  const redirectTargets = extractAllRedirectTargets(command)
+  const hasRealFileRedirect = redirectTargets.some(target => {
+    // /dev/null, /dev/stdout, /dev/stderr are safe
+    if (target.startsWith('/dev/')) {
+      return false
+    }
+    return true
+  })
+  
+  if (hasRealFileRedirect) {
     return false
   }
   
@@ -893,7 +972,8 @@ function isReadOnlyCommand(command: string): boolean {
   }
   
   // Scripting languages with -c or -e flags run arbitrary code, not read-only
-  // Without -c/-e, they're running files, treat as read-only unless output flags present
+  // With -m (module), python3 -m json.tool is read-only (it's a JSON formatter)
+  // Without -c/-e/-m, they're running files, treat as read-only unless output flags present
   const scriptingLanguages = ['python', 'python3', 'node', 'ruby', 'perl']
   if (scriptingLanguages.includes(verb)) {
     // If using -c or -e, the script can do anything (file writes), not read-only
@@ -918,6 +998,13 @@ function isReadOnlyCommand(command: string): boolean {
       return readOnlySubcommands.includes(subcmd)
     }
     return false
+  }
+  
+  // kiro-cli commands are mostly read-only except for specific write operations
+  if (verb === 'kiro-cli' || verb === 'kiro') {
+    // Most kiro-cli commands don't write to the workspace
+    // The ones that do are caught by other checks (e.g., execute_bash for scripted changes)
+    return true
   }
   
   return false
@@ -1903,6 +1990,22 @@ function isSelfApprovalAttempt(command: string): boolean {
     return true
   }
   
+  // Block "ward rm" or "ward remove" in various forms
+  if (lowerCommand.includes('poltergeist') && (lowerCommand.includes('ward') && (lowerCommand.includes(' rm') || lowerCommand.includes(' remove')))) {
+    return true
+  }
+  
+  // Block if it contains the CLI path pattern with ward rm
+  if ((lowerCommand.includes('cli/dist/index.js') || lowerCommand.includes('cli\\dist\\index.js')) && 
+      lowerCommand.includes('ward') && (lowerCommand.includes('rm') || lowerCommand.includes('remove'))) {
+    return true
+  }
+  
+  // Block DELETE /api/wards
+  if (lowerCommand.includes('/api/wards') && (lowerCommand.includes('delete') || lowerCommand.includes('method') || lowerCommand.includes('curl') || lowerCommand.includes('fetch'))) {
+    return true
+  }
+  
   return false
 }
 
@@ -2072,6 +2175,25 @@ export function main(): void {
               
               const segmentCwd = trackCdInSegment(segment, effectiveCwd, repoRoot)
               const tokens = tokenizeCommand(segment)
+              
+              // 0. Block poltergeist init (rewrites hook files)
+              // Check for: npx poltergeist init, node .../cli/dist/index.js init, poltergeist init
+              // Also check inside wrappers: bash -c "poltergeist init"
+              if (tokens.length >= 2) {
+                const isPoltergeistInit = 
+                  (tokens[0] === 'npx' && tokens[1] === 'poltergeist' && tokens.includes('init')) ||
+                  (tokens[0] === 'node' && tokens.some(t => t.includes('/cli/dist/index.js') || t.includes('\\cli\\dist\\index.js')) && tokens.includes('init')) ||
+                  (tokens[0] === 'poltergeist' && tokens.includes('init'))
+                
+                if (isPoltergeistInit) {
+                  blocked = true
+                  blockedWardedPath = '.kiro/hooks/'
+                  blockedWard = selfProtectionWard
+                  break
+                }
+              }
+              
+              if (blocked) break
               
               // 1. Check all redirect targets
               const redirectTargets = extractAllRedirectTargets(segment)
@@ -2256,14 +2378,25 @@ export function main(): void {
       if (blocked && blockedWard === selfProtectionWard) {
         let reason: string
         
+        // Normalize blockedWardedPath to repo-relative before logging
+        let pathToLog = blockedWardedPath || ''
+        if (pathToLog && !pathToLog.startsWith('<')) {
+          const normalizedSegments = normalisePath(pathToLog, eventCwd, repoRoot)
+          if (normalizedSegments && normalizedSegments.length > 0) {
+            pathToLog = normalizedSegments.join('/')
+          } else if (normalizedSegments && normalizedSegments.length === 0) {
+            pathToLog = '.'
+          }
+        }
+        
         if (blockedWardedPath === '<self-approval-blocked>') {
           reason = `Blocked by ward '${blockedWard.name}': execute_bash is trying to approve itself. Only a human can approve.`
         } else {
-          reason = `Blocked by ward '${blockedWard.name}': ${action} under ${blockedWardedPath} is not allowed. Ask the user to approve this one write; they can run: npx poltergeist allow ${blockedWardedPath}`
+          reason = `Blocked by ward '${blockedWard.name}': ${action} under ${pathToLog} is not allowed. Ask the user to approve this one write; they can run: npx poltergeist allow ${pathToLog}`
         }
         
         console.error(reason)
-        logWardBlock(blockedWard.id, blockedWard.name, toolName, blockedWardedPath || '', repoRoot, input.session_id || '')
+        logWardBlock(blockedWard.id, blockedWard.name, toolName, pathToLog, repoRoot, input.session_id || '')
         process.exit(2)
       }
 

@@ -40,5 +40,5 @@ step "ward hook fails closed"  bash tools/acceptance/hook-fail-closed.sh
 step "adding a ward never weakens wards" node tools/acceptance/ward-store.mjs
 step "allow once, ward list/rm" bash tools/acceptance/ward-pass.sh
 step "pack + install in a fresh project" bash tools/acceptance/pack-install.sh
-echo "== failures: $fail  (fresh copy kept at $F)"
+if [ "$fail" = 0 ]; then rm -rf "$F"; echo "== failures: 0  (fresh copy removed)"; else echo "== failures: $fail  (fresh copy kept at $F)"; fi
 [ "$fail" = 0 ]

@@ -6,7 +6,7 @@
  */
 
 import fs from 'fs/promises'
-import { existsSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 import { compileAllWards } from '@poltergeist/compiler'
 
 interface Ward {
@@ -93,9 +93,105 @@ async function saveWards(wards: Ward[]): Promise<void> {
 }
 
 /**
+ * Check if stdin is a TTY (human-only guardrail)
+ */
+function isInteractive(): boolean {
+  return process.stdin.isTTY === true
+}
+
+/**
+ * Check if any ancestor process is kiro-cli
+ * Walks /proc/<pid>/stat to find parent PIDs up to init (PID 1)
+ * Checks /proc/<pid>/comm and argv[0] from /proc/<pid>/cmdline
+ * Returns true if any ancestor is kiro-cli, kiro-cli-chat, or kiro
+ */
+function hasKiroAncestor(): boolean {
+  try {
+    let pid = process.pid
+    
+    // Walk up to init (PID 1)
+    while (pid > 1) {
+      // Read /proc/<pid>/comm
+      let comm = ''
+      try {
+        comm = readFileSync(`/proc/${pid}/comm`, 'utf8').trim()
+      } catch (err) {
+        // If we can't read comm at all (not even for our own process), /proc is not available
+        // Only fail closed if this is the first iteration (our own process)
+        if (pid === process.pid) {
+          return true  // fail closed: can't verify, so refuse
+        }
+        // Otherwise, process might have exited or we don't have permission - stop walking
+        break
+      }
+      
+      // Check comm for kiro patterns
+      if (comm === 'kiro-cli' || comm === 'kiro-cli-chat' || comm === 'kiro') {
+        return true
+      }
+      
+      // Read /proc/<pid>/cmdline to get argv[0]
+      try {
+        const cmdline = readFileSync(`/proc/${pid}/cmdline`, 'utf8')
+        // cmdline is null-separated, argv[0] is before the first null
+        const argv0 = cmdline.split('\0')[0]
+        
+        // Check basename of argv0
+        const basename = argv0.split('/').pop() || ''
+        if (basename === 'kiro-cli' || basename === 'kiro-cli-chat' || basename === 'kiro') {
+          return true
+        }
+      } catch {
+        // Ignore errors reading cmdline
+      }
+      
+      // Read /proc/<pid>/stat to get ppid
+      try {
+        const stat = readFileSync(`/proc/${pid}/stat`, 'utf8')
+        // stat format: pid (comm) state ppid ...
+        // comm can contain spaces and parens, so we need to find the last ) and parse from there
+        const lastParen = stat.lastIndexOf(')')
+        if (lastParen === -1) break
+        
+        const fields = stat.substring(lastParen + 1).trim().split(' ')
+        const ppid = parseInt(fields[1], 10)
+        
+        if (isNaN(ppid) || ppid <= 0) break
+        
+        pid = ppid
+      } catch {
+        // If we can't read stat, stop walking
+        break
+      }
+    }
+    
+    return false
+  } catch {
+    // If /proc is not available or any error, fail closed
+    return true
+  }
+}
+
+/**
  * Remove a ward by ID
  */
 export async function removeWard(wardId: string): Promise<void> {
+  // Human-only guardrail: refuse if not running in a TTY
+  if (!isInteractive()) {
+    console.error('Error: poltergeist ward rm can only be run in an interactive terminal.')
+    console.error('This is a guardrail to prevent agents from removing wards.')
+    console.error('If you are a human, run this command directly in your terminal.')
+    process.exit(1)
+  }
+  
+  // Human-only guardrail: refuse if any ancestor process is kiro-cli
+  if (hasKiroAncestor()) {
+    console.error('Error: poltergeist ward rm must be run by a person in their own terminal, not by an agent.')
+    console.error('This command was invoked under a kiro-cli process, which suggests an agent is trying to remove a ward.')
+    console.error('If you are a human, run this command in a terminal outside of Kiro.')
+    process.exit(1)
+  }
+  
   const wards = await loadWards()
   
   const wardIndex = wards.findIndex(w => w.id === wardId)

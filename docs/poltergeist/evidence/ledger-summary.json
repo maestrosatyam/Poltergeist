@@ -1,10 +1,10 @@
 {
  "generated_by": "tools/ledger-summary.py",
- "acp_streams": 86,
- "acp_credits_total": 855.7514,
- "hook_log_lines": 13823,
- "hook_log_sessions": 76,
- "ward_blocks": 49,
+ "acp_streams": 89,
+ "acp_credits_total": 880.1697,
+ "hook_log_lines": 14186,
+ "hook_log_sessions": 79,
+ "ward_blocks": 50,
  "streams": [
   {
    "stream": "20261202T062128Z.jsonl",
@@ -687,6 +687,30 @@
    "status": "success"
   },
   {
+   "stream": "20261204T083404Z.jsonl",
+   "session": "sess_2097498e-9ba7-4aa1-b195-4e02a00585d6",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 0.8827,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T085224Z.jsonl",
+   "session": "sess_b3807f31-cb9b-4248-b3a6-87a2abadbb23",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 12.0705,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T090815Z.jsonl",
+   "session": "sess_38ad98b7-2f52-4744-a517-cb6164f3e564",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 11.4651,
+   "status": "success"
+  },
+  {
    "stream": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2.jsonl",
    "session": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2",
    "model": "[redacted]",
@@ -861,6 +885,24 @@
     "shell": 54
    }
   },
+  "sess_2097498e-9ba7-4aa1-b195-4e02a00585d6": {
+   "first_ts": 1796373250697,
+   "last_ts": 1796373595557,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 11,
+    "tool_post": 11,
+    "ward_allow": 9,
+    "file_save": 1,
+    "stop": 1
+   },
+   "ops": {
+    "read": 4,
+    "write": 3,
+    "shell": 24
+   }
+  },
   "sess_22d973cb-a04c-4217-81f1-694b1be36fe8": {
    "first_ts": 1796318180995,
    "last_ts": 1796318702808,
@@ -906,6 +948,24 @@
     "read": 42,
     "shell": 51,
     "write": 75
+   }
+  },
+  "sess_38ad98b7-2f52-4744-a517-cb6164f3e564": {
+   "first_ts": 1796375319848,
+   "last_ts": 1796376325890,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 54,
+    "tool_post": 54,
+    "ward_allow": 30,
+    "file_save": 15,
+    "stop": 1
+   },
+   "ops": {
+    "read": 48,
+    "write": 45,
+    "shell": 45
    }
   },
   "sess_3beb2a20-6173-4220-b542-199baf301bdf": {
@@ -1529,6 +1589,25 @@
     "shell": 38,
     "other": 34,
     "write": 30
+   }
+  },
+  "sess_b3807f31-cb9b-4248-b3a6-87a2abadbb23": {
+   "first_ts": 1796374349643,
+   "last_ts": 1796375038454,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 61,
+    "tool_post": 60,
+    "ward_allow": 39,
+    "file_save": 8,
+    "ward_block": 1,
+    "stop": 1
+   },
+   "ops": {
+    "read": 42,
+    "shell": 95,
+    "write": 24
    }
   },
   "sess_b5ca90d7-b97d-4dab-a84d-9b90dcc691da": {

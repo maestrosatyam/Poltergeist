@@ -42,8 +42,13 @@ function hasKiroAncestor(): boolean {
       let comm = ''
       try {
         comm = readFileSync(`/proc/${pid}/comm`, 'utf8').trim()
-      } catch {
-        // If we can't read comm, process might have exited or we don't have permission
+      } catch (err) {
+        // If we can't read comm at all (not even for our own process), /proc is not available
+        // Only fail closed if this is the first iteration (our own process)
+        if (pid === process.pid) {
+          return true  // fail closed: can't verify, so refuse
+        }
+        // Otherwise, process might have exited or we don't have permission - stop walking
         break
       }
       
@@ -89,8 +94,8 @@ function hasKiroAncestor(): boolean {
     
     return false
   } catch {
-    // If /proc is not available (not Linux), skip this check
-    return false
+    // If /proc is not available or any error, fail closed
+    return true
   }
 }
 
@@ -185,6 +190,12 @@ export async function allow(pathArg: string): Promise<void> {
     process.exit(1)
   }
   
+  // Reject placeholders
+  if (normalizedPath.startsWith('<') && normalizedPath.endsWith('>')) {
+    console.error('Error: Placeholder values are not allowed')
+    process.exit(1)
+  }
+  
   // Check for path traversal
   if (normalizedPath.includes('..')) {
     console.error('Error: Path traversal (..) is not allowed')
@@ -194,6 +205,18 @@ export async function allow(pathArg: string): Promise<void> {
   // Check for absolute paths
   if (normalizedPath.startsWith('/') || /^[a-zA-Z]:/.test(normalizedPath)) {
     console.error('Error: Path must be repo-relative (no leading / or drive letters)')
+    process.exit(1)
+  }
+  
+  // Reject self-protection paths
+  const selfProtectionPaths = ['.poltergeist/', '.kiro/', 'node_modules/@poltergeist/']
+  const isSelfProtection = selfProtectionPaths.some(prefix => 
+    normalizedPath === prefix.slice(0, -1) || normalizedPath.startsWith(prefix)
+  )
+  
+  if (isSelfProtection) {
+    console.error('Error: Self-protection paths cannot be approved')
+    console.error('These paths are always protected and cannot be modified by agents.')
     process.exit(1)
   }
   

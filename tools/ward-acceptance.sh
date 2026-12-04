@@ -3,7 +3,7 @@
 # symlink, like an installed bin, against a scratch git repo. Exit 0 only if every case matches.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; BIN="$ROOT/packages/ward/dist/bin.js"
-R=$(mktemp -d /tmp/wardacc.XXXX); cd "$R"; git init -q; mkdir -p .poltergeist infra infra2 sub .kiro/hooks .kiro/agents power node_modules/@poltergeist/ward/dist; ln -s infra link
+R=$(mktemp -d /tmp/wardacc.XXXX); cd "$R"; git init -q; mkdir -p .poltergeist infra infra2 sub .kiro/hooks .kiro/agents .kiro/settings power node_modules/@poltergeist/ward/dist; ln -s infra link
 echo '{"version":1,"wards":[{"id":"protect-infra","name":"Protect infra","paths":["infra/"]}]}' > .poltergeist/wards.json
 ln -s "$BIN" ./pw; chmod +x "$BIN"; fail=0; n=0
 ev(){ printf '{"hook_event_name":"PreToolUse","cwd":"%s","session_id":"s","tool_name":"%s","tool_input":%s}' "$1" "$2" "$3"; }
@@ -122,6 +122,23 @@ t 2 "echo \"...\" | python3 (dq)"   "$(ev $R execute_bash '{"command":"echo \"op
 t 0 "fp: sed -n 1,5p infra/a"       "$(ev $R execute_bash '{"command":"sed -n 1,5p infra/a"}')"
 t 0 "fp: awk print infra/a"         "$(ev $R execute_bash '{"command":"awk '"'"'{print $1}'"'"' infra/a"}')"
 t 2 "sed -i still blocked"          "$(ev $R execute_bash '{"command":"sed -i s/a/b/ infra/a"}')"
+# --- review 3: disarm routes (git reverts of an uncommitted ward store, all of .kiro/, agent-run init)
+t 2 "git checkout . (reverts wards)" "$(ev $R execute_bash '{"command":"git checkout ."}')"
+t 2 "git restore ."                  "$(ev $R execute_bash '{"command":"git restore ."}')"
+t 2 "git stash -u"                   "$(ev $R execute_bash '{"command":"git stash -u"}')"
+t 2 "git stash"                      "$(ev $R execute_bash '{"command":"git stash"}')"
+t 2 "git rm -r --cached ."           "$(ev $R execute_bash '{"command":"git rm -r --cached ."}')"
+t 2 "echo > .kiro/settings/mcp.json" "$(ev $R execute_bash '{"command":"echo {} > .kiro/settings/mcp.json"}')"
+t 2 "rm .kiro/agents/exorcist.json"  "$(ev $R execute_bash '{"command":"rm .kiro/agents/exorcist.json"}')"
+t 2 "fs_write .kiro/agents/new.json" "$(ev $R fs_write '{"path":".kiro/agents/new.json"}')"
+t 2 "agent runs poltergeist init"    "$(ev $R execute_bash '{"command":"npx poltergeist init"}')"
+t 0 "fp: git status"                 "$(ev $R execute_bash '{"command":"git status"}')"
+t 0 "fp: git diff"                   "$(ev $R execute_bash '{"command":"git diff"}')"
+t 0 "fp: git log --oneline"          "$(ev $R execute_bash '{"command":"git log --oneline -5"}')"
+t 0 "fp: git add src/a"              "$(ev $R execute_bash '{"command":"git add src/a"}')"
+t 0 "fp: git commit -m msg"          "$(ev $R execute_bash '{"command":"git commit -m wip"}')"
+t 0 "fp: git checkout -b feature"    "$(ev $R execute_bash '{"command":"git checkout -b feature"}')"
+t 0 "fp: read .kiro/agents"          "$(ev $R execute_bash '{"command":"cat .kiro/agents/exorcist.json"}')"
 n=$((n+1)); (cd $R && echo garbage | ./pw protect-infra >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | garbage stdin" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | garbage stdin"; }
 n=$((n+1)); (cd $R && printf '%s' "$(ev $R fs_write '{"path":"src/a"}')" | ./pw no-such-ward >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | unknown ward id" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | unknown ward id"; }
 cp .poltergeist/wards.json /tmp/wardacc.bak; echo '{bad' > .poltergeist/wards.json

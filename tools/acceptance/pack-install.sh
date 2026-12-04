@@ -41,4 +41,4 @@ curl -fsS "http://127.0.0.1:$PORT/" 2>/dev/null | grep -q "Poltergeist"; check "
 REF="$SRC/apps/viewer/dist/assets/sprites/character-ghost.png"
 got=$(curl -fsS "http://127.0.0.1:$PORT/assets/sprites/character-ghost.png" 2>/dev/null | sha1sum | cut -c1-40); want=$(sha1sum < "$REF" | cut -c1-40)
 check "watch serves a sprite byte-identical" $([ "$got" = "$want" ] && echo 0 || echo 1)
-echo "workdir: $W"; echo "failures: $fail"; [ $fail = 0 ]
+if [ $fail = 0 ]; then rm -rf "$W"; else echo "workdir kept: $W"; fi; echo "failures: $fail"; [ $fail = 0 ]

@@ -1711,6 +1711,8 @@ class PoltergeistViewer {
           textDiv.appendChild(text)
 
           entryDiv.style.borderLeftColor = '#c9b6ff'
+          
+          // No banner, no dialog for self-protection blocks
         } else {
           // User ward block: show in log with red formatting AND banner
           const icon = document.createElement('span')

@@ -1077,6 +1077,13 @@ async function handleRequest(
             return
           }
 
+          // Reject placeholders
+          if (normalizedPath.startsWith('<') && normalizedPath.endsWith('>')) {
+            res.writeHead(400, { 'Content-Type': 'text/plain' })
+            res.end('Invalid path: placeholder values are not allowed')
+            return
+          }
+
           if (normalizedPath.includes('..')) {
             res.writeHead(400, { 'Content-Type': 'text/plain' })
             res.end('Invalid path: path traversal (..) is not allowed')
@@ -1086,6 +1093,18 @@ async function handleRequest(
           if (normalizedPath.startsWith('/') || /^[a-zA-Z]:/.test(normalizedPath)) {
             res.writeHead(400, { 'Content-Type': 'text/plain' })
             res.end('Invalid path: must be repo-relative (no leading / or drive letters)')
+            return
+          }
+
+          // Reject self-protection paths
+          const selfProtectionPaths = ['.poltergeist/', '.kiro/hooks/', 'node_modules/@poltergeist/']
+          const isSelfProtection = selfProtectionPaths.some(prefix => 
+            normalizedPath === prefix.slice(0, -1) || normalizedPath.startsWith(prefix)
+          )
+          
+          if (isSelfProtection) {
+            res.writeHead(400, { 'Content-Type': 'text/plain' })
+            res.end('Invalid path: self-protection paths cannot be approved')
             return
           }
 

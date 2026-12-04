@@ -165,10 +165,28 @@ export function formatEvent(event: NormalisedEvent, wardManifest?: Map<string, s
         }
       }
       
-      // Check if this is a self-protection block (paths under .kiro/ or .poltergeist/)
-      const isSelfProtection = event.paths.some(p => 
-        p.startsWith('.kiro/') || p.startsWith('.poltergeist/')
-      )
+      // Check if this is a self-protection block by:
+      // 1. Ward ID in detail (case-insensitive "ward:self-protection")
+      // 2. Paths under .kiro/, .poltergeist/, or node_modules/@poltergeist/
+      // 3. Absolute paths that contain these patterns after repo root stripping
+      const isSelfProtectionById = event.detail && /ward:\s*self-protection\b/i.test(event.detail)
+      const isSelfProtectionByPath = event.paths.some(p => {
+        // Strip repo root if absolute path
+        let relPath = p
+        if (p.startsWith('/')) {
+          // Try to make it relative by stripping common prefixes
+          // For now, just check if the path contains the protected patterns
+          return p.includes('/.poltergeist/') || 
+                 p.includes('/.kiro/hooks/') || 
+                 p.includes('/node_modules/@poltergeist/')
+        }
+        // Repo-relative path
+        return relPath.startsWith('.kiro/') || 
+               relPath.startsWith('.poltergeist/') || 
+               relPath.startsWith('node_modules/@poltergeist/')
+      })
+      
+      const isSelfProtection = isSelfProtectionById || isSelfProtectionByPath
       
       if (isSelfProtection) {
         // Self-protection block: show short session ID and tool
