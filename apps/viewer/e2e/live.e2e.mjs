@@ -253,8 +253,9 @@ async function runTest(port) {
     throw new Error('Canvas container not found')
   }
   
-  // Start drag
+  // Start drag (Shift+drag draws a ward; a plain drag pans the camera since session FFF)
   await page.mouse.move(containerBox.x + loop[0].x, containerBox.y + loop[0].y)
+  await page.keyboard.down('Shift')
   await page.mouse.down()
   
   // Draw the loop
@@ -264,6 +265,7 @@ async function runTest(port) {
   }
   
   await page.mouse.up()
+  await page.keyboard.up('Shift')
   await sleep(500)
   
   // Take screenshot of room selection
