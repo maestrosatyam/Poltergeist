@@ -30,6 +30,7 @@ step "hosted build under Firebase CSP" taskset -c 0,1 nice -n 10 node tools/acce
 step "judge view (art, block moment, ghosts)" taskset -c 0,1 nice -n 10 node tools/acceptance/judge-visual.mjs http://localhost:$PORT
 step "crafted replay cannot inject script" taskset -c 0,1 nice -n 10 node tools/acceptance/xss-replay.mjs http://localhost:$PORT
 step "phone first screen (iPhone 13)" taskset -c 0,1 nice -n 10 node tools/acceptance/phone-first.mjs http://localhost:$PORT
+step "keyboard: shortcuts never steal keys" taskset -c 0,1 nice -n 10 node tools/acceptance/keyboard-input.mjs http://localhost:$PORT
 step "layout (phone, tablet, desktop)" taskset -c 0,1 nice -n 10 node tools/acceptance/layout-check.mjs http://localhost:$PORT
 kill $(ss -Htlpn "sport = :$PORT" | grep -o "pid=[0-9]*" | cut -d= -f2) "$(cat /tmp/release-check-preview.pid)" 2>/dev/null  # vite outlives its npm exec parent
 step "live drag-to-ward" $H node tools/acceptance/live-drag.mjs

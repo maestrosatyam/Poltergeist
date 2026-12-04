@@ -902,6 +902,23 @@ class PoltergeistViewer {
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
+      // Ignore shortcuts when focus is in an interactive element
+      const target = e.target as HTMLElement
+      const tagName = target.tagName.toLowerCase()
+      const isEditable = target.isContentEditable
+      const isInteractive = 
+        tagName === 'input' ||
+        tagName === 'textarea' ||
+        tagName === 'select' ||
+        tagName === 'button' ||
+        tagName === 'a' ||
+        isEditable ||
+        target.closest('dialog')
+      
+      if (isInteractive) {
+        return
+      }
+
       if (e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault()
         this.togglePlayback()

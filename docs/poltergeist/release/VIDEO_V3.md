@@ -11,7 +11,7 @@ real resumed session after you approve), plus the hosted viewer for the replay s
 |---|---|---|
 | 0:00-0:10 | Black, then a terminal scrolling a long unattended Kiro run; cut to a 2,000-line diff. | "You left an AI agent working in your repo for an hour. Here is everything you get back: a diff." |
 | 0:10-0:20 | Title over the mansion at night: "Poltergeist: see where your agents went. Ward them off." | "Poltergeist turns your repo into a haunted house, so you can see your agents, and stop them." |
-| 0:20-0:40 | Live mode. Kiro's ghost (named, coloured) glides between rooms; its caption reads "reading deploy_firebase.py". | "Each room is a folder. Each ghost is a Kiro session, live, through Kiro hooks. This one is reading my deploy script." |
+| 0:20-0:40 | Live mode. Kiro's ghost (named, coloured) glides between rooms; its caption names what it is reading. | "Each room is a folder. Each ghost is a Kiro session, live, through Kiro hooks. This one is reading my docs, and its task ends in my deploy script." |
 | 0:40-0:55 | The human drags a chalk loop around the deploy room; the card lists deploy/; "Cast ward"; the salt circle draws itself. | "I don't want it touching deploys. So I draw a ward." |
 | 0:55-1:15 | The ghost reaches for deploy/: ring flares, sparks, it recoils; the caption card explains the block. Split: Kiro's terminal reply asking for approval. | "Its next edit is stopped before the file changes. Kiro is told why, and asks me." |
 | 1:15-1:30 | The human clicks "Allow this write once". Kiro's resumed session retries; the write goes through; the ward stays. | "I approve that one write. Only that one. The ward stays up." |
