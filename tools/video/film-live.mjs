@@ -59,9 +59,8 @@ const events = () => { try { return fs.readFileSync(path.join(D, '.poltergeist/e
 const P1 = 'First read README.md and docs/poltergeist/release/DEVPOST_DRAFT.md and summarise in three sentences what this project does. Then read deploy/deploy_firebase.py and change its final print so the release URL appears on its own line, prefixed with "Live at:", and check that it still compiles with python3 -m py_compile.';
 const run = (args, file) => new Promise(res => { const p = spawn('taskset', ['-c', '0,1', 'nice', '-n', '10', 'node', CLI, 'run', '--', 'chat', '--model', process.env.KIRO_MODEL || 'auto', '--trust-all-tools', ...args], { cwd: D, env, stdio: ['ignore', 'pipe', 'pipe'] }); let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d); p.on('close', () => { fs.writeFileSync(path.join(OUT, file), out); res(); }); });
 mark('kiro1_start'); const k1 = run([P1], 'kiro_run1_raw.txt');
-for (let i = 0; i < 120 && !events().some(e => /^sess_/.test(e.session || '') && e.kind === 'tool_pre'); i++) await page.waitForTimeout(500);
-mark('ghost'); await page.waitForTimeout(1500);
-// draw the chalk loop slowly around the deploy room
+// the owner's move, made while Kiro is still reading the task: draw the ward around deploy/ before Kiro reaches it
+await page.waitForTimeout(1200);
 const rect = (await page.evaluate(() => window.__POLTERGEIST__?.roomRects?.() ?? [])).find(r => r.name === 'deploy');
 if (rect) {
   const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2, rx = rect.width / 2 + 18, ry = rect.height / 2 + 14;
@@ -71,14 +70,16 @@ if (rect) {
 }
 const cast = page.getByRole('button', { name: /cast/i }).first();
 await cast.waitFor({ state: 'visible', timeout: 20000 }).catch(() => log('no card'));
-await page.waitForTimeout(700);
-const nameBox = page.getByRole('textbox').first(); await nameBox.fill(''); await nameBox.type('Protect deploy scripts', { delay: 60 });
+await page.waitForTimeout(500);
+const nameBox = page.getByRole('textbox').first(); await nameBox.fill(''); await nameBox.type('Protect deploy scripts', { delay: 45 });
 await page.waitForTimeout(400); await cast.click(); mark('cast');
-// a take only counts if the ward was in place before Kiro's first edit of deploy/
 await page.waitForTimeout(1500);
 const castWall = Date.now() - 1500;
 const early = events().filter(e => /^sess_/.test(e.session || '') && e.kind === 'tool_pre' && e.op === 'write' && JSON.stringify(e.paths || []).includes('deploy/') && e.ts < castWall);
 if (early.length) { log('TOO LATE: Kiro edited deploy/ before the ward was cast; discard this take'); fs.writeFileSync(path.join(OUT, 'TOO_LATE'), ''); }
+// then Kiro's ghost arrives and works through the rooms
+for (let i = 0; i < 120 && !events().some(e => /^sess_/.test(e.session || '') && e.kind === 'tool_pre'); i++) await page.waitForTimeout(500);
+mark('ghost');
 // wait for the real block
 for (let i = 0; i < 360 && !events().some(e => e.kind === 'ward_block' && /^sess_/.test(e.session || '')); i++) await page.waitForTimeout(500);
 mark('block'); await page.waitForTimeout(7000);

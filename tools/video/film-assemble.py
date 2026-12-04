@@ -47,10 +47,10 @@ S = lambda i: os.path.join(W, f's{i:02d}.mp4')
 still(C('c01_terminal.png'), 5.5, add(S(1)), 'pan'); still(C('c02_diff.png'), 4.5, add(S(2)))
 # 0:10-0:20 title
 still(C('c03_title.png'), 10, add(S(3)))
-# 0:20-0:40 live: the ghost arrives and works
-clip(live, m['ghost'] - 3, m['loop_start'] - 0.5, 20, add(S(4)))
-# 0:40-0:55 the human draws the ward and casts it
-clip(live, m['loop_start'] - 0.5, m['cast'] + 4, 15, add(S(5)))
+# 0:20-0:40 live: Kiro gets its task; the ward is drawn and cast while it reads
+clip(live, max(m['kiro1_start'] - 6, 0.5), m['cast'] + 3, 20, add(S(4)))
+# 0:40-0:55 the ghost arrives and works through the rooms toward deploy/
+clip(live, m['ghost'] - 1, m['block'] - 2.5, 15, add(S(5)))
 # 0:55-1:15 the block, then Kiro's own reply
 clip(live, m['block'] - 4, m['block'] + 7, 11, add(S(6))); still(C('c05_reply.png'), 9, add(S(7)))
 # 1:15-1:30 approval (scripted click, captioned on screen), then the resumed session's change

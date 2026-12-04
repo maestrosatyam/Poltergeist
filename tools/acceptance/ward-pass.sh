@@ -5,7 +5,8 @@
 #  3) the watch server's POST /api/allow (token + Origin, like /api/wards) does the same
 #  4) the agent cannot grant itself a pass: a shell command running `poltergeist allow` or calling /api/allow is blocked,
 #     a write to .poltergeist/passes.json is blocked, and `allow` without a terminal (an agent's script) refuses
-#  5) `poltergeist ward list` shows the ward; `poltergeist ward rm <id>` removes it (and the path is then allowed)
+#  5) `poltergeist ward list` shows the ward; `poltergeist ward rm <id>` removes it in a person's terminal, and like allow it
+#     refuses without a TTY or under a Kiro ancestor, and the ward blocks agents running it
 #  6) `sessions` prints IDs that `export` accepts
 #  7) /api/events keeps the ward name of a block, so the live banner can name it
 # Usage: tools/acceptance/ward-pass.sh
@@ -54,7 +55,14 @@ sleep 2; curl -fsS "http://127.0.0.1:$PORT/api/events" | grep -q "Protect deploy
 kill $WP 2>/dev/null; WP=""
 # ward list / rm
 $CLI ward list 2>&1 | grep -q "ward-deploy" && ok "ward list" || bad "ward list does not show ward-deploy"
-$CLI ward rm ward-deploy >/dev/null 2>&1 && ok "ward rm" || bad "ward rm failed"
+# ward rm is human-only, like allow (found when a real Kiro session removed its ward with `npx poltergeist ward rm`)
+for cmd in 'npx poltergeist ward rm ward-deploy' 'node node_modules/@poltergeist/cli/dist/index.js ward rm ward-deploy' 'bash -c \"npx poltergeist ward rm ward-deploy\"' 'curl -X DELETE http://127.0.0.1:7777/api/wards/ward-deploy'; do
+  rc=$(w execute_bash "{\"command\":\"$cmd\"}"); [ "$rc" = 2 ] && ok "ward blocks agent ward removal: $cmd" || bad "ward allowed agent ward removal (rc=$rc): $cmd"
+done
+$CLI ward rm ward-deploy </dev/null >/dev/null 2>&1; grep -q ward-deploy .poltergeist/wards.json && ok "ward rm without a TTY refuses" || bad "ward rm without a TTY removed the ward"
+(exec -a kiro-cli bash -c "script -qec '$CLI ward rm ward-deploy' /dev/null; true" >/dev/null 2>&1)
+grep -q ward-deploy .poltergeist/wards.json && ok "ward rm refuses under a kiro-cli ancestor" || bad "ward rm under a kiro-cli ancestor removed the ward"
+script -qec "$CLI ward rm ward-deploy" /dev/null >/dev/null 2>&1 && ok "ward rm in a terminal" || bad "ward rm in a terminal failed"
 rc=$(w fs_write '{"path":"deploy/a.py"}'); [ "$rc" = 0 ] && ok "removed ward no longer blocks" || bad "removed ward still blocks (rc=$rc)"
 rc=$(w fs_write '{"path":".kiro/hooks/x.json"}'); [ "$rc" = 2 ] && ok "self-protection still on with zero wards" || bad "self-protection off with zero wards (rc=$rc)"
 # sessions -> export
