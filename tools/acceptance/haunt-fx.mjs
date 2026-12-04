@@ -84,10 +84,13 @@ try {
   const oneRun = p => p.evaluate(async () => { const ts = []; await new Promise(r => { const f = t => { ts.push(t); if (ts.length < 120) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); const d = ts.slice(1).map((t, i) => t - ts[i]).sort((a, b) => a - b); return d[Math.floor(d.length * 0.9)]; });
   const frameMs = async p => { await p.waitForTimeout(2000); const r = [await oneRun(p), await oneRun(p), await oneRun(p)].sort((a, b) => a - b); return Math.round(r[1]); };
   const p90on = await frameMs(page);
+  // and at zoom 2 with follow on (the camera is the expensive path)
+  let p90zoom2 = null; const zoomBtn = page.getByRole('button', { name: /zoom in/i }).first();
+  if (await zoomBtn.count()) { for (let i = 0; i < 3; i++) { await zoomBtn.click(); await page.waitForTimeout(250); } const fol = page.getByRole('button', { name: /follow/i }).first(); if (await fol.count()) await fol.click().catch(() => {}); p90zoom2 = await frameMs(page); const rs = page.getByRole('button', { name: /reset (view|zoom)/i }).first(); if (await rs.count()) { await rs.click(); await page.waitForTimeout(800); } }
   const fx = page.getByRole('button', { name: /effects/i }).first(); const hasFx = await fx.count() > 0;
   let off = null, p90off = null;
   if (hasFx) { await fx.click(); await page.waitForTimeout(600); off = await page.evaluate(() => [...document.querySelectorAll('[class*="fog"], [class*="bat"], [class*="raven"], [class*="trail"]')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && parseFloat(getComputedStyle(e).opacity || '1') > 0.05; }).length); p90off = await frameMs(page); }
-  set('effects', hasFx && off === 0 && p90on <= 50 && (p90off === null || p90off <= 50), { hasEffectsToggle: hasFx, decorationVisibleWithEffectsOff: off, p90FrameMsOn: p90on, p90FrameMsOff: p90off });
+  set('effects', hasFx && off === 0 && p90on <= 50 && (p90off === null || p90off <= 50) && (p90zoom2 === null || p90zoom2 <= 50), { hasEffectsToggle: hasFx, decorationVisibleWithEffectsOff: off, p90FrameMsOn: p90on, p90FrameMsOff: p90off, p90FrameMsZoom2Follow: p90zoom2 });
   await page.close();
   // phones get lite mode automatically
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

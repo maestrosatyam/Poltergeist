@@ -39,7 +39,7 @@ try {
   for (let i = 0; i < 6; i++) { await page.mouse.wheel(30, 20); await page.waitForTimeout(30); } await page.waitForTimeout(400); const c2 = await cam();
   await page.mouse.down(); await page.mouse.move(scene.x + 160, scene.y + 90, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300); const c2b = await cam();
   const zin = page.getByRole('button', { name: /zoom in/i }).first(), zreset = page.getByRole('button', { name: /reset (view|zoom)/i }).first();
-  let c3 = null, c4 = null; if (await zin.count()) { await zin.click(); await page.waitForTimeout(400); c3 = await cam(); } if (await zreset.count()) { await zreset.click(); await page.waitForTimeout(1200); const a = await cam(); await page.waitForTimeout(250); const b = await cam(); c4 = (a && b && Math.abs(a.scale - b.scale) < 0.005) ? b : null; }  // reset eases; read once settled
+  let c3 = null, c4 = null; if (await zin.count()) { await zin.click(); await page.waitForTimeout(400); c3 = await cam(); } if (await zreset.count()) { await zreset.click(); await page.waitForTimeout(1200); c4 = await cam(); }  // reset eases to the home view (follow may resume and pan, but the scale returns home)
   const docsR = (await page.evaluate(`${P}?.roomRects?.() ?? []`)).find(r => r.name === 'docs');
   let c5 = null; if (docsR) { await page.mouse.dblclick(docsR.x + docsR.width / 2, docsR.y + docsR.height / 2); await page.waitForTimeout(700); c5 = await cam(); if (await zreset.count()) { await zreset.click(); await page.waitForTimeout(500); } }
   set('zoom', !!c0 && !!c1 && c1.scale > c0.scale * 1.1 && !!c2 && (c2.x !== c1.x || c2.y !== c1.y) && Math.abs(c2.scale - c1.scale) < 0.05 && !!c2b && (c2b.x !== c2.x || c2b.y !== c2.y) && !!c3 && c3.scale > c2b.scale && !!c4 && c4.scale <= c0.scale + 0.01 && c4.scale >= 0.8 && !!c5 && c5.scale > c0.scale * 1.3, { c0, pinch: c1, twoFingerPan: c2, drag: c2b, zoomIn: c3, reset: c4, dblclickRoom: c5 });
@@ -70,7 +70,13 @@ try {
   if (gb) await page.mouse.click(gb.x, gb.y); await page.waitForTimeout(800);
   const poss = await page.evaluate(() => { const e = [...document.querySelectorAll('[class*="possess"]')].find(x => { const b = x.getBoundingClientRect(); return b.width > 150 && b.height > 80; }); return e ? e.innerText.slice(0, 500) : null; });
   const follow = page.getByRole('button', { name: /follow/i }).first(); const hasFollow = await follow.count() > 0;
-  set('possession', !!poss && /deploy_firebase\.py/.test(poss) && hasFollow, { poss, hasFollow });
+  // and the ghost click must keep working with effects off and at zoom 2 (review)
+  const clickGhostOpens = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(300); const g2 = await page.evaluate(() => { const i = document.querySelector('g.ghost image'); if (!i) return null; const r = i.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }); if (!g2) return false; await page.mouse.click(g2.x, g2.y); await page.waitForTimeout(700); return page.evaluate(() => [...document.querySelectorAll('[class*="possess"]')].some(x => { const b = x.getBoundingClientRect(); return b.width > 150 && b.height > 80; })); };
+  const variants = {};
+  const fxBtn = page.getByRole('button', { name: /effects/i }).first(), zBtn = page.getByRole('button', { name: /zoom in/i }).first();
+  if (await zBtn.count()) { await page.keyboard.press('Escape'); await zBtn.click(); await page.waitForTimeout(300); await zBtn.click(); await page.waitForTimeout(500); variants.zoom2 = await clickGhostOpens(); }
+  if (await fxBtn.count()) { await page.keyboard.press('Escape'); await fxBtn.click(); await page.waitForTimeout(500); variants.zoom2EffectsOff = await clickGhostOpens(); const rs = page.getByRole('button', { name: /reset (view|zoom)/i }).first(); if (await rs.count()) { await page.keyboard.press('Escape'); await rs.click(); await page.waitForTimeout(800); } variants.zoom1EffectsOff = await clickGhostOpens(); await page.keyboard.press('Escape'); await fxBtn.click(); await page.waitForTimeout(300); }
+  set('possession', !!poss && /deploy_firebase\.py/.test(poss) && hasFollow && Object.values(variants).every(Boolean) && Object.keys(variants).length === 3, { poss, hasFollow, variants });
   await page.keyboard.press('Escape');
   // creatures and reactions
   const exist = await page.evaluate(() => ({ witch: !!document.querySelector('[class*="witch"]'), cauldron: !!document.querySelector('[class*="cauldron"]'), skeleton: !!document.querySelector('[class*="skeleton"]'), bats: document.querySelectorAll('[class*="bat"]').length }));

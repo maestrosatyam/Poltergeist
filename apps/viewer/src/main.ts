@@ -8,6 +8,7 @@ import { WardUI } from './components/WardUI'
 import { LiveClient } from './lib/liveClient'
 import { DragToDraw } from './lib/dragToDraw'
 import { ProceduralAudio } from './fx/audio'
+import { InteractionController } from './lib/interactionController'
 import type { ReplayData, ReplayEntry } from './types'
 import type { NormalisedEvent } from '@poltergeist/schema'
 
@@ -73,6 +74,7 @@ class PoltergeistViewer {
   // Effects and audio
   private audio: ProceduralAudio | null = null
   private effectsEnabled = true
+  private interactionController: any = null  // InteractionController instance
 
   constructor() {
     // Load view preference
@@ -156,6 +158,13 @@ class PoltergeistViewer {
       audio: {
         state: () => this.audio?.getState() || 'off',
         log: () => this.audio?.getLog() || []
+      },
+      camera: () => {
+        const camera = this.interactionController?.getCamera?.() || this.isoRenderer?.getCamera?.() || null
+        if (camera) {
+          return camera.getState()
+        }
+        return { scale: 1, x: 0, y: 0 }
       }
     }
   }
@@ -171,6 +180,25 @@ class PoltergeistViewer {
     // Re-display current replay if loaded
     if (this.currentReplay) {
       this.displayReplay(this.currentReplay)
+    }
+  }
+  
+  /**
+   * Unified room click handler: Opens séance panel in replay mode
+   * Ward selection is done via Shift+click, Rooms panel, or Draw a ward mode
+   */
+  private handleRoomClick(roomName: string): void {
+    console.log('Clicked room:', roomName)
+    
+    // Open séance panel if in replay mode and interaction controller is ready
+    if (this.interactionController && !this.isLiveMode) {
+      const room = this.roomLayout.find(r => r.name === roomName)
+      if (room) {
+        console.log('Opening séance for', roomName, room.path)
+        this.interactionController.openSeance(roomName, room.path)
+      }
+    } else {
+      console.log('Séance not opened:', { hasController: !!this.interactionController, isLiveMode: this.isLiveMode })
     }
   }
 
@@ -415,16 +443,7 @@ class PoltergeistViewer {
         this.isoRenderer = new IsoRenderer({
           container,
           reducedMotion,
-          onRoomClick: (roomName) => {
-            console.log('Clicked room:', roomName)
-            if (this.wardUI) {
-              if (this.wardUI.getSelectedRooms().includes(roomName)) {
-                this.wardUI.deselectRoom(roomName)
-              } else {
-                this.wardUI.selectRoom(roomName)
-              }
-            }
-          }
+          onRoomClick: (roomName) => this.handleRoomClick(roomName)
         })
       } else if (this.webglAvailable) {
         this.sceneManager = new SceneManager({ 
@@ -576,15 +595,21 @@ class PoltergeistViewer {
             <button id="view-3d" class="menu-item">3D view (beta)</button>
           </div>
         </div>
-        <button id="sound-toggle" class="btn" aria-pressed="false">Sound</button>
-        <button id="effects-toggle" class="btn" aria-pressed="${this.effectsEnabled}">Effects</button>
+        <button id="sound-toggle" class="btn btn-compact" aria-pressed="false" aria-label="Sound">🔇</button>
+        <button id="effects-toggle" class="btn btn-compact" aria-pressed="${this.effectsEnabled}" aria-label="Effects">✨</button>
         <button id="legend-toggle" class="btn">Legend</button>
+        <button id="camera-follow" class="btn" aria-pressed="false" style="display:none">Follow</button>
       </div>
       
       <div class="main-content">
         <div class="scene-container">
           <div id="ward-banner" class="ward-banner" style="display: none;"></div>
           <div id="canvas-container"></div>
+          <div class="map-controls">
+            <button id="camera-zoom-in" class="btn-map-control" aria-label="Zoom in" title="Zoom in">+</button>
+            <button id="camera-zoom-out" class="btn-map-control" aria-label="Zoom out" title="Zoom out">−</button>
+            <button id="camera-reset" class="btn-map-control" aria-label="Reset view" title="Reset view">⌂</button>
+          </div>
           <div id="onboarding-card" class="onboarding-card" style="display: none;">
             <div class="onboarding-content">
               <button class="onboarding-dismiss" aria-label="Dismiss" title="Dismiss">×</button>
@@ -792,9 +817,9 @@ class PoltergeistViewer {
       }
     })
 
-    // Sound toggle
+    // Sound toggle - handle click (keyboard is native for <button>)
     const soundToggle = document.getElementById('sound-toggle')!
-    soundToggle.addEventListener('click', async () => {
+    const handleSoundToggle = async () => {
       if (!this.audio) return
       
       const currentState = this.audio.getState()
@@ -802,24 +827,24 @@ class PoltergeistViewer {
       if (currentState === 'off') {
         await this.audio.start()
         soundToggle.setAttribute('aria-pressed', 'true')
-        soundToggle.textContent = '🔊 Sound'
+        soundToggle.textContent = '🔊'
       } else if (currentState === 'running') {
         this.audio.mute()
         soundToggle.setAttribute('aria-pressed', 'false')
-        soundToggle.textContent = 'Sound'
+        soundToggle.textContent = '🔇'
       } else if (currentState === 'muted') {
         this.audio.unmute()
         soundToggle.setAttribute('aria-pressed', 'true')
-        soundToggle.textContent = '🔊 Sound'
+        soundToggle.textContent = '🔊'
       }
-    })
+    }
+    soundToggle.addEventListener('click', handleSoundToggle)
 
     // Effects toggle
     const effectsToggle = document.getElementById('effects-toggle')!
     effectsToggle.addEventListener('click', () => {
       this.effectsEnabled = !this.effectsEnabled
       effectsToggle.setAttribute('aria-pressed', String(this.effectsEnabled))
-      effectsToggle.textContent = this.effectsEnabled ? '✨ Effects' : 'Effects'
       
       // Update renderer
       if (this.isoRenderer) {
@@ -836,9 +861,6 @@ class PoltergeistViewer {
         document.body.classList.add('fx-lite')
       }
     })
-
-    // Set initial effects toggle state
-    effectsToggle.textContent = this.effectsEnabled ? '✨ Effects' : 'Effects'
     
     // Onboarding
     const onboardingCard = document.getElementById('onboarding-card')
@@ -870,6 +892,11 @@ class PoltergeistViewer {
             
             // Clear seen blocks so the upcoming block will show its dialog
             this.wardBlocksSeenInSession.clear()
+            
+            // Re-enable auto-follow for the block sequence
+            if (this.interactionController) {
+              this.interactionController.enableAutoFollow()
+            }
             
             // Jump to 3 seconds before the block
             const targetTs = Math.max(this.minTs, firstUserWardBlock.ts - 3000)
@@ -1110,6 +1137,12 @@ class PoltergeistViewer {
       this.isoRenderer = null
     }
     
+    // Dispose existing interaction controller
+    if (this.interactionController) {
+      this.interactionController.dispose()
+      this.interactionController = null
+    }
+    
     // Dispose existing drag-to-draw
     if (this.dragToDraw) {
       this.dragToDraw.destroy()
@@ -1123,14 +1156,21 @@ class PoltergeistViewer {
           container,
           reducedMotion,
           effectsEnabled: this.effectsEnabled,
-          onRoomClick: (roomName) => {
-            console.log('Clicked room:', roomName)
-            if (this.wardUI) {
-              if (this.wardUI.getSelectedRooms().includes(roomName)) {
-                this.wardUI.deselectRoom(roomName)
-              } else {
-                this.wardUI.selectRoom(roomName)
-              }
+          events: data.events,
+          onRoomClick: (roomName) => this.handleRoomClick(roomName),
+          onRoomDoubleClick: (roomName, bounds) => {
+            console.log('Double-clicked room:', roomName)
+            // Zoom to room
+            if (this.interactionController) {
+              // Convert z to y for camera
+              this.interactionController.zoomToRoom({ ...bounds, y: bounds.z })
+            }
+          },
+          onGhostClick: (ghostId, ghostData) => {
+            console.log('Clicked ghost:', ghostId)
+            // Open possession panel
+            if (this.interactionController) {
+              this.interactionController.openPossession(ghostId, ghostData)
             }
           }
         })
@@ -1139,6 +1179,22 @@ class PoltergeistViewer {
         for (const room of this.roomLayout) {
           // IsoRenderer draws rooms in updateState
         }
+        
+        // Initialize InteractionController for iso mode
+        this.interactionController = new InteractionController({
+          camera: this.isoRenderer.getCamera()!,
+          events: data.events,
+          rooms: this.roomLayout,
+          onSeek: (ts) => {
+            if (this.minTs && this.maxTs) {
+              const percentage = ((ts - this.minTs) / (this.maxTs - this.minTs)) * 100
+              this.seekTo(percentage)
+            }
+          }
+        })
+        
+        // Start auto-follow by default
+        this.interactionController.enableAutoFollow()
       } else if (this.webglAvailable) {
         this.sceneManager = new SceneManager({ 
           container, 
@@ -1657,6 +1713,14 @@ class PoltergeistViewer {
         
         // Update ghost activities for new events
         this.updateGhostActivities()
+        
+        // Update camera follow target
+        if (this.interactionController) {
+          const ghostPos = this.isoRenderer.getActiveGhostPosition()
+          if (ghostPos) {
+            this.interactionController.updateFollowTarget(ghostPos.x, ghostPos.y)
+          }
+        }
       }
       this.updateTimeDisplay()
     } finally {

@@ -204,6 +204,12 @@ body {
   transition: all 0.2s;
 }
 
+.btn-compact {
+  padding: 6px 10px;
+  font-size: 16px;
+  min-width: auto;
+}
+
 .btn:hover {
   background: #3a3a4e;
   border-color: #7cff9b;
@@ -230,6 +236,50 @@ body {
 #canvas-container {
   width: 100%;
   height: 100%;
+}
+
+/* Map controls (bottom-right on-map cluster) */
+.map-controls {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+
+.btn-map-control {
+  width: 44px;
+  height: 44px;
+  background: rgba(42, 42, 62, 0.95);
+  color: #e0e0e0;
+  border: 1px solid #3a3a4a;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.btn-map-control:hover {
+  background: rgba(58, 58, 78, 0.95);
+  border-color: #7cff9b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.btn-map-control:active {
+  transform: translateY(0);
+}
+
+.btn-map-control:focus {
+  outline: 2px solid #7cff9b;
+  outline-offset: 2px;
 }
 
 /* Event log panel */
@@ -1402,7 +1452,203 @@ dialog[open] {
   }
 }
 
-/* FX-lite mode (effects disabled or phone) */
+/* Séance and Possession panels */
+.seance, .possess {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(10, 10, 20, 0.98);
+  border: 2px solid #7cff9b;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  z-index: 2000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+  animation: fade-in-scale 0.3s ease-out;
+}
+
+.seance h2, .possess h2 {
+  font-size: 20px;
+  color: #7cff9b;
+  margin-bottom: 16px;
+  padding-right: 32px;
+}
+
+.seance-close, .possess-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: #7cff9b;
+  font-size: 28px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.seance-close:hover, .possess-close:hover {
+  background: #7cff9b;
+  color: #0a0a1a;
+  transform: rotate(90deg);
+}
+
+.seance-close:focus, .possess-close:focus {
+  outline: 2px solid #7cff9b;
+  outline-offset: 2px;
+}
+
+.seance-content, .possess-content {
+  color: #e0e0e0;
+}
+
+.seance-session {
+  margin-bottom: 24px;
+}
+
+.seance-session h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.seance-events, .possess-events {
+  list-style: none;
+  padding: 0;
+}
+
+.seance-event, .possess-event {
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  background: #1a1a2e;
+  border-radius: 4px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.seance-event:hover, .possess-event:hover {
+  background: #2a2a3e;
+  border-left-color: #7cff9b;
+}
+
+.seance-event:focus, .possess-event:focus {
+  outline: 2px solid #7cff9b;
+  outline-offset: -2px;
+}
+
+.seance-event.seance-block, .possess-event.possess-block {
+  border-left-color: #ff4d4d;
+  background: rgba(255, 77, 77, 0.1);
+}
+
+.seance-event.seance-block:hover, .possess-event.possess-block:hover {
+  background: rgba(255, 77, 77, 0.15);
+}
+
+.seance-time, .possess-time {
+  color: #888;
+  font-size: 11px;
+  margin-right: 8px;
+}
+
+.seance-action, .possess-action {
+  color: #7cff9b;
+  font-weight: 500;
+  margin-right: 8px;
+}
+
+.seance-path, .possess-path {
+  color: #aaa;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+}
+
+.seance-more, .possess-more {
+  padding: 8px 12px;
+  color: #888;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.possess-summary {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  border-left: 3px solid #7cff9b;
+}
+
+.possess-summary p {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.possess-stats {
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 16px !important;
+}
+
+.possess-follow {
+  width: 100%;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.possess-path, .possess-timeline {
+  margin-bottom: 24px;
+}
+
+.possess-path h3, .possess-timeline h3 {
+  font-size: 14px;
+  color: #7cff9b;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.possess-rooms {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.possess-rooms li {
+  padding: 6px 12px;
+  background: #1a1a2e;
+  border-radius: 4px;
+  font-size: 13px;
+  border: 1px solid #3a3a4a;
+}
+
+@media (max-width: 480px) {
+  .seance, .possess {
+    width: 95%;
+    max-height: 85vh;
+    padding: 20px;
+  }
+  
+  .seance h2, .possess h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+}
+
+
+
 body.fx-lite .fog-layer,
 body.fx-lite .cloud,
 body.fx-lite .bat,

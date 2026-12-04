@@ -8,6 +8,8 @@ import { formatGhostLabel } from '../lib/ghostLabel'
 import { Atmosphere } from '../fx/atmosphere'
 import { GhostEffects } from '../fx/ghostEffects'
 import { Lightning } from '../fx/lightning'
+import { Camera } from '../fx/camera'
+import type { NormalisedEvent } from '@poltergeist/schema'
 
 interface SpriteManifest {
   [key: string]: {
@@ -20,7 +22,11 @@ interface IsoOptions {
   container: HTMLElement
   reducedMotion: boolean
   onRoomClick?: (roomName: string) => void
+  onRoomDoubleClick?: (roomName: string, bounds: { x: number; z: number; width: number; height: number }) => void
+  onGhostClick?: (ghostId: string, ghostData: any) => void
+  onInteraction?: (type: string, data: any) => void
   effectsEnabled?: boolean
+  events?: NormalisedEvent[]  // For séance queries
 }
 
 interface IsoPoint {
@@ -54,6 +60,7 @@ const GHOST_HUES = [30, 90, 150, 210, 270, 330] // Avoid red (0/360) for ward bl
 export class IsoRenderer {
   private container: HTMLElement
   private svg: SVGSVGElement
+  private sceneWrapper: SVGGElement  // Compositor-only transform wrapper
   private defs: SVGDefsElement
   private backgroundLayer: SVGGElement
   private groundLayer: SVGGElement
@@ -81,18 +88,30 @@ export class IsoRenderer {
   private lastTime = 0
 
   private onRoomClick?: (roomName: string) => void
+  private onRoomDoubleClick?: (roomName: string, bounds: { x: number; z: number; width: number; height: number }) => void
+  private onGhostClick?: (ghostId: string, ghostData: any) => void
+  private interactionCallback?: (type: string, data: any) => void
   
   private atmosphere: Atmosphere | null = null
   private ghostEffects: GhostEffects | null = null
   private lightning: Lightning | null = null
+  private camera: Camera | null = null
   private effectsEnabled: boolean
   private lastBlockFlash = 0
+  
+  private events: NormalisedEvent[] = []
+  private autoFollowEnabled = false
+  private followingGhostId: string | null = null
 
   constructor(options: IsoOptions) {
     this.container = options.container
     this.reducedMotion = options.reducedMotion
     this.onRoomClick = options.onRoomClick
+    this.onRoomDoubleClick = options.onRoomDoubleClick
+    this.onGhostClick = options.onGhostClick
+    this.interactionCallback = options.onInteraction
     this.effectsEnabled = options.effectsEnabled !== false
+    this.events = options.events || []
 
     this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     this.svg.setAttribute('viewBox', `${this.viewBox.x} ${this.viewBox.y} ${this.viewBox.width} ${this.viewBox.height}`)
@@ -107,7 +126,13 @@ export class IsoRenderer {
     this.createFilters()
     this.createPatterns()
 
-    // Create layers (back to front)
+    // Create compositor-only transform wrapper
+    this.sceneWrapper = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    this.sceneWrapper.setAttribute('id', 'scene-wrapper')
+    this.sceneWrapper.style.willChange = 'transform'
+    this.svg.appendChild(this.sceneWrapper)
+
+    // Create layers (back to front) inside the scene wrapper
     this.backgroundLayer = this.createLayer('background')
     this.groundLayer = this.createLayer('ground')
     this.floorLayer = this.createLayer('floors')
@@ -117,6 +142,16 @@ export class IsoRenderer {
     this.uiLayer = this.createLayer('ui')
 
     this.container.appendChild(this.svg)
+    
+    // Initialize camera
+    this.camera = new Camera({
+      sceneWrapper: this.sceneWrapper,
+      container: this.container,
+      viewBox: this.viewBox
+    })
+    
+    // Add touch-action for mobile
+    this.container.style.touchAction = 'none'
 
     // Listen for resize to update label sizes on phone
     if (typeof window !== 'undefined') {
@@ -161,65 +196,13 @@ export class IsoRenderer {
   private createLayer(id: string): SVGGElement {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
     g.setAttribute('id', `layer-${id}`)
-    this.svg.appendChild(g)
+    this.sceneWrapper.appendChild(g)
     return g
   }
 
   private createFilters() {
-    // Ectoplasm glow (green, written files) - simplified to avoid blur detection
-    const ectoGlow = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
-    ectoGlow.setAttribute('id', 'ecto-glow')
-    ectoGlow.innerHTML = `
-      <feFlood flood-color="#7cff9b" flood-opacity="0.5" />
-      <feComposite in2="SourceAlpha" operator="in" result="glow" />
-      <feMerge>
-        <feMergeNode in="glow" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    `
-    this.defs.appendChild(ectoGlow)
-
-    // Ghost glow (dynamic, per ghost) - simplified
-    const ghostGlow = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
-    ghostGlow.setAttribute('id', 'ghost-glow')
-    ghostGlow.innerHTML = `
-      <feFlood flood-color="#ffffff" flood-opacity="0.3" />
-      <feComposite in2="SourceAlpha" operator="in" result="glow" />
-      <feMerge>
-        <feMergeNode in="glow" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    `
-    this.defs.appendChild(ghostGlow)
-
-    // Ward flare (red sparks) - simplified
-    const wardFlare = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
-    wardFlare.setAttribute('id', 'ward-flare')
-    wardFlare.innerHTML = `
-      <feFlood flood-color="#ff4d4d" flood-opacity="0.8" />
-      <feComposite in2="SourceAlpha" operator="in" result="glow" />
-      <feMerge>
-        <feMergeNode in="glow" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    `
-    this.defs.appendChild(wardFlare)
-
-    // Contact shadow (small dark blur under props) - simplified to drop-shadow
-    const contactShadow = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
-    contactShadow.setAttribute('id', 'contact-shadow')
-    contactShadow.innerHTML = `
-      <feOffset dx="0" dy="2" result="offsetAlpha" in="SourceAlpha" />
-      <feFlood flood-color="#000" flood-opacity="0.5" />
-      <feComposite in2="offsetAlpha" operator="in" />
-      <feMerge>
-        <feMergeNode />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    `
-    this.defs.appendChild(contactShadow)
-
-    // Soft vignette filter
+    // No SVG filters - use CSS drop-shadow on hero elements only for performance
+    // Soft vignette gradient
     const vignette = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient')
     vignette.setAttribute('id', 'vignette')
     vignette.innerHTML = `
@@ -412,39 +395,54 @@ export class IsoRenderer {
     for (const item of sorted) {
       const pos = this.worldToIso(item.x, item.z)
       
-      // Add lightpost halos (smaller, softer, anchored to lightpost sprite)
+      // Add lightpost halos (baked gradient, no filter)
       if (item.key === 'lightpost-single') {
         // Draw lightpost sprite first
         const spriteGroup = this.drawSprite(item.key, pos.x, pos.y, this.groundLayer, 0.8, item.scale)
         
-        // Then add halo on top at the lamp position (smaller and softer)
-        // Position halo slightly above the sprite origin to match the lamp
+        // Then add halo with radial gradient (no filter)
+        const haloGradient = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient')
+        const haloId = `lightpost-halo-${item.x}-${item.z}`
+        haloGradient.setAttribute('id', haloId)
+        haloGradient.innerHTML = `
+          <stop offset="0%" stop-color="#ffcf8a" stop-opacity="0.3" />
+          <stop offset="50%" stop-color="#ffcf8a" stop-opacity="0.1" />
+          <stop offset="100%" stop-color="#ffcf8a" stop-opacity="0" />
+        `
+        this.defs.appendChild(haloGradient)
+        
         const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
         halo.setAttribute('cx', String(pos.x))
-        halo.setAttribute('cy', String(pos.y - 35 * item.scale)) // Adjusted to match lamp height
-        halo.setAttribute('r', String(18 * item.scale))
-        halo.setAttribute('fill', '#ffcf8a')
-        halo.setAttribute('opacity', '0.15')
-        halo.setAttribute('filter', 'blur(8px)')
+        halo.setAttribute('cy', String(pos.y - 35 * item.scale))
+        halo.setAttribute('r', String(25 * item.scale))
+        halo.setAttribute('fill', `url(#${haloId})`)
         if (spriteGroup) {
           spriteGroup.appendChild(halo)
         } else {
           this.groundLayer.appendChild(halo)
         }
       }
-      // Add orange glow to pumpkins (smaller and softer)
+      // Add orange glow to pumpkins (baked gradient, no filter)
       else if (item.key === 'pumpkin-carved') {
         // Draw pumpkin sprite first
         const spriteGroup = this.drawSprite(item.key, pos.x, pos.y, this.groundLayer, 0.8, item.scale)
         
-        // Then add glow
+        // Then add glow with radial gradient (no filter)
+        const glowGradient = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient')
+        const glowId = `pumpkin-glow-${item.x}-${item.z}`
+        glowGradient.setAttribute('id', glowId)
+        glowGradient.innerHTML = `
+          <stop offset="0%" stop-color="#ff8c00" stop-opacity="0.35" />
+          <stop offset="60%" stop-color="#ff8c00" stop-opacity="0.15" />
+          <stop offset="100%" stop-color="#ff8c00" stop-opacity="0" />
+        `
+        this.defs.appendChild(glowGradient)
+        
         const pumpkinGlow = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
         pumpkinGlow.setAttribute('cx', String(pos.x))
         pumpkinGlow.setAttribute('cy', String(pos.y - 10 * item.scale))
-        pumpkinGlow.setAttribute('r', String(15 * item.scale))
-        pumpkinGlow.setAttribute('fill', '#ff8c00')
-        pumpkinGlow.setAttribute('opacity', '0.2')
-        pumpkinGlow.setAttribute('filter', 'blur(6px)')
+        pumpkinGlow.setAttribute('r', String(20 * item.scale))
+        pumpkinGlow.setAttribute('fill', `url(#${glowId})`)
         if (spriteGroup) {
           spriteGroup.appendChild(pumpkinGlow)
         } else {
@@ -663,6 +661,16 @@ export class IsoRenderer {
       floor.style.cursor = 'pointer'
       floor.addEventListener('click', () => this.onRoomClick!(room.name))
     }
+    
+    // Double-click to zoom
+    floor.addEventListener('dblclick', () => {
+      if (this.camera) {
+        this.camera.zoomToRoom(room.bounds)
+      }
+      if (this.onRoomDoubleClick) {
+        this.onRoomDoubleClick(room.name, room.bounds)
+      }
+    })
 
     this.floorLayer.appendChild(floor)
 
@@ -988,12 +996,11 @@ export class IsoRenderer {
       
       if (ward) {
         if (isRecentBlock && !ward.flaring) {
-          // Start flaring
+          // Start flaring - use solid colors and gradients only, no filters
           ward.flaring = true
           ward.circle.setAttribute('stroke', '#ff4d4d')
           ward.circle.setAttribute('opacity', '1')
           ward.circle.setAttribute('stroke-width', '3.5')
-          ward.circle.setAttribute('filter', 'url(#ward-flare)')
           
           // Trigger lightning flash (once per block, rate-limited)
           if (this.lightning && block.ts !== this.lastBlockFlash) {
@@ -1001,7 +1008,7 @@ export class IsoRenderer {
             this.lightning.flash()
           }
           
-          // Spark particles - draw them with class "spark" for visibility
+          // Spark particles - draw them with class "spark" for visibility (no filter)
           const room = this.currentRooms.find(r => r.name === block.roomName)
           if (room) {
             const center = this.worldToIso(
@@ -1025,11 +1032,6 @@ export class IsoRenderer {
               spark.setAttribute('opacity', String(0.8 + Math.random() * 0.2))
               spark.setAttribute('class', `spark ward-spark block-${block.roomName}`)
               spark.setAttribute('data-block-room', block.roomName)
-              
-              // Under prefers-reduced-motion, draw sparks static (no filter)
-              if (!this.reducedMotion) {
-                spark.setAttribute('filter', 'url(#ward-flare)')
-              }
               this.propLayer.appendChild(spark)
             }
           }
@@ -1043,7 +1045,6 @@ export class IsoRenderer {
           ward.circle.setAttribute('stroke', ward.selfProtection ? '#c9b6ff' : '#ffffff')
           ward.circle.setAttribute('opacity', '0.75')
           ward.circle.setAttribute('stroke-width', '2.5')
-          ward.circle.removeAttribute('filter')
           ward.circle.style.animation = ''
           // Remove sparks for this specific ward
           this.propLayer.querySelectorAll(`.ward-spark.block-${block.roomName}`).forEach(el => el.remove())
@@ -1141,34 +1142,24 @@ export class IsoRenderer {
           spriteElem.setAttribute('class', 'prop-marker')
           
           if (isNew) {
-            // Ectoplasm glow for newly written files
-            spriteElem.setAttribute('filter', 'url(#ecto-glow)')
+            // Add animated glow circle behind sprite (no filter, pure gradient)
+            const glowGradient = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient')
+            const glowId = `prop-glow-${write.path.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0)}`
+            glowGradient.setAttribute('id', glowId)
+            glowGradient.innerHTML = `
+              <stop offset="0%" stop-color="#7cff9b" stop-opacity="${0.5 - (age / 3000) * 0.35}" />
+              <stop offset="50%" stop-color="#7cff9b" stop-opacity="${0.25 - (age / 3000) * 0.2}" />
+              <stop offset="100%" stop-color="#7cff9b" stop-opacity="0" />
+            `
+            this.defs.appendChild(glowGradient)
             
-            // Add animated glow circle
             const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
             glowCircle.setAttribute('cx', String(pos.x))
             glowCircle.setAttribute('cy', String(pos.y - 15 * spriteScale))
-            glowCircle.setAttribute('r', '25')
-            glowCircle.setAttribute('fill', '#7cff9b')
-            glowCircle.setAttribute('opacity', String(0.4 - (age / 3000) * 0.3))
+            glowCircle.setAttribute('r', '30')
+            glowCircle.setAttribute('fill', `url(#${glowId})`)
             glowCircle.setAttribute('class', 'prop-glow')
             this.propLayer.insertBefore(glowCircle, spriteElem)
-          } else {
-            // Faint green rim for older files - simplified
-            const rimFilter = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
-            const hash = write.path.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0)
-            const filterId = `prop-rim-${hash}`
-            rimFilter.setAttribute('id', filterId)
-            rimFilter.innerHTML = `
-              <feFlood flood-color="#7cff9b" flood-opacity="0.2" />
-              <feComposite in2="SourceAlpha" operator="in" result="glow" />
-              <feMerge>
-                <feMergeNode in="glow" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            `
-            this.defs.appendChild(rimFilter)
-            spriteElem.setAttribute('filter', `url(#${filterId})`)
           }
           
           const title = document.createElementNS('http://www.w3.org/2000/svg', 'title')
@@ -1543,23 +1534,25 @@ export class IsoRenderer {
     // Use character-ghost sprite
     const sprite = this.sprites['character-ghost']
     if (sprite) {
-      // Create a filter for this ghost's tint and colored aura
-      const filterId = `ghost-tint-${ghost.id}`
-      
-      const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
-      filter.setAttribute('id', filterId)
-      filter.innerHTML = `
-        <feColorMatrix type="hueRotate" values="${hue}" result="rotated" />
-        <feColorMatrix type="saturate" values="1.5" result="saturated" in="rotated" />
-        <feFlood flood-color="hsl(${hue}, 80%, 65%)" flood-opacity="0.4" />
-        <feComposite in2="saturated" operator="in" result="glow" />
-        <feMerge>
-          <feMergeNode in="glow" />
-          <feMergeNode in="saturated" />
-        </feMerge>
+      // Add a colored glow circle behind the ghost (static gradient, no filter)
+      const glowGradient = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient')
+      const glowId = `ghost-glow-${ghost.id}`
+      glowGradient.setAttribute('id', glowId)
+      glowGradient.innerHTML = `
+        <stop offset="0%" stop-color="hsl(${hue}, 80%, 65%)" stop-opacity="0.4" />
+        <stop offset="60%" stop-color="hsl(${hue}, 80%, 65%)" stop-opacity="0.15" />
+        <stop offset="100%" stop-color="hsl(${hue}, 80%, 65%)" stop-opacity="0" />
       `
-      this.defs.appendChild(filter)
-
+      this.defs.appendChild(glowGradient)
+      
+      const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+      glowCircle.setAttribute('cx', String(pos.x))
+      glowCircle.setAttribute('cy', String(pos.y))
+      glowCircle.setAttribute('r', '50')
+      glowCircle.setAttribute('fill', `url(#${glowId})`)
+      glowCircle.style.pointerEvents = 'none'  // Don't block clicks
+      ghostGroup.appendChild(glowCircle)
+      
       const ghostSize = 48 * 2.2 // 2.2x current size
       const img = document.createElementNS('http://www.w3.org/2000/svg', 'image')
       img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `/assets/sprites/${sprite.file}`)
@@ -1569,7 +1562,9 @@ export class IsoRenderer {
       img.setAttribute('x', String(pos.x - ghostSize / 2))
       img.setAttribute('y', String(pos.y - sprite.anchor.y * 0.188 * 2.2)) // Scale anchor
       img.setAttribute('opacity', '0.9')
-      img.setAttribute('filter', `url(#${filterId})`)
+      img.style.pointerEvents = 'auto'  // Enable clicks on the image
+      
+      // No filters on animated ghosts - keep them compositor-fast
 
       if (!this.reducedMotion) {
         img.style.animation = 'float 2.5s ease-in-out infinite'
@@ -1614,6 +1609,22 @@ export class IsoRenderer {
     activityGroup.setAttribute('class', 'ghost-activity')
     activityGroup.style.display = 'none'
     this.ghostLayer.appendChild(activityGroup)
+    
+    // Add click handler for ghost
+    if (this.onGhostClick) {
+      ghostGroup.style.cursor = 'pointer'
+      ghostGroup.addEventListener('click', (e) => {
+        e.stopPropagation()  // Prevent room click from firing
+        if (this.onGhostClick) {
+          this.onGhostClick(ghost.id, {
+            id: ghost.id,
+            session: ghost.id,
+            name: ghostLabel,
+            colour: `hsl(${hue}, 60%, 65%)`
+          })
+        }
+      })
+    }
 
     this.currentGhosts.set(ghost.id, {
       element: ghostGroup,
@@ -1672,6 +1683,13 @@ export class IsoRenderer {
             img.setAttribute('x', String(ghost.x - ghostSize / 2))
             img.setAttribute('y', String(ghost.y - sprite.anchor.y * 0.188 * 2.2))
           }
+        }
+        
+        // Update glow circle position
+        const glowCircle = ghost.element.querySelector('circle')
+        if (glowCircle) {
+          glowCircle.setAttribute('cx', String(ghost.x))
+          glowCircle.setAttribute('cy', String(ghost.y))
         }
         
         // Update label position
@@ -1789,7 +1807,31 @@ export class IsoRenderer {
       this.ghostEffects.dispose()
     }
     
+    if (this.camera) {
+      this.camera.dispose()
+    }
+    
     this.svg.remove()
+  }
+
+  public getActiveGhostPosition(): { x: number; y: number } | null {
+    // Return position of first ghost (or could be most active ghost)
+    if (this.currentGhosts.size === 0) return null
+    
+    const firstGhost = Array.from(this.currentGhosts.values())[0]
+    return { x: firstGhost.x, y: firstGhost.y }
+  }
+
+  public getSVG(): SVGSVGElement {
+    return this.svg
+  }
+
+  public getViewBox(): { x: number; y: number; width: number; height: number } {
+    return this.viewBox
+  }
+
+  public getCamera(): Camera | null {
+    return this.camera
   }
 
   public getAverageFPS(): number {

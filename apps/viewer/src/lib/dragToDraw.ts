@@ -93,14 +93,17 @@ export class DragToDraw {
   }
   
   private handleStart(e: PointerEvent): void {
+    // Only start drawing if Shift is held or in ward drawing mode
+    if (!e.shiftKey) {
+      return
+    }
+    
     // Capture pointer to receive all events even if pointer leaves element
     this.container.setPointerCapture(e.pointerId)
     
     // Prevent page scroll on touch devices
     e.preventDefault()
     
-    // Check if shift key is held (or use a mode toggle)
-    // For now, always allow drawing
     this.isDrawing = true
     this.path = []
     
