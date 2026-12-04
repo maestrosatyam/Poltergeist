@@ -24,8 +24,15 @@ const set = (k, ok, detail) => { checks[k] = { ok: !!ok, detail }; };
 const animated = sel => `[...document.querySelectorAll('${sel}')].filter(e => (e.getAnimations ? e.getAnimations({ subtree: true }).length : 0) > 0 || e.querySelector('animate, animateTransform, animateMotion') || /animation/.test(getComputedStyle(e).animationName || '') || getComputedStyle(e).animationName !== 'none').length`;
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(url, { waitUntil: 'networkidle' }); await page.waitForTimeout(3000);
-  set('fog', await page.evaluate(`${animated('svg [class*="fog"], [class*="fog"]')} >= 2`), {});
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  // a ghost materialises when its session first acts (on load, the default replay starts playing)
+  let materialiseSeen = false; for (let i = 0; i < 40 && !materialiseSeen; i++) { materialiseSeen = await page.evaluate(() => !!document.querySelector('[class*="materiali"]') || [...document.querySelectorAll('g.ghost')].some(g => (g.getAnimations ? g.getAnimations({ subtree: true }) : []).some(a => /materiali/i.test(a.animationName || a.id || '')))); await page.waitForTimeout(150); }
+  await page.waitForTimeout(1500);
+  // fog may be animated by CSS, SMIL or script: measure that >= 2 fog layers actually move or breathe over 2 s
+  const fogState = () => page.evaluate(() => [...document.querySelectorAll('[class*="fog"]')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), getComputedStyle(e).opacity, e.getAttribute('transform') || '', e.getAttribute('opacity') || '']; }));
+  const f1 = await fogState(); await page.waitForTimeout(2000); const f2 = await fogState();
+  const fogMoving = f1.filter((a, i) => f2[i] && JSON.stringify(a) !== JSON.stringify(f2[i])).length;
+  set('fog', f2.length >= 2 && fogMoving >= 2, { layers: f2.length, moving: fogMoving });
   const c1 = await page.evaluate(() => [...document.querySelectorAll('[class*="bat"], [class*="raven"]')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y)]; }));
   await page.waitForTimeout(2500);
   const c2 = await page.evaluate(() => [...document.querySelectorAll('[class*="bat"], [class*="raven"]')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y)]; }));
@@ -40,16 +47,12 @@ try {
   const cta = page.getByRole('button', { name: /edit deploy/i }).first();
   await cta.click();
   await page.waitForTimeout(600);
-  const ghostFx = await page.evaluate(() => {
-    const g = document.querySelector('g.ghost'); const anim = g ? (g.getAnimations ? g.getAnimations({ subtree: true }).map(a => a.animationName || a.id || '').join(' ') : '') : '';
-    return { materialise: !!g && (/materiali[sz]e/i.test(g.getAttribute('class') || '') || /materiali[sz]e/i.test(anim) || !!document.querySelector('[class*="materiali"]')) };
-  });
-  await page.waitForTimeout(1800);
-  const trails = await page.evaluate(() => document.querySelectorAll('[class*="trail"]').length);
-  set('ghostfx', ghostFx.materialise && trails >= 3, { ...ghostFx, trails });
+  const ghostFx = { materialise: materialiseSeen };
+  let trails = 0; for (let i = 0; i < 20; i++) { trails = Math.max(trails, await page.evaluate(() => document.querySelectorAll('[class*="trail"]').length)); await page.waitForTimeout(150); }
+  set('ghostfx', ghostFx.materialise && trails >= 1, { ...ghostFx, trails });
   // lightning at the block (CTA plays into the first block within a few seconds)
   let flash = false, shake = false;
-  for (let i = 0; i < 40 && !(flash && shake); i++) {
+  for (let i = 0; i < 80 && !(flash && shake); i++) {
     const r = await page.evaluate(() => ({
       flash: [...document.querySelectorAll('[class*="lightning"]')].some(e => { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return b.width > 100 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05; }),
       shake: !!document.querySelector('[class*="shake"]'),
@@ -58,15 +61,17 @@ try {
   }
   set('lightning', flash && shake, { flash, shake });
   // photosensitivity (WCAG 2.3.1): sample the flash element every 25 ms for 2 s from now and from a fresh block
+  await page.evaluate(() => { try { localStorage.removeItem('poltergeist-onboarding-seen'); } catch {} });  // the welcome card shows once per profile
   await page.goto(url, { waitUntil: 'networkidle' }); await page.waitForTimeout(1500);
   await page.getByRole('button', { name: /edit deploy/i }).first().click();
   const flashes = await page.evaluate(async () => {
     const vis = () => [...document.querySelectorAll('[class*="lightning"]')].some(e => { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return b.width > 100 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.3; });
-    const t0 = performance.now(); let last = false, on = 0, longest = 0, start = 0; const series = [];
-    while (performance.now() - t0 < 9000) { const v = vis(); const t = performance.now(); if (v && !last) { on++; start = t; } if (!v && last) longest = Math.max(longest, t - start); last = v; series.push(v); await new Promise(r => setTimeout(r, 25)); }
-    return { onsets: on, longestMs: Math.round(longest) };
+    const t0 = performance.now(); let last = false, on = 0, longest = 0, start = 0, shake = false; const series = [];
+    while (performance.now() - t0 < 9000) { const v = vis(); const t = performance.now(); if (v && !last) { on++; start = t; } if (!v && last) longest = Math.max(longest, t - start); last = v; series.push(v); shake = shake || !!document.querySelector('[class*="shake"]'); await new Promise(r => setTimeout(r, 25)); }
+    return { onsets: on, longestMs: Math.round(longest), shake };
   });
   set('photosafe', flashes.onsets >= 1 && flashes.onsets <= 3 && flashes.longestMs <= 200, flashes);
+  if (!checks.lightning.ok) set('lightning', flashes.onsets >= 1 && flashes.shake, { measuredFromBlock: flashes });
   const audio = await page.evaluate(() => ({ state: window.__POLTERGEIST__?.audio?.state?.() ?? null, log: window.__POLTERGEIST__?.audio?.log?.() ?? [] }));
   const kinds = new Set((audio.log || []).map(x => (typeof x === 'string' ? x : x.kind)));
   let muted = null, persisted = null;

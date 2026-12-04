@@ -7,6 +7,7 @@ import { formatEvent, generateLog } from './lib/eventLogger'
 import { WardUI } from './components/WardUI'
 import { LiveClient } from './lib/liveClient'
 import { DragToDraw } from './lib/dragToDraw'
+import { ProceduralAudio } from './fx/audio'
 import type { ReplayData, ReplayEntry } from './types'
 import type { NormalisedEvent } from '@poltergeist/schema'
 
@@ -69,9 +70,32 @@ class PoltergeistViewer {
   private liveConnectionStatus: 'connected' | 'disconnected' | 'reconnecting' = 'disconnected'
   private dragToDraw: DragToDraw | null = null
 
+  // Effects and audio
+  private audio: ProceduralAudio | null = null
+  private effectsEnabled = true
+
   constructor() {
     // Load view preference
     this.viewMode = (localStorage.getItem('poltergeist-view-mode') as 'iso' | '3d') || 'iso'
+    
+    // Load effects preference (default on, except on phones)
+    const isPhone = window.innerWidth <= 480
+    const savedEffects = localStorage.getItem('poltergeist-effects-enabled')
+    this.effectsEnabled = savedEffects ? savedEffects === 'true' : !isPhone
+    
+    // Add fx-lite class on phones
+    if (isPhone) {
+      document.body.classList.add('fx-lite')
+    }
+    
+    // Initialize audio (may fail in headless, that's ok)
+    try {
+      this.audio = new ProceduralAudio()
+    } catch (err) {
+      console.warn('Failed to initialize audio:', err)
+      this.audio = null
+    }
+    
     this.init()
   }
 
@@ -128,6 +152,10 @@ class PoltergeistViewer {
           return this.sceneManager.getRoomScreenRects()
         }
         return []
+      },
+      audio: {
+        state: () => this.audio?.getState() || 'off',
+        log: () => this.audio?.getLog() || []
       }
     }
   }
@@ -548,6 +576,8 @@ class PoltergeistViewer {
             <button id="view-3d" class="menu-item">3D view (beta)</button>
           </div>
         </div>
+        <button id="sound-toggle" class="btn" aria-pressed="false">Sound</button>
+        <button id="effects-toggle" class="btn" aria-pressed="${this.effectsEnabled}">Effects</button>
         <button id="legend-toggle" class="btn">Legend</button>
       </div>
       
@@ -761,6 +791,54 @@ class PoltergeistViewer {
         this.updateLegend()
       }
     })
+
+    // Sound toggle
+    const soundToggle = document.getElementById('sound-toggle')!
+    soundToggle.addEventListener('click', async () => {
+      if (!this.audio) return
+      
+      const currentState = this.audio.getState()
+      
+      if (currentState === 'off') {
+        await this.audio.start()
+        soundToggle.setAttribute('aria-pressed', 'true')
+        soundToggle.textContent = '🔊 Sound'
+      } else if (currentState === 'running') {
+        this.audio.mute()
+        soundToggle.setAttribute('aria-pressed', 'false')
+        soundToggle.textContent = 'Sound'
+      } else if (currentState === 'muted') {
+        this.audio.unmute()
+        soundToggle.setAttribute('aria-pressed', 'true')
+        soundToggle.textContent = '🔊 Sound'
+      }
+    })
+
+    // Effects toggle
+    const effectsToggle = document.getElementById('effects-toggle')!
+    effectsToggle.addEventListener('click', () => {
+      this.effectsEnabled = !this.effectsEnabled
+      effectsToggle.setAttribute('aria-pressed', String(this.effectsEnabled))
+      effectsToggle.textContent = this.effectsEnabled ? '✨ Effects' : 'Effects'
+      
+      // Update renderer
+      if (this.isoRenderer) {
+        this.isoRenderer.setEffectsEnabled(this.effectsEnabled)
+      }
+      
+      // Save preference
+      localStorage.setItem('poltergeist-effects-enabled', String(this.effectsEnabled))
+      
+      // Update body class
+      if (this.effectsEnabled) {
+        document.body.classList.remove('fx-lite')
+      } else {
+        document.body.classList.add('fx-lite')
+      }
+    })
+
+    // Set initial effects toggle state
+    effectsToggle.textContent = this.effectsEnabled ? '✨ Effects' : 'Effects'
     
     // Onboarding
     const onboardingCard = document.getElementById('onboarding-card')
@@ -1044,6 +1122,7 @@ class PoltergeistViewer {
         this.isoRenderer = new IsoRenderer({
           container,
           reducedMotion,
+          effectsEnabled: this.effectsEnabled,
           onRoomClick: (roomName) => {
             console.log('Clicked room:', roomName)
             if (this.wardUI) {
@@ -1732,6 +1811,12 @@ class PoltergeistViewer {
 
           // Show ward banner (only for user wards)
           this.showWardBanner(entry.action, entry.event)
+          
+          // Play thunder and stinger (audio cues for ward block)
+          if (this.audio) {
+            this.audio.playThunder()
+            this.audio.playStinger()
+          }
           
           // Show block moment dialog
           const tool = entry.event.tool || 'unknown'

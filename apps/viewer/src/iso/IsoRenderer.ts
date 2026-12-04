@@ -5,6 +5,9 @@
 
 import type { SceneState, Room } from '../types/index'
 import { formatGhostLabel } from '../lib/ghostLabel'
+import { Atmosphere } from '../fx/atmosphere'
+import { GhostEffects } from '../fx/ghostEffects'
+import { Lightning } from '../fx/lightning'
 
 interface SpriteManifest {
   [key: string]: {
@@ -17,6 +20,7 @@ interface IsoOptions {
   container: HTMLElement
   reducedMotion: boolean
   onRoomClick?: (roomName: string) => void
+  effectsEnabled?: boolean
 }
 
 interface IsoPoint {
@@ -77,11 +81,18 @@ export class IsoRenderer {
   private lastTime = 0
 
   private onRoomClick?: (roomName: string) => void
+  
+  private atmosphere: Atmosphere | null = null
+  private ghostEffects: GhostEffects | null = null
+  private lightning: Lightning | null = null
+  private effectsEnabled: boolean
+  private lastBlockFlash = 0
 
   constructor(options: IsoOptions) {
     this.container = options.container
     this.reducedMotion = options.reducedMotion
     this.onRoomClick = options.onRoomClick
+    this.effectsEnabled = options.effectsEnabled !== false
 
     this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     this.svg.setAttribute('viewBox', `${this.viewBox.x} ${this.viewBox.y} ${this.viewBox.width} ${this.viewBox.height}`)
@@ -122,6 +133,24 @@ export class IsoRenderer {
 
     // Draw static background (depends on sprites)
     this.drawBackground()
+
+    // Initialize effects after SVG is ready
+    this.atmosphere = new Atmosphere({
+      container: this.container,
+      reducedMotion: this.reducedMotion,
+      enabled: this.effectsEnabled
+    })
+
+    this.ghostEffects = new GhostEffects({
+      svg: this.svg,
+      reducedMotion: this.reducedMotion,
+      enabled: this.effectsEnabled
+    })
+
+    this.lightning = new Lightning({
+      container: this.container,
+      reducedMotion: this.reducedMotion
+    })
 
     // Start animation loop
     if (!this.reducedMotion) {
@@ -966,6 +995,12 @@ export class IsoRenderer {
           ward.circle.setAttribute('stroke-width', '3.5')
           ward.circle.setAttribute('filter', 'url(#ward-flare)')
           
+          // Trigger lightning flash (once per block, rate-limited)
+          if (this.lightning && block.ts !== this.lastBlockFlash) {
+            this.lastBlockFlash = block.ts
+            this.lightning.flash()
+          }
+          
           // Spark particles - draw them with class "spark" for visibility
           const room = this.currentRooms.find(r => r.name === block.roomName)
           if (room) {
@@ -1183,7 +1218,14 @@ export class IsoRenderer {
     const currentIds = new Set(ghosts.map(g => g.id))
     for (const [id, ghost] of this.currentGhosts) {
       if (!currentIds.has(id)) {
-        ghost.element.remove()
+        // Dissipate effect
+        if (this.ghostEffects) {
+          this.ghostEffects.dissipate(ghost.element)
+          this.ghostEffects.clearTrails(id)
+        } else {
+          ghost.element.remove()
+        }
+        
         ghost.label.remove()
         ghost.trail.remove()
         if (ghost.activity) ghost.activity.remove()
@@ -1216,6 +1258,14 @@ export class IsoRenderer {
       if (!existing) {
         // Create new ghost with assigned slot
         this.createGhost(ghost, i, slot)
+        
+        // Materialize effect
+        const newGhost = this.currentGhosts.get(ghost.id)
+        if (newGhost && this.ghostEffects) {
+          const hue = GHOST_HUES[i % GHOST_HUES.length]
+          const color = `hsl(${hue}, 80%, 65%)`
+          this.ghostEffects.materialize(newGhost.element, color)
+        }
       } else {
         // Update existing ghost's slot and target position
         existing.slot = slot
@@ -1649,29 +1699,35 @@ export class IsoRenderer {
           }
         }
 
-        // Update wisp trail
-        ghost.trailPoints.unshift({ x: prevX, y: prevY, opacity: 1 })
-        if (ghost.trailPoints.length > 4) {
-          ghost.trailPoints.pop()
-        }
+        // Update wisp trail (using GhostEffects if enabled, otherwise fall back to built-in trail)
+        if (this.ghostEffects && this.effectsEnabled) {
+          const hue = parseFloat(ghost.element.getAttribute('data-hue') || '0')
+          const color = `hsl(${hue}, 80%, 65%)`
+          this.ghostEffects.addTrailPoint(id, prevX, prevY, color)
+        } else {
+          ghost.trailPoints.unshift({ x: prevX, y: prevY, opacity: 1 })
+          if (ghost.trailPoints.length > 4) {
+            ghost.trailPoints.pop()
+          }
 
-        // Redraw trail
-        ghost.trail.innerHTML = ''
-        for (let i = 0; i < ghost.trailPoints.length; i++) {
-          const point = ghost.trailPoints[i]
-          const trailOpacity = point.opacity * (1 - i / ghost.trailPoints.length) * 0.4
-          const trailSize = 8 - i * 1.5
+          // Redraw trail
+          ghost.trail.innerHTML = ''
+          for (let i = 0; i < ghost.trailPoints.length; i++) {
+            const point = ghost.trailPoints[i]
+            const trailOpacity = point.opacity * (1 - i / ghost.trailPoints.length) * 0.4
+            const trailSize = 8 - i * 1.5
 
-          const trailCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-          trailCircle.setAttribute('cx', String(point.x))
-          trailCircle.setAttribute('cy', String(point.y))
-          trailCircle.setAttribute('r', String(trailSize))
-          trailCircle.setAttribute('fill', '#ffffff')
-          trailCircle.setAttribute('opacity', String(trailOpacity))
-          ghost.trail.appendChild(trailCircle)
+            const trailCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+            trailCircle.setAttribute('cx', String(point.x))
+            trailCircle.setAttribute('cy', String(point.y))
+            trailCircle.setAttribute('r', String(trailSize))
+            trailCircle.setAttribute('fill', '#ffffff')
+            trailCircle.setAttribute('opacity', String(trailOpacity))
+            ghost.trail.appendChild(trailCircle)
 
-          // Fade trail point
-          ghost.trailPoints[i].opacity *= 0.95
+            // Fade trail point
+            ghost.trailPoints[i].opacity *= 0.95
+          }
         }
       }
     }
@@ -1710,10 +1766,29 @@ export class IsoRenderer {
     return neighbors
   }
 
+  public setEffectsEnabled(enabled: boolean) {
+    this.effectsEnabled = enabled
+    
+    if (this.atmosphere) {
+      this.atmosphere.setEnabled(enabled)
+    }
+    if (this.ghostEffects) {
+      this.ghostEffects.setEnabled(enabled)
+    }
+  }
+
   public dispose() {
     if (this.animationFrame) {
       cancelAnimationFrame(this.animationFrame)
     }
+    
+    if (this.atmosphere) {
+      this.atmosphere.dispose()
+    }
+    if (this.ghostEffects) {
+      this.ghostEffects.dispose()
+    }
+    
     this.svg.remove()
   }
 

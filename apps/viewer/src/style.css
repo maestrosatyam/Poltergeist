@@ -27,7 +27,7 @@ body {
   padding: 12px 16px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
   z-index: 100;
 }
@@ -1382,6 +1382,126 @@ dialog[open] {
   
   .log-entry.highlighted-block {
     animation: none;
+  }
+  
+  /* Static fog, no creatures, no flicker */
+  .fog-layer, .cloud {
+    animation: none !important;
+  }
+  
+  .bat, .raven {
+    display: none !important;
+  }
+  
+  .light-pool {
+    animation: none !important;
+  }
+  
+  .shake {
+    animation: none !important;
+  }
+}
+
+/* FX-lite mode (effects disabled or phone) */
+body.fx-lite .fog-layer,
+body.fx-lite .cloud,
+body.fx-lite .bat,
+body.fx-lite .raven,
+body.fx-lite .light-pool,
+body.fx-lite .trail,
+body.fx-lite #atmosphere-fog,
+body.fx-lite #atmosphere-creatures,
+body.fx-lite #atmosphere-lights,
+body.fx-lite #ghost-trails {
+  display: none !important;
+}
+
+/* Ghost materialization effect */
+.materialise {
+  animation: materialize 0.6s ease-out;
+}
+
+@keyframes materialize {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Ghost float animation */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Light pool flicker animation */
+@keyframes light-flicker {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.light-pool {
+  animation: light-flicker 3s ease-in-out infinite;
+}
+
+/* Lightning flash */
+.lightning {
+  pointer-events: none;
+  animation: lightning-fade 0.15s ease-out;
+}
+
+@keyframes lightning-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Scene shake */
+.shake {
+  animation: scene-shake 0.3s ease-in-out;
+}
+
+@keyframes scene-shake {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3px, 2px);
+  }
+  50% {
+    transform: translate(3px, -2px);
+  }
+  75% {
+    transform: translate(-2px, -1px);
+  }
+}
+
+/* Ghost trail elements */
+.trail {
+  animation: trail-fade 1s ease-out forwards;
+}
+
+@keyframes trail-fade {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0;
   }
 }
 
