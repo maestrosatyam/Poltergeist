@@ -635,3 +635,65 @@ describe('Security fixes: QQ session', () => {
   })
 })
 
+describe('Interpreter stdin bypass fixes', () => {
+  const repoRoot = '/test/repo'
+  const wardDirs = ['infra/']
+  
+  it('blocks python3 - heredoc writing to warded path', () => {
+    const cmd = `python3 - <<'EOF'
+open("infra/a","w").write("x")
+EOF`
+    const result = matchesBashWard(wardDirs, cmd, repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('blocks node heredoc writing to warded path', () => {
+    const cmd = `node <<'EOF'
+require("fs").writeFileSync("infra/a","x")
+EOF`
+    const result = matchesBashWard(wardDirs, cmd, repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('blocks echo piped to python3 with warded path', () => {
+    const cmd = `echo 'open("infra/a","w")' | python3`
+    const result = matchesBashWard(wardDirs, cmd, repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('allows python3 - heredoc without file writes', () => {
+    const cmd = `python3 - <<'EOF'
+print(1)
+EOF`
+    const result = matchesBashWard(wardDirs, cmd, repoRoot)
+    expect(result.matched).toBe(false)
+  })
+  
+  it('blocks python heredoc mentioning self-protection paths', () => {
+    const cmd = `python3 - <<'EOF'
+open(".poltergeist/wards.json","w").write("{}")
+EOF`
+    const result = matchesBashWard(['.poltergeist/'], cmd, repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('blocks node heredoc mentioning allow command', () => {
+    const cmd = `node <<'EOF'
+require("fs").writeFileSync(".kiro/hooks/x.json","poltergeist allow")
+EOF`
+    const result = matchesBashWard(['.kiro/hooks/'], cmd, repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('allows python3 reading script file (not stdin)', () => {
+    const cmd = `python3 test_script.py`
+    const result = matchesBashWard(wardDirs, cmd, repoRoot)
+    expect(result.matched).toBe(false)
+  })
+  
+  it('allows python3 -c with no file access', () => {
+    const cmd = `python3 -c "print(1)"`
+    const result = matchesBashWard(wardDirs, cmd, repoRoot)
+    expect(result.matched).toBe(false)
+  })
+})

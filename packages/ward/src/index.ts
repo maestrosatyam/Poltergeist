@@ -1299,13 +1299,158 @@ function substituteVariables(str: string, vars: Map<string, string>): string {
 }
 
 /**
+ * Check if interpreter is reading from stdin (heredoc or pipe)
+ * Returns true if the command is: python3 - or python3 (no script file, fed by pipe/heredoc)
+ */
+function isInterpreterStdin(tokens: string[], fullCommand: string): boolean {
+  if (tokens.length === 0) return false
+  
+  const verb = tokens[0]
+  
+  // Check if this is an interpreter
+  const interpreters = ['python', 'python3', 'node', 'perl', 'ruby']
+  const isInterpreter = interpreters.some(interp => verb === interp || verb.startsWith('python'))
+  
+  if (!isInterpreter) return false
+  
+  // Check for explicit stdin argument: python3 -
+  if (tokens.includes('-')) {
+    // Make sure the '-' is not part of a flag like -c or -e
+    for (let i = 1; i < tokens.length; i++) {
+      if (tokens[i] === '-') {
+        // Check if previous token was a flag that takes an argument
+        if (i > 0 && ['-c', '-e'].includes(tokens[i - 1])) {
+          continue  // This '-' is an argument to -c/-e, not stdin
+        }
+        return true
+      }
+    }
+  }
+  
+  // Check for heredoc pattern: python3 <<EOF or python3 <<"EOF"
+  if (fullCommand.includes('<<')) {
+    // Tokenize may have split this, check the full command
+    const hasHeredoc = /<<\s*['"]?[A-Z_]+['"]?\s/.test(fullCommand)
+    if (hasHeredoc) {
+      // Check that there's no explicit script file argument
+      let hasScriptFile = false
+      for (let i = 1; i < tokens.length; i++) {
+        const token = tokens[i]
+        // Skip flags
+        if (token.startsWith('-')) {
+          // Skip flag and its argument if it takes one
+          if (['-c', '-e', '-m'].includes(token) && i + 1 < tokens.length) {
+            i++  // Skip next token (flag argument)
+          }
+          continue
+        }
+        // If we find a non-flag token, it's likely a script file
+        // But check if it's actually a file path (not a heredoc delimiter)
+        if (!token.match(/^[A-Z_]+$/)) {
+          hasScriptFile = true
+          break
+        }
+      }
+      
+      if (!hasScriptFile) {
+        return true
+      }
+    }
+  }
+  
+  // Check for pipe pattern: echo 'code' | python3
+  // This is harder to detect from a single segment, but we can check if there's no script file
+  // and no -c/-e flag
+  const hasInlineCode = tokens.includes('-c') || tokens.includes('-e')
+  if (!hasInlineCode) {
+    // Check if there's a script file argument
+    let hasScriptFile = false
+    for (let i = 1; i < tokens.length; i++) {
+      const token = tokens[i]
+      if (token.startsWith('-')) {
+        // Skip flags
+        if (['-m', '-O', '-W'].includes(token) && i + 1 < tokens.length) {
+          i++  // Skip next token (flag argument)
+        }
+        continue
+      }
+      // Non-flag, non-stdin token = script file
+      hasScriptFile = true
+      break
+    }
+    
+    // If no script file and the command appears in a pipeline context, it's reading from stdin
+    // We can't detect pipes perfectly from tokenization, but if there's no script file,
+    // assume it might be reading from stdin
+    if (!hasScriptFile) {
+      return true
+    }
+  }
+  
+  return false
+}
+
+/**
+ * Extract heredoc body from a command
+ * Returns the heredoc content if found, or the full command if no heredoc
+ */
+function extractHeredocBody(command: string): string | null {
+  // Pattern: <<EOF\nbody\nEOF or <<"EOF"\nbody\nEOF or <<'EOF'\nbody\nEOF
+  const heredocMatch = command.match(/<<\s*['"]?([A-Z_]+)['"]?\s*\n([\s\S]*?)\n\1/)
+  
+  if (heredocMatch) {
+    return heredocMatch[2]  // Return the body between delimiters
+  }
+  
+  return null
+}
+
+/**
+ * Extract piped input to an interpreter
+ * Returns the piped content if found, or null
+ */
+function extractPipedInput(command: string): string | null {
+  // Check if this segment is in a pipeline
+  // For "echo 'code' | python3", we need to look at the previous segment
+  // But in our segment splitting, pipes split segments, so we can't see the previous part
+  
+  // However, in recursivelyCheckCommandForWardedPaths, we can check the full command
+  // before splitting into segments
+  
+  // For now, just extract the echo argument if present before a pipe
+  const pipePattern = /echo\s+['"]([^'"]+)['"]\s*\|\s*(python3?|node|perl|ruby)/
+  const match = command.match(pipePattern)
+  
+  if (match) {
+    return match[1]  // Return the echo'd content
+  }
+  
+  return null
+}
+
+/**
  * Check if a token is a shell wrapper command
  * Returns the wrapper type if matched, null otherwise
  */
-function detectWrapper(tokens: string[]): { type: 'shell' | 'interpreter' | null, argIndex: number } | null {
-  if (tokens.length < 2) return null
+function detectWrapper(tokens: string[], fullCommand: string): { type: 'shell' | 'interpreter' | 'stdin' | null, argIndex: number, stdinContent?: string } | null {
+  if (tokens.length < 2) {
+    // Check for interpreter stdin with single token (e.g., bare "python3" in a pipe)
+    if (tokens.length === 1 && isInterpreterStdin(tokens, fullCommand)) {
+      const heredoc = extractHeredocBody(fullCommand)
+      const piped = extractPipedInput(fullCommand)
+      return { type: 'stdin', argIndex: -1, stdinContent: heredoc || piped || '' }
+    }
+    return null
+  }
   
   const verb = tokens[0]
+  
+  // Check for interpreter reading from stdin first
+  if (isInterpreterStdin(tokens, fullCommand)) {
+    const heredoc = extractHeredocBody(fullCommand)
+    const piped = extractPipedInput(fullCommand)
+    return { type: 'stdin', argIndex: -1, stdinContent: heredoc || piped || '' }
+  }
   
   // Shell wrappers: bash -c, sh -c, zsh -c, dash -c, ksh -c, eval, source, .
   if (['bash', 'sh', 'zsh', 'dash', 'ksh'].includes(verb)) {
@@ -1390,9 +1535,9 @@ function detectWrapper(tokens: string[]): { type: 'shell' | 'interpreter' | null
       if (!tokens[i].includes('=') && !tokens[i].startsWith('-')) {
         // This is the command, check if it's a wrapper
         const restTokens = tokens.slice(i)
-        const wrapper = detectWrapper(restTokens)
+        const wrapper = detectWrapper(restTokens, fullCommand)
         if (wrapper) {
-          return { type: wrapper.type, argIndex: i + wrapper.argIndex }
+          return { type: wrapper.type, argIndex: i + wrapper.argIndex, stdinContent: wrapper.stdinContent }
         }
         break
       }
@@ -1512,6 +1657,30 @@ function recursivelyCheckCommandForWardedPaths(
     return { matched: false, wardedPath: null }
   }
   
+  // Before splitting, check for interpreter stdin patterns (heredoc or pipe)
+  // These patterns span multiple lines and would be broken by segment splitting
+  
+  // Check for heredoc to interpreter: python3 - <<EOF ... EOF or python3 <<EOF ... EOF
+  const heredocPattern = /(python3?|python\d+\.\d+|node|perl|ruby)\s+(-\s+)?<<\s*['"]?([A-Z_]+)['"]?\s*\n([\s\S]*?)\n\3/
+  const heredocMatch = command.match(heredocPattern)
+  if (heredocMatch) {
+    const heredocBody = heredocMatch[4]
+    if (interpreterCodeMentionsProtectedPaths(heredocBody, wardDirs, selfProtectionPaths)) {
+      return { matched: true, wardedPath: wardDirs.length > 0 ? wardDirs[0] : selfProtectionPaths[0] }
+    }
+  }
+  
+  // Check for pipe to interpreter: echo '...' | python3
+  // The pipe splits segments, so check the full command before splitting
+  const pipeToInterpreterPattern = /echo\s+['"](.+?)['"]\s*\|\s*(python3?|python\d+\.\d+|node|perl|ruby)(\s|$)/
+  const pipeMatch = command.match(pipeToInterpreterPattern)
+  if (pipeMatch) {
+    const pipedCode = pipeMatch[1]
+    if (interpreterCodeMentionsProtectedPaths(pipedCode, wardDirs, selfProtectionPaths)) {
+      return { matched: true, wardedPath: wardDirs.length > 0 ? wardDirs[0] : selfProtectionPaths[0] }
+    }
+  }
+  
   // Special handling for xargs: check if the command contains a pipe with xargs
   // "echo infra/a | xargs rm" -> check the echo argument
   if (command.includes('|') && command.includes('xargs')) {
@@ -1575,29 +1744,39 @@ function recursivelyCheckCommandForWardedPaths(
     const substitutedTokens = tokenizeCommand(substitutedSegment)
     
     // Check if this segment is a wrapper
-    const wrapper = detectWrapper(substitutedTokens)
+    const wrapper = detectWrapper(substitutedTokens, segment)
     
     if (wrapper) {
-      const innerCommand = substitutedTokens[wrapper.argIndex]
-      
-      if (wrapper.type === 'shell') {
-        // Recursively analyze the shell command
-        const innerResult = recursivelyCheckCommandForWardedPaths(
-          innerCommand,
-          wardDirs,
-          selfProtectionPaths,
-          repoRoot,
-          currentCwd,
-          depth + 1
-        )
+      if (wrapper.type === 'stdin') {
+        // Interpreter reading from stdin (heredoc or pipe)
+        const stdinContent = wrapper.stdinContent || ''
         
-        if (innerResult.matched) {
-          return innerResult
-        }
-      } else if (wrapper.type === 'interpreter') {
-        // For interpreter code, check if it mentions protected paths
-        if (interpreterCodeMentionsProtectedPaths(innerCommand, wardDirs, selfProtectionPaths)) {
+        // Check if the stdin content mentions protected paths
+        if (interpreterCodeMentionsProtectedPaths(stdinContent, wardDirs, selfProtectionPaths)) {
           return { matched: true, wardedPath: wardDirs.length > 0 ? wardDirs[0] : selfProtectionPaths[0] }
+        }
+      } else if (wrapper.argIndex >= 0) {
+        const innerCommand = substitutedTokens[wrapper.argIndex]
+        
+        if (wrapper.type === 'shell') {
+          // Recursively analyze the shell command
+          const innerResult = recursivelyCheckCommandForWardedPaths(
+            innerCommand,
+            wardDirs,
+            selfProtectionPaths,
+            repoRoot,
+            currentCwd,
+            depth + 1
+          )
+          
+          if (innerResult.matched) {
+            return innerResult
+          }
+        } else if (wrapper.type === 'interpreter') {
+          // For interpreter code, check if it mentions protected paths
+          if (interpreterCodeMentionsProtectedPaths(innerCommand, wardDirs, selfProtectionPaths)) {
+            return { matched: true, wardedPath: wardDirs.length > 0 ? wardDirs[0] : selfProtectionPaths[0] }
+          }
         }
       }
     } else {

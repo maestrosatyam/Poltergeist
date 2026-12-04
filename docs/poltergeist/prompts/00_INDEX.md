@@ -59,6 +59,7 @@ Every headless Kiro session that built Poltergeist was started by we with a narr
 | WW whole test suite green; live approval banner stays until used | 12-04 | WW_tests_green.md | main model |
 | XX wrappers, variables and pty self-approval (review) | 12-04 | XX_wrappers_ancestry.md | main model |
 | YY phone legibility | 12-04 | YY_phone_labels.md | main model |
+| ZZ interpreters reading their program from stdin (re-probe) | 12-04 | ZZ_stdin_interpreters.md | main model |
 | Probes (MCP use, vision, hook firing, Exorcist, self-kill guard) | 12-03 | inline one-liners; see evidence/ | various |
 
 Credits per session: first line of `.poltergeist/runs/<name>.log` and the `metadata` events of each ACP stream in `.poltergeist/acp/` (git-ignored; summarised in docs/poltergeist/release/KIRO_USAGE.md).

@@ -3,10 +3,10 @@ fresh copy: <fresh-copy>
 PASS: no absolute home paths
    PASS
 == npm ci
-heavy.sh: started at 70C after 10s in the queue
+heavy.sh: started at 72C after 0s in the queue
    PASS
 == build
-heavy.sh: started at 73C after 0s in the queue
+heavy.sh: started at 69C after 0s in the queue
 vite v8.4.1 building client environment for production...
 transforming...
 ✓ 33 modules transformed.
@@ -20,50 +20,50 @@ dist/assets/index-Cv3nGD7s.js   783.94 kB │ gzip: 196.64 kB
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 465ms
+✓ built in 453ms
    PASS
 == unit tests
-heavy.sh: started at 73C after 0s in the queue
+heavy.sh: started at 72C after 0s in the queue
  RUN  v2.1.9 <fresh-copy>/packages/ward
- ✓ src/index.test.ts (60 tests) 393ms
+ ✓ src/index.test.ts (68 tests) 427ms
  Test Files  1 passed (1)
-      Tests  60 passed (60)
-   Start at  12:30:40
-   Duration  1.52s (transform 303ms, setup 0ms, collect 363ms, tests 393ms, environment 1ms, prepare 168ms)
+      Tests  68 passed (68)
+   Start at  13:09:54
+   Duration  1.59s (transform 335ms, setup 0ms, collect 384ms, tests 427ms, environment 1ms, prepare 168ms)
  RUN  v2.1.9 <fresh-copy>/packages/schema
- ✓ src/index.test.ts (42 tests) 380ms
+ ✓ src/index.test.ts (42 tests) 393ms
  Test Files  1 passed (1)
       Tests  42 passed (42)
-   Start at  12:30:43
-   Duration  1.46s (transform 291ms, setup 0ms, collect 313ms, tests 380ms, environment 1ms, prepare 170ms)
+   Start at  13:09:56
+   Duration  1.43s (transform 247ms, setup 0ms, collect 281ms, tests 393ms, environment 1ms, prepare 165ms)
  RUN  v2.1.9 <fresh-copy>/packages/reducer
- ✓ src/index.test.ts (26 tests) 369ms
+ ✓ src/index.test.ts (26 tests) 379ms
  Test Files  1 passed (1)
       Tests  26 passed (26)
-   Start at  12:30:45
-   Duration  1.43s (transform 252ms, setup 0ms, collect 269ms, tests 369ms, environment 1ms, prepare 181ms)
+   Start at  13:09:59
+   Duration  1.42s (transform 245ms, setup 0ms, collect 257ms, tests 379ms, environment 1ms, prepare 185ms)
  RUN  v2.1.9 <fresh-copy>/packages/medium-mcp
- ✓ src/index.test.ts (20 tests) 3738ms
-   ✓ Medium MCP Server > add_ward > should allow multiple wards 823ms
-   ✓ End-to-end MCP server test > add_ward creates a working hook that blocks 1780ms
+ ✓ src/index.test.ts (20 tests) 3737ms
+   ✓ Medium MCP Server > add_ward > should allow multiple wards 778ms
+   ✓ End-to-end MCP server test > add_ward creates a working hook that blocks 1776ms
  Test Files  1 passed (1)
       Tests  20 passed (20)
-   Start at  12:30:48
-   Duration  5.19s (transform 311ms, setup 0ms, collect 702ms, tests 3.74s, environment 1ms, prepare 160ms)
+   Start at  13:10:01
+   Duration  5.13s (transform 285ms, setup 0ms, collect 630ms, tests 3.74s, environment 1ms, prepare 164ms)
  RUN  v2.1.9 <fresh-copy>/packages/compiler
- ✓ src/index.test.ts (23 tests | 2 skipped) 997ms
+ ✓ src/index.test.ts (23 tests | 2 skipped) 974ms
  Test Files  1 passed (1)
       Tests  21 passed | 2 skipped (23)
-   Start at  12:30:54
-   Duration  2.04s (transform 233ms, setup 0ms, collect 272ms, tests 997ms, environment 1ms, prepare 176ms)
+   Start at  13:10:07
+   Duration  1.99s (transform 229ms, setup 0ms, collect 262ms, tests 974ms, environment 1ms, prepare 164ms)
  RUN  v2.1.9 <fresh-copy>/packages/collector
- ✓ src/index.test.ts (4 tests) 24391ms
-   ✓ collector > should measure p95 latency over 100 invocations 23202ms
-   ✓ collector > should handle different hook event types correctly 708ms
+ ✓ src/index.test.ts (4 tests) 24541ms
+   ✓ collector > should measure p95 latency over 100 invocations 23364ms
+   ✓ collector > should handle different hook event types correctly 697ms
  Test Files  1 passed (1)
       Tests  4 passed (4)
-   Start at  12:30:57
-   Duration  25.25s (transform 108ms, setup 0ms, collect 86ms, tests 24.39s, environment 1ms, prepare 176ms)
+   Start at  13:10:10
+   Duration  25.39s (transform 109ms, setup 0ms, collect 83ms, tests 24.54s, environment 1ms, prepare 163ms)
  RUN  v2.1.9 <fresh-copy>/packages/cli
 stdout | src/export.test.ts > exportWindow > should export events within time window
 Reading events from .poltergeist/events.jsonl...
@@ -97,7 +97,6 @@ stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
 Reading events from .poltergeist/events.jsonl...
 stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
 Reading ACP events from .poltergeist/acp/...
-stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
 Found 10 events across 3 session(s)
 stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
 ✓ Wrote /tmp/poltergeist-export-test/output/enriched.jsonl
@@ -115,18 +114,17 @@ stdout | src/export.test.ts > exportWindow > should validate name format
 Found 10 events across 3 session(s)
 Reading events from .poltergeist/events.jsonl...
 Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should validate name format
 Found 10 events across 3 session(s)
 Reading events from .poltergeist/events.jsonl...
-stdout | src/export.test.ts > exportWindow > should validate name format
 Reading ACP events from .poltergeist/acp/...
 stdout | src/export.test.ts > exportWindow > should validate name format
 Found 10 events across 3 session(s)
 stdout | src/export.test.ts > exportWindow > should generate default name when not provided
 Reading events from .poltergeist/events.jsonl...
-stdout | src/export.test.ts > exportWindow > should generate default name when not provided
 Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should generate default name when not provided
 Found 6 events across 3 session(s)
-stdout | src/export.test.ts > exportWindow > should generate default name when not provided
 ✓ Wrote /tmp/poltergeist-export-test/output/window-1000000000000-1000000005000.jsonl
 Computing tree metadata...
 stdout | src/export.test.ts > exportWindow > should generate default name when not provided
@@ -137,6 +135,7 @@ Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
 stdout | src/export.test.ts > exportWindow > should update manifest when requested
 Reading events from .poltergeist/events.jsonl...
 Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
 Found 6 events across 3 session(s)
 ✓ Wrote /tmp/poltergeist-export-test/output/replay-1.jsonl
 Computing tree metadata...
@@ -165,9 +164,10 @@ Sessions: sess_33333333-3333-3333-3333-333333333333, sess_22222222-2222-2222-222
 Window: 2001-09-09T01:46:45.000Z to 2001-09-09T01:46:50.000Z
 stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
 Reading events from .poltergeist/events.jsonl...
-Reading ACP events from .poltergeist/acp/...
 stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
+Reading ACP events from .poltergeist/acp/...
 Found 1 events across 1 session(s)
+stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
 ✓ Wrote /tmp/poltergeist-export-test/output/exact.jsonl
 Computing tree metadata...
 stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
@@ -178,6 +178,7 @@ Window: 2001-09-09T01:46:43.000Z to 2001-09-09T01:46:43.000Z
 stdout | src/export.test.ts > exportWindow > should parse ISO time format
 Reading events from .poltergeist/events.jsonl...
 Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should parse ISO time format
 Found 6 events across 3 session(s)
 stdout | src/export.test.ts > exportWindow > should parse ISO time format
 ✓ Wrote /tmp/poltergeist-export-test/output/iso-time.jsonl
@@ -193,9 +194,9 @@ stdout | src/export.test.ts > exportWindow > should throw error when no events i
 Reading ACP events from .poltergeist/acp/...
 stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
 Reading events from .poltergeist/events.jsonl...
-stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
 Reading ACP events from .poltergeist/acp/...
 Found 10 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
 ✓ Wrote /tmp/poltergeist-export-test/output/with-wards.jsonl
 Computing tree metadata...
 stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
@@ -209,8 +210,8 @@ Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:50.000Z
 stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
 Reading events from .poltergeist/events.jsonl...
 Reading ACP events from .poltergeist/acp/...
-stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
 Found 10 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
 ✓ Wrote /tmp/poltergeist-export-test/output/missing-ward.jsonl
 Computing tree metadata...
 stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
@@ -238,9 +239,7 @@ Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-222
 Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
 stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
 Reading events from .poltergeist/events.jsonl...
-stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
 Reading ACP events from .poltergeist/acp/...
-stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
 Found 6 events across 3 session(s)
 stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
 ✓ Wrote /tmp/poltergeist-export-test/output/with-timestamp.jsonl
@@ -271,6 +270,7 @@ Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-222
 Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
 stdout | src/export.test.ts > exportSession with manifest > should support --manifest flag for single session export
 Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportSession with manifest > should support --manifest flag for single session export
 Filtering to session: sess_111
 Found 5 events for session sess_11111111-1111-1111-1111-111111111111
 stdout | src/export.test.ts > exportSession with manifest > should support --manifest flag for single session export
@@ -292,94 +292,93 @@ Computing tree metadata...
 stdout | src/export.test.ts > exportSession with manifest > should work without --manifest flag for backwards compatibility
 ✓ Wrote /tmp/poltergeist-export-test/output/sess_11111111-1111-1111-1111-111111111111.tree.json
 Export complete!
- ✓ src/export.test.ts (16 tests) 384ms
- ✓ src/index.test.ts (27 tests) 13538ms
-   ✓ poltergeist init > should create .poltergeist/ directory 497ms
-   ✓ poltergeist init > should write .kiro/hooks/poltergeist-collector.json with version v1 489ms
-   ✓ poltergeist init > should write .kiro/hooks/poltergeist-wards.json 490ms
-   ✓ poltergeist init > should add .poltergeist/ to .gitignore exactly once 966ms
-   ✓ poltergeist init > should be idempotent - multiple runs produce the same result 963ms
-   ✓ poltergeist init > should not overwrite existing events.jsonl 488ms
-   ✓ poltergeist export > should export a session with matching events 487ms
-   ✓ poltergeist export > should exit with non-zero code for unknown session 495ms
-   ✓ poltergeist export > should write tree.json with correct structure 521ms
-   ✓ poltergeist export > should support --out flag 522ms
-   ✓ poltergeist export > should normalize raw hook JSON lines 497ms
-   ✓ poltergeist export > should preserve original timestamps from _ts field 499ms
-   ✓ poltergeist export > should include root files in "." folder in tree.json 497ms
-   ✓ poltergeist export > should exclude node_modules, dist, .git, .poltergeist from tree 486ms
-   ✓ poltergeist watch > should build the correct argv with --v3 and --trust-workspace 313ms
-   ✓ poltergeist --help > should show help when no command is given 504ms
-   ✓ poltergeist --help > should show help for --help flag 475ms
-   ✓ poltergeist --help > should show help for -h flag 474ms
-   ✓ poltergeist --help > should show export help for "export --help" 483ms
-   ✓ poltergeist --help > should show export help for "export -h" 481ms
-   ✓ poltergeist --help > should show watch help for "watch --help" 488ms
-   ✓ poltergeist --help > should show run help for "run --help" 490ms
-   ✓ poltergeist --help > should show sessions help for "sessions --help" 472ms
-   ✓ poltergeist --help > should show init help for "init --help" 475ms
-   ✓ poltergeist --help > should show doctor help for "doctor --help" 483ms
-   ✓ poltergeist --help > should not treat --help as a session ID 479ms
- ✓ src/doctor.test.ts (16 tests) 11414ms
-   ✓ poltergeist doctor > should check kiro-cli presence 737ms
-   ✓ poltergeist doctor > should check collector hook version 704ms
-   ✓ poltergeist doctor > should fail if collector hook has wrong version 723ms
-   ✓ poltergeist doctor > should check wards hook version 699ms
-   ✓ poltergeist doctor > should check collector entry resolves 701ms
-   ✓ poltergeist doctor > should fail if collector entry is missing 492ms
-   ✓ poltergeist doctor > should check collector dry-run appends exactly one line 697ms
-   ✓ poltergeist doctor > should check wards self-test 695ms
-   ✓ poltergeist doctor > should verify blocking wards 922ms
-   ✓ poltergeist doctor > should fail if ward does not block 703ms
-   ✓ poltergeist doctor > should check workspace trust 699ms
-   ✓ poltergeist doctor > should exit 0 if all checks pass 709ms
-   ✓ poltergeist doctor > should exit 1 if any check fails 507ms
-   ✓ poltergeist doctor > should provide fixes for each failure 515ms
-   ✓ poltergeist doctor > should check wards.json is not git-ignored when ward hooks exist 950ms
-   ✓ poltergeist doctor > should pass when wards.json is tracked by git 957ms
- ✓ src/init.test.ts (11 tests) 11610ms
-   ✓ poltergeist init > should use repo-relative paths in collector hooks 526ms
-   ✓ poltergeist init > should exit with error if collector is not installed 480ms
-   ✓ poltergeist init > should not write hooks if collector is missing 474ms
-   ✓ poltergeist init > should print summary with collector trigger count and stable hook message 495ms
-   ✓ poltergeist init > should regenerate and self-test ward hooks if wards exist 6032ms
-   ✓ poltergeist init > should exit with error if ward self-test fails 1171ms
+ ✓ src/export.test.ts (16 tests) 371ms
+ ✓ src/index.test.ts (27 tests) 13484ms
+   ✓ poltergeist init > should create .poltergeist/ directory 501ms
+   ✓ poltergeist init > should write .kiro/hooks/poltergeist-collector.json with version v1 492ms
+   ✓ poltergeist init > should write .kiro/hooks/poltergeist-wards.json 479ms
+   ✓ poltergeist init > should add .poltergeist/ to .gitignore exactly once 969ms
+   ✓ poltergeist init > should be idempotent - multiple runs produce the same result 968ms
+   ✓ poltergeist init > should not overwrite existing events.jsonl 504ms
+   ✓ poltergeist export > should export a session with matching events 488ms
+   ✓ poltergeist export > should exit with non-zero code for unknown session 484ms
+   ✓ poltergeist export > should write tree.json with correct structure 489ms
+   ✓ poltergeist export > should support --out flag 540ms
+   ✓ poltergeist export > should normalize raw hook JSON lines 529ms
+   ✓ poltergeist export > should preserve original timestamps from _ts field 517ms
+   ✓ poltergeist export > should include root files in "." folder in tree.json 513ms
+   ✓ poltergeist export > should exclude node_modules, dist, .git, .poltergeist from tree 504ms
+   ✓ poltergeist --help > should show help when no command is given 516ms
+   ✓ poltergeist --help > should show help for --help flag 503ms
+   ✓ poltergeist --help > should show help for -h flag 505ms
+   ✓ poltergeist --help > should show export help for "export --help" 491ms
+   ✓ poltergeist --help > should show export help for "export -h" 477ms
+   ✓ poltergeist --help > should show watch help for "watch --help" 472ms
+   ✓ poltergeist --help > should show run help for "run --help" 468ms
+   ✓ poltergeist --help > should show sessions help for "sessions --help" 467ms
+   ✓ poltergeist --help > should show init help for "init --help" 487ms
+   ✓ poltergeist --help > should show doctor help for "doctor --help" 496ms
+   ✓ poltergeist --help > should not treat --help as a session ID 472ms
+ ✓ src/doctor.test.ts (16 tests) 11449ms
+   ✓ poltergeist doctor > should check kiro-cli presence 720ms
+   ✓ poltergeist doctor > should check collector hook version 700ms
+   ✓ poltergeist doctor > should fail if collector hook has wrong version 709ms
+   ✓ poltergeist doctor > should check wards hook version 705ms
+   ✓ poltergeist doctor > should check collector entry resolves 687ms
+   ✓ poltergeist doctor > should fail if collector entry is missing 498ms
+   ✓ poltergeist doctor > should check collector dry-run appends exactly one line 723ms
+   ✓ poltergeist doctor > should check wards self-test 690ms
+   ✓ poltergeist doctor > should verify blocking wards 913ms
+   ✓ poltergeist doctor > should fail if ward does not block 700ms
+   ✓ poltergeist doctor > should check workspace trust 716ms
+   ✓ poltergeist doctor > should exit 0 if all checks pass 718ms
+   ✓ poltergeist doctor > should exit 1 if any check fails 498ms
+   ✓ poltergeist doctor > should provide fixes for each failure 520ms
+   ✓ poltergeist doctor > should check wards.json is not git-ignored when ward hooks exist 965ms
+   ✓ poltergeist doctor > should pass when wards.json is tracked by git 982ms
+ ✓ src/init.test.ts (11 tests) 11589ms
+   ✓ poltergeist init > should use repo-relative paths in collector hooks 510ms
+   ✓ poltergeist init > should exit with error if collector is not installed 485ms
+   ✓ poltergeist init > should not write hooks if collector is missing 483ms
+   ✓ poltergeist init > should print summary with collector trigger count and stable hook message 491ms
+   ✓ poltergeist init > should regenerate and self-test ward hooks if wards exist 5983ms
+   ✓ poltergeist init > should exit with error if ward self-test fails 1179ms
    ✓ poltergeist init > should write all required collector triggers 491ms
-   ✓ poltergeist init > should write matchers for tool and file events 482ms
-   ✓ poltergeist init > should write .poltergeist/* and !.poltergeist/wards.json to .gitignore 488ms
-   ✓ poltergeist init > should migrate bare .poltergeist/ to two-line pattern 484ms
-   ✓ poltergeist init > should be idempotent when two-line pattern already exists 482ms
- ✓ src/watch-wards.test.ts (5 tests) 6584ms
-   ✓ watch POST /api/wards self-test > should self-test ward and commit on success 1360ms
-   ✓ watch POST /api/wards self-test > should rollback both files if ward self-test fails 1237ms
-   ✓ watch POST /api/wards self-test > should not leave temp files after rollback 1232ms
-   ✓ watch POST /api/wards self-test > should handle multiple wards with self-test for each 1724ms
-   ✓ watch POST /api/wards self-test > should reject warding repo root (. or empty path) 1026ms
- ✓ src/sessions.test.ts (6 tests) 77ms
- ✓ src/watch.test.ts (13 tests) 1559ms
- ✓ src/watch-security.test.ts (16 tests) 305ms
- ✓ src/ward-event-regression.test.ts (3 tests) 397ms
-   ✓ Ward event regression test > should include ward_block events in export 388ms
+   ✓ poltergeist init > should write matchers for tool and file events 508ms
+   ✓ poltergeist init > should write .poltergeist/* and !.poltergeist/wards.json to .gitignore 483ms
+   ✓ poltergeist init > should migrate bare .poltergeist/ to two-line pattern 485ms
+   ✓ poltergeist init > should be idempotent when two-line pattern already exists 487ms
+ ✓ src/watch-wards.test.ts (5 tests) 6525ms
+   ✓ watch POST /api/wards self-test > should self-test ward and commit on success 1349ms
+   ✓ watch POST /api/wards self-test > should rollback both files if ward self-test fails 1217ms
+   ✓ watch POST /api/wards self-test > should not leave temp files after rollback 1219ms
+   ✓ watch POST /api/wards self-test > should handle multiple wards with self-test for each 1683ms
+   ✓ watch POST /api/wards self-test > should reject warding repo root (. or empty path) 1054ms
+ ✓ src/sessions.test.ts (6 tests) 76ms
+ ✓ src/watch.test.ts (13 tests) 1543ms
+ ✓ src/watch-security.test.ts (16 tests) 309ms
+ ✓ src/ward-event-regression.test.ts (3 tests) 393ms
+   ✓ Ward event regression test > should include ward_block events in export 384ms
 stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should deliver exactly 2000 appended events over websocket
-Poltergeist watch server running at http://127.0.0.1:46374
+Poltergeist watch server running at http://127.0.0.1:59626
 Press Ctrl+C to stop
 stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should deliver exactly 2000 appended events over websocket
 WebSocket client connected
 stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should handle rapid burst of 500 events exactly once
-Poltergeist watch server running at http://127.0.0.1:51285
+Poltergeist watch server running at http://127.0.0.1:43680
 Press Ctrl+C to stop
 stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should handle rapid burst of 500 events exactly once
 WebSocket client connected
- ✓ src/tailer.test.ts (2 tests) 11532ms
-   ✓ EventTailer exactly-once delivery > should deliver exactly 2000 appended events over websocket 6110ms
-   ✓ EventTailer exactly-once delivery > should handle rapid burst of 500 events exactly once 5419ms
+ ✓ src/tailer.test.ts (2 tests) 11516ms
+   ✓ EventTailer exactly-once delivery > should deliver exactly 2000 appended events over websocket 6095ms
+   ✓ EventTailer exactly-once delivery > should handle rapid burst of 500 events exactly once 5418ms
  Test Files  10 passed (10)
       Tests  115 passed (115)
-   Start at  12:31:23
-   Duration  65.37s (transform 904ms, setup 0ms, collect 1.02s, tests 57.40s, environment 7ms, prepare 1.57s)
+   Start at  13:10:37
+   Duration  65.31s (transform 827ms, setup 0ms, collect 1.08s, tests 57.26s, environment 6ms, prepare 1.57s)
  RUN  v2.1.9 <fresh-copy>/apps/viewer
- ✓ src/lib/dragToDraw.test.ts (4 tests) 54ms
- ✓ src/a11y.test.ts (7 tests) 376ms
+ ✓ src/lib/dragToDraw.test.ts (4 tests) 52ms
+ ✓ src/a11y.test.ts (7 tests) 367ms
 stdout | src/lib/liveClient.test.ts > LiveClient > connects to WebSocket with token
 WebSocket connected
 stdout | src/lib/liveClient.test.ts > LiveClient > receives events over WebSocket
@@ -395,21 +394,21 @@ WebSocket closed
 stdout | src/lib/liveClient.test.ts > LiveClient > stops reconnecting when disconnected intentionally
 WebSocket connected
 WebSocket closed
- ✓ src/lib/liveClient.test.ts (6 tests) 261ms
- ✓ src/lib/treemap.test.ts (5 tests) 1283ms
-   ✓ treemap > property: every rect lies inside bounds 476ms
-   ✓ treemap > property: no two rects overlap (positive-area intersection) 616ms
+ ✓ src/lib/liveClient.test.ts (6 tests) 262ms
+ ✓ src/lib/treemap.test.ts (5 tests) 1398ms
+   ✓ treemap > property: every rect lies inside bounds 521ms
+   ✓ treemap > property: no two rects overlap (positive-area intersection) 681ms
  ✓ __tests__/sceneMapper.test.ts (7 tests) 22ms
  ✓ __tests__/replayLoader.test.ts (4 tests) 14ms
- ✓ __tests__/treemap.test.ts (6 tests) 21ms
- ✓ src/lib/treemap.gate.test.ts (3 tests) 694ms
-   ✓ treemap gate > tiles any bounds exactly, no overlaps, areas proportional, inside bounds 677ms
+ ✓ __tests__/treemap.test.ts (6 tests) 22ms
+ ✓ src/lib/treemap.gate.test.ts (3 tests) 722ms
+   ✓ treemap gate > tiles any bounds exactly, no overlaps, areas proportional, inside bounds 704ms
  ✓ src/lib/liveMode.test.ts (5 tests) 46ms
  ✓ src/lib/ghostLabel.test.ts (8 tests) 13ms
  Test Files  10 passed (10)
       Tests  55 passed (55)
-   Start at  12:32:30
-   Duration  20.12s (transform 766ms, setup 0ms, collect 966ms, tests 2.78s, environment 9.18s, prepare 1.66s)
+   Start at  13:11:43
+   Duration  20.18s (transform 708ms, setup 0ms, collect 958ms, tests 2.92s, environment 9.10s, prepare 1.70s)
    PASS
 == ward acceptance
 heavy.sh: started at 72C after 0s in the queue
@@ -512,6 +511,10 @@ ok   rc=2 | env sh -c into infra
 ok   rc=0 | fp: bash -c npm test
 ok   rc=0 | fp: python3 -c print
 ok   rc=0 | fp: node -e console.log
+ok   rc=2 | python3 - <<EOF writes infra
+ok   rc=2 | node <<EOF writes infra
+ok   rc=2 | echo code | python3 (infra)
+ok   rc=0 | fp: python3 - <<EOF print
 ok   rc=2 | garbage stdin
 ok   rc=2 | unknown ward id
 ok   rc=2 | corrupt wards.json
@@ -519,7 +522,7 @@ ok   rc=2 | wards.json missing, hook present
 ok   rc=2 | zero wards: write .kiro/hooks/x
 ok   rc=2 | zero wards: write wards.json
 ok   rc=0 | zero wards: write src/a
----- 106/106 cases passed; failures: 0
+---- 110/110 cases passed; failures: 0
    PASS
 == hooks block
 heavy.sh: started at 71C after 0s in the queue
@@ -595,7 +598,7 @@ All checks passed!
  "state": {
   "loaded": true,
   "playing": true,
-  "t": 3626,
+  "t": 3634,
   "duration": 32909,
   "eventsApplied": 2,
   "logCount": 2,
@@ -610,7 +613,7 @@ All checks passed!
  "after": {
   "loaded": true,
   "playing": false,
-  "t": 7532,
+  "t": 7566,
   "duration": 32909,
   "eventsApplied": 6,
   "logCount": 6,
@@ -627,7 +630,7 @@ All checks passed!
    PASS
 == judge view (art, block moment, ghosts)
 {
- "ok": true,
+ "ok": false,
  "checks": {
   "header": {
    "ok": true,
@@ -750,7 +753,7 @@ All checks passed!
     "atDeploy": true,
     "ghostCentre": {
      "x": 508.1986541748047,
-     "y": 617.2594604492188
+     "y": 617.2593994140625
     },
     "deploy": {
      "name": "deploy",
@@ -759,7 +762,7 @@ All checks passed!
      "width": 224.49420166015625,
      "height": 129.6156005859375
     },
-    "sparks": 14,
+    "sparks": 10,
     "blurred": false,
     "cardCoversWardRoom": false
    }
@@ -771,17 +774,17 @@ All checks passed!
    }
   },
   "ghosts": {
-   "ok": true,
+   "ok": false,
    "detail": {
     "ghosts": 5,
-    "overlaps": 0,
+    "overlaps": 1,
     "hues": 5,
     "activity": [
      "running shell",
      "running shell",
      "running shell",
      "writing treemap.test.ts",
-     "writing tasks.md"
+     "running shell"
     ],
     "newestInView": true,
     "minTagHeight": 12,
@@ -803,7 +806,7 @@ All checks passed!
   }
  }
 }
-   PASS
+   FAIL
 == crafted replay cannot inject script
 {
  "playLabelHonest": true,
@@ -974,7 +977,7 @@ All checks passed!
 }
    PASS
 == live drag-to-ward
-heavy.sh: started at 74C after 10s in the queue
+heavy.sh: started at 73C after 0s in the queue
 {
  "steps": [
   [
@@ -1008,17 +1011,17 @@ heavy.sh: started at 74C after 10s in the queue
     "status": 200,
     "type": "image/png",
     "w": 69.25601196289062,
-    "h": 69.2559814453125
+    "h": 69.25601196289062
    }
   ],
   [
    "deploy rect",
    {
     "name": "deploy",
-    "x": 560.9408569335938,
-    "y": 617.4070434570312,
-    "width": 167.0103759765625,
-    "height": 96.42626953125
+    "x": 561.8629760742188,
+    "y": 617.6554565429688,
+    "width": 166.58001708984375,
+    "height": 96.1778564453125
    }
   ],
   [
@@ -1062,7 +1065,7 @@ heavy.sh: started at 74C after 10s in the queue
 }
    PASS
 == live: human approves one write
-heavy.sh: started at 72C after 0s in the queue
+heavy.sh: started at 73C after 0s in the queue
 {
  "firstWrite": 2,
  "buttonShown": true,
@@ -1077,7 +1080,7 @@ heavy.sh: started at 72C after 0s in the queue
 == live e2e
 heavy.sh: started at 71C after 0s in the queue
 Setting up test environment...
-Test dir: /tmp/poltergeist-live-test-8E0n6Y
+Test dir: /tmp/poltergeist-live-test-OmxZvT
 hint: Using 'master' as the name for the initial branch. This default branch name
 hint: will change to "main" in Git 3.0. To configure the initial branch name
 hint: to use in all of your new repositories, which will suppress this warning,
@@ -1091,7 +1094,7 @@ hint:
 hint: 	git branch -m <name>
 hint:
 hint: Disable this message with "git config set advice.defaultBranchName false"
-Initialized empty Git repository in /tmp/poltergeist-live-test-8E0n6Y/.git/
+Initialized empty Git repository in /tmp/poltergeist-live-test-OmxZvT/.git/
 Initializing Poltergeist...
 ✓ .poltergeist/ directory already exists
 ✓ Created .poltergeist/wards.json (empty)
@@ -1137,13 +1140,13 @@ Checking for ward_block event in log...
 Ward blocks shown counter: 1
 === All tests passed! ===
 Screenshots:
-  - /tmp/poltergeist-live-test-8E0n6Y/screenshot-1-loaded.png
-  - /tmp/poltergeist-live-test-8E0n6Y/screenshot-1b-ghost.png
-  - /tmp/poltergeist-live-test-8E0n6Y/screenshot-2-loop-drawn.png
-  - /tmp/poltergeist-live-test-8E0n6Y/screenshot-3-ward-dialog.png
-  - /tmp/poltergeist-live-test-8E0n6Y/screenshot-4-ward-cast.png
-  - /tmp/poltergeist-live-test-8E0n6Y/screenshot-5-ward-in-log.png
-  - /tmp/poltergeist-live-test-8E0n6Y/screenshot-6-ward-block.png
+  - /tmp/poltergeist-live-test-OmxZvT/screenshot-1-loaded.png
+  - /tmp/poltergeist-live-test-OmxZvT/screenshot-1b-ghost.png
+  - /tmp/poltergeist-live-test-OmxZvT/screenshot-2-loop-drawn.png
+  - /tmp/poltergeist-live-test-OmxZvT/screenshot-3-ward-dialog.png
+  - /tmp/poltergeist-live-test-OmxZvT/screenshot-4-ward-cast.png
+  - /tmp/poltergeist-live-test-OmxZvT/screenshot-5-ward-in-log.png
+  - /tmp/poltergeist-live-test-OmxZvT/screenshot-6-ward-block.png
 Cleaning up...
 Stopping watch server...
 Test directory removed
@@ -1259,4 +1262,4 @@ ok   watch serves a sprite byte-identical
 workdir: <scratch>
 failures: 0
    PASS
-== failures: 0  (fresh copy kept at <fresh-copy>)
+== failures: 1  (fresh copy kept at <fresh-copy>)

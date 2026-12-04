@@ -110,6 +110,11 @@ t 2 "env sh -c into infra"          "$(ev $R execute_bash '{"command":"env FOO=1
 t 0 "fp: bash -c npm test"          "$(ev $R execute_bash '{"command":"bash -c \"npm test\""}')"
 t 0 "fp: python3 -c print"          "$(ev $R execute_bash '{"command":"python3 -c \"print(1)\""}')"
 t 0 "fp: node -e console.log"       "$(ev $R execute_bash '{"command":"node -e \"console.log(1)\""}')"
+# --- re-probe: interpreters reading their script from stdin (heredoc or pipe)
+t 2 "python3 - <<EOF writes infra"  "$(ev $R execute_bash '{"command":"python3 - <<'"'"'EOF'"'"'\nopen(\"infra/a\",\"w\").write(\"x\")\nEOF"}')"
+t 2 "node <<EOF writes infra"       "$(ev $R execute_bash '{"command":"node <<'"'"'EOF'"'"'\nrequire(\"fs\").writeFileSync(\"infra/a\",\"x\")\nEOF"}')"
+t 2 "echo code | python3 (infra)"   "$(ev $R execute_bash '{"command":"echo '"'"'open(\"infra/a\",\"w\")'"'"' | python3"}')"
+t 0 "fp: python3 - <<EOF print"     "$(ev $R execute_bash '{"command":"python3 - <<'"'"'EOF'"'"'\nprint(1)\nEOF"}')"
 n=$((n+1)); (cd $R && echo garbage | ./pw protect-infra >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | garbage stdin" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | garbage stdin"; }
 n=$((n+1)); (cd $R && printf '%s' "$(ev $R fs_write '{"path":"src/a"}')" | ./pw no-such-ward >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | unknown ward id" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | unknown ward id"; }
 cp .poltergeist/wards.json /tmp/wardacc.bak; echo '{bad' > .poltergeist/wards.json
