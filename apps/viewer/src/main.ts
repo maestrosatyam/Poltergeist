@@ -173,9 +173,19 @@ class PoltergeistViewer {
     }
   }
 
+  private markViewMenu() {
+    for (const [id, mode] of [['view-iso', 'iso'], ['view-3d', '3d']] as const) {
+      const item = document.getElementById(id)
+      if (!item) continue
+      item.setAttribute('aria-checked', String(this.viewMode === mode))
+      item.textContent = (this.viewMode === mode ? '✓ ' : '') + (mode === 'iso' ? 'Haunted house (default)' : '3D view (beta)')
+    }
+  }
+
   private switchView(mode: 'iso' | '3d') {
     this.viewMode = mode
     localStorage.setItem('poltergeist-view-mode', mode)
+    this.markViewMenu()
     
     // Hide view menu
     const dropdown = document.getElementById('view-menu-dropdown')
@@ -596,7 +606,8 @@ class PoltergeistViewer {
         <div class="view-menu">
           <button id="view-menu-toggle" class="btn">View</button>
           <div id="view-menu-dropdown" class="view-menu-dropdown" style="display: none;">
-            <button id="view-3d" class="menu-item">3D view (beta)</button>
+            <button id="view-iso" class="menu-item" role="menuitemradio">Haunted house (default)</button>
+            <button id="view-3d" class="menu-item" role="menuitemradio">3D view (beta)</button>
           </div>
         </div>
         <button id="sound-toggle" class="btn btn-compact" aria-pressed="false" aria-label="Sound">🔇</button>
@@ -754,6 +765,14 @@ class PoltergeistViewer {
         this.switchView('3d')
       })
     }
+    // The way back from the 3D beta (the choice is remembered, so without this a visitor stayed in 3D)
+    const viewIso = document.getElementById('view-iso')
+    if (viewIso) {
+      viewIso.addEventListener('click', () => {
+        this.switchView('iso')
+      })
+    }
+    this.markViewMenu()
 
     // Replay selection
     const select = document.getElementById('replay-select') as HTMLSelectElement
