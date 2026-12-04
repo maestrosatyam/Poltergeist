@@ -103,12 +103,12 @@ try {
   if (await nine.count()) {
     await nine.click(); await ap.waitForTimeout(1500);
     const pos = () => ap.evaluate(() => [...document.querySelectorAll('g.ghost image')].map(i => { const b = i.getBoundingClientRect(); return `${Math.round(b.x)},${Math.round(b.y)}`; }));
-    const nodes = () => ap.evaluate(() => document.querySelectorAll('*').length - document.querySelectorAll('.log-content *').length);  // the event log grows by one row per replayed event (bounded by the replay); everything else must stay flat
+    const nodes = () => ap.evaluate(() => document.querySelectorAll('*').length - document.querySelectorAll('#log-content *').length);  // the event log grows by one row per replayed event (bounded by the replay); everything else must stay flat
     const n0 = await nodes(); const tn0 = Date.now(); let moved = 0;
     for (let k = 0; k < 4 && !moved; k++) { const a = await pos(); await ap.waitForTimeout(2000); const b = await pos(); moved = a.filter((x, i) => b[i] !== undefined && b[i] !== x).length; }
     await ap.waitForTimeout(Math.max(0, 25000 - (Date.now() - tn0)));
     const n1 = await nodes();
-    alive = { started: true, ghostsMoved: moved, nodesAtStart: n0, nodesAfter25s: n1, logRows: await ap.evaluate(() => document.querySelectorAll('.log-content .log-entry').length), playing: await ap.evaluate(() => window.__POLTERGEIST__?.state?.()?.playing ?? null) };
+    alive = { started: true, ghostsMoved: moved, nodesAtStart: n0, nodesAfter25s: n1, logRows: await ap.evaluate(() => document.querySelectorAll('#log-content .log-entry').length), playing: await ap.evaluate(() => window.__POLTERGEIST__?.state?.()?.playing ?? null) };
   }
   await ap.close();
   set('alive', alive.started && alive.ghostsMoved >= 1 && alive.nodesAfter25s <= alive.nodesAtStart * 1.3 + 200, alive);

@@ -30,6 +30,8 @@ export class DragToDraw {
   private svgOverlay: SVGSVGElement | null = null
   private pathElement: SVGPathElement | null = null
   private glowElement: SVGPathElement | null = null
+  private sparkleContainer: HTMLDivElement | null = null
+  private sparkleInterval: number | null = null
   
   constructor(options: DragToDrawOptions) {
     this.container = options.container
@@ -70,6 +72,17 @@ export class DragToDraw {
     this.svgOverlay.appendChild(this.glowElement)
     this.svgOverlay.appendChild(this.pathElement)
     this.container.appendChild(this.svgOverlay)
+    
+    // Create sparkle container for chalk sparkles
+    this.sparkleContainer = document.createElement('div')
+    this.sparkleContainer.style.position = 'absolute'
+    this.sparkleContainer.style.top = '0'
+    this.sparkleContainer.style.left = '0'
+    this.sparkleContainer.style.width = '100%'
+    this.sparkleContainer.style.height = '100%'
+    this.sparkleContainer.style.pointerEvents = 'none'
+    this.sparkleContainer.style.zIndex = '101'
+    this.container.appendChild(this.sparkleContainer)
   }
   
   private attachListeners(): void {
@@ -116,8 +129,50 @@ export class DragToDraw {
     const point = this.getPoint(e)
     this.path.push(point)
     
+    // Add wand cursor
+    this.container.classList.add('wand-cursor')
+    
+    // Start sparkle trail
+    this.startSparkles()
+    
     this.onDrawingChange?.(true)
     this.updatePath()
+  }
+  
+  private startSparkles(): void {
+    // Create sparkles at regular intervals along the drawing path
+    this.sparkleInterval = window.setInterval(() => {
+      if (!this.isDrawing || this.path.length === 0) return
+      
+      const lastPoint = this.path[this.path.length - 1]
+      this.createSparkle(lastPoint.x, lastPoint.y)
+    }, 50) // Sparkle every 50ms
+  }
+  
+  private stopSparkles(): void {
+    if (this.sparkleInterval !== null) {
+      clearInterval(this.sparkleInterval)
+      this.sparkleInterval = null
+    }
+  }
+  
+  private createSparkle(x: number, y: number): void {
+    if (!this.sparkleContainer) return
+    
+    const sparkle = document.createElement('div')
+    sparkle.className = 'sparkle'
+    sparkle.style.left = `${x}px`
+    sparkle.style.top = `${y}px`
+    
+    // Slight random offset
+    const offsetX = (Math.random() - 0.5) * 10
+    const offsetY = (Math.random() - 0.5) * 10
+    sparkle.style.transform = `translate(${offsetX}px, ${offsetY}px)`
+    
+    this.sparkleContainer.appendChild(sparkle)
+    
+    // Remove after animation completes
+    setTimeout(() => sparkle.remove(), 600)
   }
   
   private handleMove(e: PointerEvent): void {
@@ -138,6 +193,13 @@ export class DragToDraw {
     }
     
     this.isDrawing = false
+    
+    // Remove wand cursor
+    this.container.classList.remove('wand-cursor')
+    
+    // Stop sparkles
+    this.stopSparkles()
+    
     this.onDrawingChange?.(false)
     
     // Check if path forms a closed loop (first and last points are close)
@@ -308,8 +370,12 @@ export class DragToDraw {
   }
   
   destroy(): void {
+    this.stopSparkles()
     if (this.svgOverlay && this.svgOverlay.parentElement) {
       this.svgOverlay.remove()
+    }
+    if (this.sparkleContainer && this.sparkleContainer.parentElement) {
+      this.sparkleContainer.remove()
     }
   }
 }

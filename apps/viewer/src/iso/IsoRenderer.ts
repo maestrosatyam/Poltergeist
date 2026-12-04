@@ -24,8 +24,8 @@ interface IsoOptions {
   onRoomClick?: (roomName: string) => void
   onRoomDoubleClick?: (roomName: string, bounds: { x: number; z: number; width: number; height: number }) => void
   onGhostClick?: (ghostId: string, ghostData: any) => void
-  // A ghost moved to another room ('move'); main.ts turns this into sound cues
-  onGhostEvent?: (kind: 'move', ghostId: string) => void
+  // A ghost moved to another room ('move') or wrote a file ('write'); main.ts turns this into sound cues
+  onGhostEvent?: (kind: 'move' | 'write', ghostId: string, data?: any) => void
   onInteraction?: (type: string, data: any) => void
   effectsEnabled?: boolean
   events?: NormalisedEvent[]  // For séance queries
@@ -88,11 +88,13 @@ export class IsoRenderer {
   private roomActiveTimers: Map<string, number> = new Map()
   private animationFrame: number | null = null
   private lastTime = 0
+  private ghostIndexMap: Map<string, number> = new Map() // Map ghostId to index for colors/motifs
+  private lastWriteCounts = new Map<string, number>()
 
   private onRoomClick?: (roomName: string) => void
   private onRoomDoubleClick?: (roomName: string, bounds: { x: number; z: number; width: number; height: number }) => void
   private onGhostClick?: (ghostId: string, ghostData: any) => void
-  private onGhostEvent?: (kind: 'move', ghostId: string) => void
+  private onGhostEvent?: (kind: 'move' | 'write', ghostId: string, data?: any) => void
   private ghostRooms = new Map<string, string>()
   private roomsSignature = ''
   private interactionCallback?: (type: string, data: any) => void
@@ -197,7 +199,8 @@ export class IsoRenderer {
     this.atmosphere = new Atmosphere({
       container: this.container,
       reducedMotion: this.reducedMotion,
-      enabled: this.effectsEnabled
+      enabled: this.effectsEnabled,
+      onCreatureClick: (type) => this.handleCreatureClick(type)
     })
 
     this.ghostEffects = new GhostEffects({
@@ -1129,6 +1132,33 @@ export class IsoRenderer {
     
     const now = Date.now()
     
+    // Track writes per ghost to fire write events
+    const ghostWrites = new Map<string, number>()
+    for (const write of writes) {
+      if (write.ghostId) {
+        ghostWrites.set(write.ghostId, (ghostWrites.get(write.ghostId) || 0) + 1)
+      }
+    }
+    
+    // Fire a write event only when a ghost's write count grows (not on every tick; a seek back just resets the count).
+    // pan/gain place the cue where the ghost is on screen (left/right of the view centre, quieter when off screen)
+    for (const [ghostId, count] of ghostWrites) {
+      const last = this.lastWriteCounts.get(ghostId) ?? 0
+      this.lastWriteCounts.set(ghostId, count)
+      if (count <= last) continue
+      const ghostIndex = this.ghostIndexMap.get(ghostId) || 0
+      let pan = 0, gain = 1
+      const el = this.currentGhosts.get(ghostId)?.element
+      if (el) {
+        const b = el.getBoundingClientRect(), c = this.container.getBoundingClientRect()
+        const rel = (b.x + b.width / 2 - (c.x + c.width / 2)) / (c.width / 2)
+        pan = Math.max(-1, Math.min(1, rel))
+        gain = Math.abs(rel) > 1 ? 0.5 : 1
+      }
+      this.onGhostEvent?.('write', ghostId, { writeCount: count, ghostIndex, pan, gain })
+    }
+    for (const id of [...this.lastWriteCounts.keys()]) if (!ghostWrites.has(id)) this.lastWriteCounts.delete(id)
+    
     // Aggregate writes by room (cap at 8 props per room)
     const roomWrites = new Map<string, typeof writes>()
     for (const write of writes) {
@@ -1302,6 +1332,7 @@ export class IsoRenderer {
 
       if (!existing) {
         // Create new ghost with assigned slot
+        this.ghostIndexMap.set(ghost.id, i) // Store index for motif
         this.createGhost(ghost, i, slot)
         
         // Materialize effect
@@ -1842,6 +1873,17 @@ export class IsoRenderer {
     }
     if (this.ghostEffects) {
       this.ghostEffects.setEnabled(enabled)
+    }
+  }
+
+  private handleCreatureClick(type: string) {
+    // Notify interaction callback (which will play sound in main.ts)
+    this.interactionCallback?.('creature-click', { type })
+  }
+
+  public rattleSkeletonOnBlock() {
+    if (this.atmosphere) {
+      this.atmosphere.rattleSkeleton()
     }
   }
 

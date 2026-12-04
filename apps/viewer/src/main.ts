@@ -1182,8 +1182,35 @@ class PoltergeistViewer {
               this.interactionController.zoomToRoom({ ...bounds, y: bounds.z })
             }
           },
-          onGhostEvent: (kind) => {
-            if (kind === 'move') this.audio?.playWhoosh()
+          onGhostEvent: (kind, ghostId, data) => {
+            if (kind === 'move') {
+              this.audio?.playWhoosh()
+            } else if (kind === 'write' && ghostId) {
+              // Play ghost motif based on its color (session hash)
+              const ghostIndex = data?.ghostIndex || 0
+              const hue = [30, 90, 150, 210, 270, 330][ghostIndex % 6]
+              this.audio?.playMotif(hue, data?.pan ?? 0, data?.gain ?? 1)
+            }
+          },
+          onInteraction: (type, data) => {
+            if (type === 'creature-click' && data?.type) {
+              // place the sound where the creature is on screen (stereo pan; quieter at zoom-out)
+              const el = document.querySelector(`.${data.type}`)
+              let pan = 0, gain = 1
+              if (el) {
+                const b = el.getBoundingClientRect()
+                pan = Math.max(-1, Math.min(1, (b.x + b.width / 2 - window.innerWidth / 2) / (window.innerWidth / 2)))
+                const scale = this.isoRenderer?.getCamera?.()?.getState?.()?.scale ?? 1
+                gain = Math.max(0.4, Math.min(1.3, 0.6 + 0.4 * scale))
+              }
+              const soundMap: Record<string, () => void> = {
+                witch: () => this.audio?.playCackle(pan, gain),
+                cauldron: () => this.audio?.playBubble(pan, gain),
+                skeleton: () => this.audio?.playRattle(pan, gain),
+                bat: () => this.audio?.playSqueak(pan, gain)
+              }
+              soundMap[data.type]?.()
+            }
           },
           onGhostClick: (ghostId, ghostData) => {
             // Open possession panel
@@ -1781,6 +1808,10 @@ class PoltergeistViewer {
         activityText = 'spawning sub-agent'
       } else if (event.kind === 'ward_block') {
         activityText = 'blocked'
+        // Rattle skeleton on ward blocks
+        if (this.isoRenderer) {
+          this.isoRenderer.rattleSkeletonOnBlock()
+        }
       } else if (event.tool && event.kind === 'tool_pre') {
         // Show upcoming action
         if (event.tool === 'fs_write' || event.tool === 'str_replace') {

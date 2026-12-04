@@ -1775,6 +1775,174 @@ body.fx-lite #ghost-trails {
   50% { transform: scaleX(1.2); }
 }
 
+/* Clickable creatures */
+.witch {
+  /* Witch flies across when triggered by scheduleWitch */
+}
+
+@keyframes witch-fly {
+  from { left: -100px; }
+  to { left: calc(100% + 100px); }
+}
+
+.witch-react {
+  animation: witch-loop 1s ease-in-out !important;
+}
+
+@keyframes witch-loop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-20px) rotate(-10deg); }
+  50% { transform: translateY(-30px) rotate(0deg); }
+  75% { transform: translateY(-20px) rotate(10deg); }
+}
+
+.cauldron .bubble {
+  animation: bubble-rise 2s ease-in-out infinite;
+}
+
+.cauldron .bubble-1 {
+  animation-delay: 0s;
+}
+
+.cauldron .bubble-2 {
+  animation-delay: 0.6s;
+}
+
+.cauldron .bubble-3 {
+  animation-delay: 1.2s;
+}
+
+@keyframes bubble-rise {
+  0% { opacity: 0.6; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-15px); }
+}
+
+.cauldron .steam-puff {
+  animation: steam-puff 3s ease-in-out infinite;
+}
+
+@keyframes steam-puff {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3) translateY(-5px); }
+}
+
+.cauldron-react .bubble {
+  animation: bubble-burst 0.3s ease-out !important;
+}
+
+@keyframes bubble-burst {
+  0% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(2); }
+  100% { opacity: 0; transform: scale(3); }
+}
+
+.skeleton-react {
+  animation: skeleton-dance 1s ease-in-out !important;
+}
+
+.skeleton-rattle {
+  animation: skeleton-rattle 0.5s ease-in-out !important;
+}
+
+@keyframes skeleton-dance {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-15deg) translateX(-5px); }
+  50% { transform: rotate(15deg) translateX(5px); }
+  75% { transform: rotate(-10deg) translateX(-3px); }
+}
+
+@keyframes skeleton-rattle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px) rotate(-5deg); }
+  50% { transform: translateX(3px) rotate(5deg); }
+  75% { transform: translateX(-2px) rotate(-3deg); }
+}
+
+.bat {
+  will-change: left;
+}
+
+.bat:nth-child(1) {
+  animation: bat-fly-0 8s linear infinite;
+}
+
+.bat:nth-child(2) {
+  animation: bat-fly-1 10s linear infinite;
+  animation-delay: 2s;
+}
+
+.bat:nth-child(3) {
+  animation: bat-fly-2 12s linear infinite;
+  animation-delay: 4s;
+}
+
+@keyframes bat-fly-0 {
+  from { left: -5%; }
+  to { left: 105%; }
+}
+
+@keyframes bat-fly-1 {
+  from { left: -5%; }
+  to { left: 105%; }
+}
+
+@keyframes bat-fly-2 {
+  from { left: -5%; }
+  to { left: 105%; }
+}
+
+.bat .bat-wings {
+  animation: bat-flap 0.3s ease-in-out infinite;
+}
+
+@keyframes bat-flap {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(1.3); }
+}
+
+.bat-react {
+  animation: bat-scatter 1s ease-out !important;
+}
+
+@keyframes bat-scatter {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(30px, -20px) rotate(45deg); }
+  100% { transform: translate(60px, -40px) rotate(90deg); opacity: 0; }
+}
+
+/* Neighbourhood backdrop */
+.flickering-window {
+  animation: window-flicker 3s ease-in-out infinite;
+}
+
+@keyframes window-flicker {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.3; }
+  75% { opacity: 0.9; }
+}
+
+/* Wand cursor (while drawing ward) */
+.wand-cursor {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><line x1="2" y1="22" x2="20" y2="4" stroke="%237cff9b" stroke-width="2"/><circle cx="20" cy="4" r="3" fill="%23ffeb3b"/><circle cx="18" cy="6" r="1.5" fill="%237cff9b" opacity="0.6"/><circle cx="22" cy="6" r="1" fill="%237cff9b" opacity="0.4"/></svg>') 2 2, crosshair !important;
+}
+
+/* Chalk sparkles */
+.sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #7cff9b;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sparkle-fade 0.6s ease-out forwards;
+  box-shadow: 0 0 4px #7cff9b;
+}
+
+@keyframes sparkle-fade {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.3); }
+}
+
 /* Reduced motion overrides for atmosphere */
 @media (prefers-reduced-motion: reduce) {
   .fog,
@@ -1785,5 +1953,10 @@ body.fx-lite #ghost-trails {
   .shake {
     animation: none !important;
   }
+  .witch,
+  .bat,
+  .bubble,
+  .steam-puff {
+    animation: none !important;
+  }
 }
-

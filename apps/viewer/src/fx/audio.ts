@@ -3,11 +3,14 @@
  * No samples, no third-party music - all synthesized
  */
 
-export type SoundCue = 'ambient' | 'thunder' | 'stinger' | 'whoosh' | 'bell'
+export type SoundCue = 'ambient' | 'thunder' | 'stinger' | 'whoosh' | 'bell' | 'bubble' | 'rattle' | 'squeak' | 'cackle' | 'motif'
 
 interface AudioLog {
   kind: SoundCue
   t: number
+  wall: number
+  pan?: number
+  gain?: number
 }
 
 export class ProceduralAudio {
@@ -81,8 +84,20 @@ export class ProceduralAudio {
     return [...this.log]
   }
 
-  private addLog(kind: SoundCue) {
-    this.log.push({ kind, t: Date.now() })
+  // Where a sound sits: left/right from its place on screen, quieter when it is off screen or far away
+  private spatialOut(pan: number, gain: number): AudioNode {
+    const ctx = this.context!
+    const g = ctx.createGain()
+    g.gain.value = Math.max(0, Math.min(1.5, gain))
+    const p = ctx.createStereoPanner()
+    p.pan.value = Math.max(-1, Math.min(1, pan))
+    g.connect(p)
+    p.connect(ctx.destination)
+    return g
+  }
+
+  private addLog(kind: SoundCue, pan?: number, gain?: number) {
+    this.log.push({ kind, t: Date.now(), wall: performance.now(), pan, gain })
     if (this.log.length > this.maxLogSize) {
       this.log.shift()
     }
@@ -249,6 +264,183 @@ export class ProceduralAudio {
 
       osc.start(now)
       osc.stop(now + 0.6)
+    }
+  }
+
+  public playBubble(pan: number = 0, gain: number = 1) {
+    if (!this.context || this.state !== 'running') return
+
+    const now = this.context.currentTime
+    this.addLog('bubble', pan, gain)
+    const out = this.spatialOut(pan, gain)
+
+    // Bubble pop (short burst with quick pitch drop)
+    const bubble = this.context.createOscillator()
+    bubble.type = 'sine'
+    bubble.frequency.setValueAtTime(600, now)
+    bubble.frequency.exponentialRampToValueAtTime(300, now + 0.1)
+
+    const bubbleGain = this.context.createGain()
+    bubbleGain.gain.setValueAtTime(0.04, now)
+    bubbleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1)
+
+    bubble.connect(bubbleGain)
+    bubbleGain.connect(out)
+
+    bubble.start(now)
+    bubble.stop(now + 0.1)
+  }
+
+  public playRattle(pan: number = 0, gain: number = 1) {
+    if (!this.context || this.state !== 'running') return
+
+    const now = this.context.currentTime
+    this.addLog('rattle', pan, gain)
+    const out = this.spatialOut(pan, gain)
+
+    // Skeleton rattle (rapid noise bursts)
+    const bufferSize = this.context.sampleRate * 0.4
+    const buffer = this.context.createBuffer(1, bufferSize, this.context.sampleRate)
+    const data = buffer.getChannelData(0)
+    
+    // Create rattle pattern with gaps
+    for (let i = 0; i < bufferSize; i++) {
+      const segment = Math.floor(i / (this.context.sampleRate * 0.05))
+      if (segment % 2 === 0) {
+        data[i] = (Math.random() * 2 - 1) * 0.5
+      } else {
+        data[i] = 0
+      }
+    }
+
+    const noise = this.context.createBufferSource()
+    noise.buffer = buffer
+    
+    const noiseGain = this.context.createGain()
+    noiseGain.gain.setValueAtTime(0.06, now)
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4)
+
+    // Filter to make it more bone-like
+    const filter = this.context.createBiquadFilter()
+    filter.type = 'highpass'
+    filter.frequency.setValueAtTime(800, now)
+
+    noise.connect(filter)
+    filter.connect(noiseGain)
+    noiseGain.connect(out)
+
+    noise.start(now)
+    noise.stop(now + 0.4)
+  }
+
+  public playSqueak(pan: number = 0, gain: number = 1) {
+    if (!this.context || this.state !== 'running') return
+
+    const now = this.context.currentTime
+    this.addLog('squeak', pan, gain)
+    const out = this.spatialOut(pan, gain)
+
+    // Bat squeak (high pitch with vibrato)
+    const squeak = this.context.createOscillator()
+    squeak.type = 'sine'
+    squeak.frequency.setValueAtTime(2000, now)
+    squeak.frequency.exponentialRampToValueAtTime(2800, now + 0.08)
+
+    // Vibrato
+    const vibrato = this.context.createOscillator()
+    vibrato.type = 'sine'
+    vibrato.frequency.setValueAtTime(10, now)
+    
+    const vibratoGain = this.context.createGain()
+    vibratoGain.gain.setValueAtTime(50, now)
+    
+    vibrato.connect(vibratoGain)
+    vibratoGain.connect(squeak.frequency)
+
+    const squeakGain = this.context.createGain()
+    squeakGain.gain.setValueAtTime(0.03, now)
+    squeakGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15)
+
+    squeak.connect(squeakGain)
+    squeakGain.connect(out)
+
+    squeak.start(now)
+    squeak.stop(now + 0.15)
+    vibrato.start(now)
+    vibrato.stop(now + 0.15)
+  }
+
+  public playCackle(pan: number = 0, gain: number = 1) {
+    if (!this.context || this.state !== 'running') return
+
+    const now = this.context.currentTime
+    this.addLog('cackle', pan, gain)
+    const out = this.spatialOut(pan, gain)
+
+    // Witch cackle (descending pitch with warble)
+    const cackle = this.context.createOscillator()
+    cackle.type = 'sawtooth'
+    cackle.frequency.setValueAtTime(400, now)
+    cackle.frequency.exponentialRampToValueAtTime(250, now + 0.6)
+
+    // Warble (fast vibrato)
+    const warble = this.context.createOscillator()
+    warble.type = 'sine'
+    warble.frequency.setValueAtTime(8, now)
+    
+    const warbleGain = this.context.createGain()
+    warbleGain.gain.setValueAtTime(30, now)
+    
+    warble.connect(warbleGain)
+    warbleGain.connect(cackle.frequency)
+
+    const cackleGain = this.context.createGain()
+    cackleGain.gain.setValueAtTime(0.05, now)
+    cackleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6)
+
+    cackle.connect(cackleGain)
+    cackleGain.connect(out)
+
+    cackle.start(now)
+    cackle.stop(now + 0.6)
+    warble.start(now)
+    warble.stop(now + 0.6)
+  }
+
+  public playMotif(hue: number, pan: number = 0, gain: number = 1) {
+    if (!this.context || this.state !== 'running') return
+
+    const now = this.context.currentTime
+    this.addLog('motif', pan, gain)
+
+    // Ghost motif: short original melody based on ghost color
+    // Map hue (0-360) to base frequency (200-800 Hz)
+    const baseFreq = 200 + (hue / 360) * 600
+    
+    // Simple 3-note motif
+    const notes = [baseFreq, baseFreq * 1.25, baseFreq * 1.5]
+    const duration = 0.15
+
+    // Panner for spatial audio
+    const panner = this.context.createStereoPanner()
+    panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), now)
+
+    for (let i = 0; i < notes.length; i++) {
+      const osc = this.context.createOscillator()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(notes[i], now + i * duration)
+
+      const noteGain = this.context.createGain()
+      const vol = 0.03 * gain
+      noteGain.gain.setValueAtTime(vol, now + i * duration)
+      noteGain.gain.exponentialRampToValueAtTime(0.001, now + i * duration + duration)
+
+      osc.connect(noteGain)
+      noteGain.connect(panner)
+      panner.connect(this.context.destination)
+
+      osc.start(now + i * duration)
+      osc.stop(now + i * duration + duration)
     }
   }
 }
