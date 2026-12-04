@@ -17,7 +17,7 @@ the real viewer, the real block and Kiro's own replies, quoted. The approval cli
 the owner's behalf. The narration is text-to-speech. In the shots recorded on the deployed site the ring that shows the pointer was drawn by the recording script (a headless browser has no cursor); the nine-agents shot's sound is the page's own audio output, recorded. All music and sound effects are original and procedurally generated (by the app's WebAudio engine and by our own ffmpeg synthesis); no samples or third-party music.
 
 Try it (no install): https://poltergeist-kiroween26.web.app
-Code (MIT): https://github.com/maestrosatyam/Devpost-Kiroween-2026
+Code (MIT): https://github.com/maestrosatyam/Poltergeist
 Built with Kiro for #Kiroween 2026 (Costume Contest).
 
 Chapters:

@@ -69,7 +69,7 @@ await card('c09_kiro.png', `<div class="pad" style="padding:60px 90px"><h2>Built
 <div><p class="lbl">MCP "Medium": who_touched(deploy/…)</p><pre style="font-size:14px">${esc(mcp)}</pre></div>
 <div><p class="lbl">Custom agent: Exorcist</p><pre style="font-size:14px">${esc(agent)}</pre></div>
 <div><p class="lbl">Property tests (fast-check) and the power</p><pre style="font-size:15px">${esc(props)}</pre><pre style="font-size:15px;margin-top:12px">${esc(power)}</pre></div></div></div>`);
-await card('c10_end.png', `<div class="moon"></div><div class="pad" style="position:relative;top:230px"><h1 style="font-size:96px">Poltergeist</h1><div class="sub">poltergeist-kiroween26.web.app</div><div class="sub" style="margin-top:14px">github.com/maestrosatyam/Devpost-Kiroween-2026 · MIT</div><p class="note" style="margin-top:60px">Real Kiro CLI sessions, recorded live.<br>The approval click in this recording was scripted on the owner's behalf.</p></div>`);
+await card('c10_end.png', `<div class="moon"></div><div class="pad" style="position:relative;top:230px"><h1 style="font-size:96px">Poltergeist</h1><div class="sub">poltergeist-kiroween26.web.app</div><div class="sub" style="margin-top:14px">github.com/maestrosatyam/Poltergeist · MIT</div><p class="note" style="margin-top:60px">Real Kiro CLI sessions, recorded live.<br>The approval click in this recording was scripted on the owner's behalf.</p></div>`);
 // 6) the 9-agent replay, screencast
 await page.goto(URL_, { waitUntil: 'networkidle' }); await page.waitForTimeout(2000);
 await page.evaluate(() => { document.querySelectorAll('#onboarding-card, .onboarding-card').forEach(e => e.style.display = 'none'); });

@@ -114,7 +114,7 @@ Caption 2:15: "Every Kiro session that built this is in the house."
 Caption 2:25: "Record what your agents did. See where they went. Ward them off."
 Caption 2:31: "Try the replay in your browser, no install."
 
-On-screen text 2:31: "[hosted URL]" / "github.com/maestrosatyam/Devpost-Kiroween-2026" / "Kiroween 2026, Costume Contest" / "Assets: Kenney Graveyard Kit, CC0".
+On-screen text 2:31: "[hosted URL]" / "github.com/maestrosatyam/Poltergeist" / "Kiroween 2026, Costume Contest" / "Assets: Kenney Graveyard Kit, CC0".
 
 ---
 

@@ -4,7 +4,7 @@ Paste-ready sections for the Devpost form. Numbers come from `docs/poltergeist/r
 
 **Tagline:** See where your AI agents went. Ward them off.
 
-**Try it:** https://poltergeist-kiroween26.web.app (replays in the browser; no install, no login) · Video: VIDEO_URL · Code: https://github.com/maestrosatyam/Devpost-Kiroween-2026 (MIT)
+**Try it:** https://poltergeist-kiroween26.web.app (replays in the browser; no install, no login) · Video: VIDEO_URL · Code: https://github.com/maestrosatyam/Poltergeist (MIT)
 
 ## Inspiration
 
