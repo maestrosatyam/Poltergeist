@@ -27,9 +27,7 @@ export class SeancePanel {
       return e.paths.some(p => p.startsWith(roomPath) || roomPath === '.')
     })
     
-    if (roomEvents.length === 0) {
-      return // No activity in this room
-    }
+    // A room no agent touched still answers (a click that does nothing reads as broken)
     
     // Group by session
     const sessionEvents = new Map<string, NormalisedEvent[]>()
@@ -62,6 +60,12 @@ export class SeancePanel {
     
     const content = document.createElement('div')
     content.className = 'seance-content'
+    if (roomEvents.length === 0) {
+      const empty = document.createElement('p')
+      empty.className = 'seance-empty'
+      empty.textContent = `No ghost has touched ${roomName} in this recording. The house only remembers what agents read, write or try to change.`
+      content.appendChild(empty)
+    }
     
     // List sessions
     for (const [session, events] of sessionEvents) {

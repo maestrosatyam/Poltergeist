@@ -1,0 +1,11 @@
+{
+ "shortcut": true,
+ "button": {
+  "legendOpen": true,
+  "playbackUnchanged": true
+ },
+ "buttonOk": true,
+ "value": "XProtect deploy scripts",
+ "typing": true,
+ "ok": true
+}
