@@ -116,7 +116,7 @@ Kiro session ──hooks──▶ collector ──▶ .poltergeist/events.jsonl 
 | Powers | Yes | `power/` packages Medium, steering and an `init` skill |
 | Property-based testing | Yes, with fast-check | Properties for the normaliser, ward matching, compiler, reducer and layout, run by vitest. This is not Kiro IDE's PBT feature, which we did not use (IDE only) |
 
-Every Kiro session, its prompt and its metered credits are listed in `docs/poltergeist/release/KIRO_USAGE.md` and `docs/poltergeist/prompts/00_INDEX.md`; a redacted summary of the raw logs is in `docs/poltergeist/evidence/ledger-summary.json`. `tools/acceptance/release-check.sh` runs every gate from a fresh copy.
+Most of the product code was written by Kiro CLI; some fixes and the camera and controls rewrite were made outside Kiro sessions and are listed in `docs/poltergeist/evidence/edits_outside_kiro.md`. Every Kiro session, its prompt and its metered credits are listed in `docs/poltergeist/release/KIRO_USAGE.md` and `docs/poltergeist/prompts/00_INDEX.md`; a redacted summary of the raw logs is in `docs/poltergeist/evidence/ledger-summary.json`. `tools/acceptance/release-check.sh` runs every gate from a fresh copy.
 
 ## Limits
 

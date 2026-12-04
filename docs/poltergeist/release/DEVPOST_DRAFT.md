@@ -27,7 +27,7 @@ The costume does the job: room = folder, ghost = agent, coffin or gravestone = a
 
 ## How we built it
 
-TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 103 headless sessions (1,028 metered credits); several ran in parallel, and the hooks it was building recorded the whole build.
+TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 103 headless sessions (1,028 metered credits); several ran in parallel, and the hooks it was building recorded the whole build. Most of the product code was written by Kiro CLI; some fixes and the camera and controls rewrite were made outside Kiro sessions and are listed in `docs/poltergeist/evidence/edits_outside_kiro.md`.
 
 | Kiro feature | Used? | How |
 |---|---|---|

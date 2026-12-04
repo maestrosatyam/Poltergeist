@@ -1422,4 +1422,4 @@ failures: 0
 == failures: 1  (fresh copy kept at /tmp/release-check.TcZI)
 exit 1
 
-== reviewer note: the one failure above (live e2e) was the test drawing without Shift (a plain drag pans since session FFF); apps/viewer/e2e/live.e2e.mjs now holds Shift. Re-run of that step on 34e79fb+test fix: All tests passed (rc=0).
+== [redacted] note: the one failure above (live e2e) was the test drawing without Shift (a plain drag pans since session FFF); apps/viewer/e2e/live.e2e.mjs now holds Shift. Re-run of that step on 34e79fb+test fix: All tests passed (rc=0).
