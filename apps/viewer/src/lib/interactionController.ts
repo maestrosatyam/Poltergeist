@@ -121,8 +121,16 @@ export class InteractionController {
     this.seancePanel.open(roomName, roomPath)
   }
   
+  // Clicking a ghost possesses it: its panel opens and the camera follows that ghost
+  private followGhostId: string | null = null
+  public getFollowGhostId(): string | null {
+    return this.isAutoFollowEnabled ? this.followGhostId : null
+  }
+
   public openPossession(ghostId: string, ghostData: any): void {
     this.possessionPanel.open(ghostId, ghostData)
+    this.followGhostId = ghostId
+    if (!this.isAutoFollowEnabled) this.enableAutoFollow(ghostId)
   }
   
   public zoomToRoom(bounds: { x: number; y: number; width: number; height: number }): void {

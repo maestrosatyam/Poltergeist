@@ -51,6 +51,7 @@ class PoltergeistViewer {
   private wardBlocksShown = 0
   private wardBlocksSeenInSession: Set<string> = new Set()  // Track which blocks we've shown dialog for
   private lastLoggedEventIndex = -1
+  private lastActiveSession: string | null = null
 
   private wardManifestMap: Map<string, string> = new Map()
   private showInternalEvents = false
@@ -1784,7 +1785,8 @@ class PoltergeistViewer {
         
         // Update camera follow target
         if (this.interactionController) {
-          const ghostPos = this.isoRenderer.getActiveGhostPosition()
+          const followId = this.interactionController.getFollowGhostId() ?? this.lastActiveSession
+          const ghostPos = (followId && this.isoRenderer.getGhostPosition(followId)) || this.isoRenderer.getActiveGhostPosition()
           if (ghostPos) {
             this.interactionController.updateFollowTarget(ghostPos.x, ghostPos.y)
           }
@@ -1876,6 +1878,17 @@ class PoltergeistViewer {
       }
       this.lastLoggedEventIndex = lastVisibleIndex
       return
+    }
+
+    // Every event that crosses the playhead in normal playback (not a big seek) is heard, placed where its ghost is
+    const freshCount = lastVisibleIndex - this.lastLoggedEventIndex
+    for (let i = this.lastLoggedEventIndex + 1; i <= lastVisibleIndex; i++) {
+      const ev = events[i]
+      if (ev.session) this.lastActiveSession = ev.session
+      if (this.audio && freshCount <= 8) {
+        const place = this.isoRenderer?.getGhostAudioPlacement(ev.session) ?? { pan: 0, gain: 1 }
+        this.audio.onEvent({ kind: ev.kind, tool: ev.tool, op: ev.op, session: ev.session, hue: this.isoRenderer?.getGhostHue(ev.session) ?? 200, pan: place.pan, gain: place.gain })
+      }
     }
 
     // Append new log entries

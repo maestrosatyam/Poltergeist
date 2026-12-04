@@ -1993,6 +1993,30 @@ export class IsoRenderer {
     this.svg.remove()
   }
 
+  public getGhostPosition(id: string): { x: number; y: number } | null {
+    const g = this.currentGhosts.get(id)
+    return g ? { x: g.x, y: g.y } : null
+  }
+
+  // Where a ghost's sound sits: pan from its place left/right of the view centre; louder when it is on screen and the
+  // camera is zoomed in on it, quieter when it is off screen
+  public getGhostAudioPlacement(id: string | undefined): { pan: number; gain: number } {
+    const el = id ? this.currentGhosts.get(id)?.element : undefined
+    if (!el) return { pan: 0, gain: 0.8 }
+    const b = el.getBoundingClientRect(), c = this.container.getBoundingClientRect()
+    const rx = (b.x + b.width / 2 - (c.x + c.width / 2)) / (c.width / 2)
+    const ry = (b.y + b.height / 2 - (c.y + c.height / 2)) / (c.height / 2)
+    const dist = Math.hypot(rx, ry)
+    const zoom = this.camera?.getState().scale ?? 1
+    const gain = Math.max(0.25, Math.min(1.4, (dist > 1.1 ? 0.45 : 1 - dist * 0.35) * (0.7 + 0.3 * zoom)))
+    return { pan: Math.max(-1, Math.min(1, rx)), gain }
+  }
+
+  public getGhostHue(id: string | undefined): number {
+    const el = id ? this.currentGhosts.get(id)?.element : undefined
+    return el ? Number(el.getAttribute('data-hue') || 200) : 200
+  }
+
   public getActiveGhostPosition(): { x: number; y: number } | null {
     // Return position of first ghost (or could be most active ghost)
     if (this.currentGhosts.size === 0) return null

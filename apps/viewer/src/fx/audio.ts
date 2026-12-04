@@ -443,4 +443,9 @@ export class ProceduralAudio {
       osc.stop(now + i * duration + duration)
     }
   }
+
+  // Every replayed or live event (main.ts); pan/gain place it where its ghost is. Sound design: see session III.
+  public onEvent(_e: { kind: string; tool?: string; op?: string; session?: string; hue: number; pan: number; gain: number }) {
+    if (!this.context || this.state !== 'running') return
+  }
 }
