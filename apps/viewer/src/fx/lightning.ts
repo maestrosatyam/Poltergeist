@@ -41,6 +41,17 @@ export class Lightning {
     this.flashCount++
     this.lastFlashTime = now
 
+    // Start the flash on the next frame, after the block's own DOM work, so its whole 0.12 s fade is on screen and
+    // a long task cannot stretch it
+    requestAnimationFrame(() => this.showFlash())
+
+    // Scene shake (unless reduced motion)
+    if (!this.reducedMotion) {
+      this.shake()
+    }
+  }
+
+  private showFlash() {
     // Create lightning flash overlay
     const flash = document.createElement('div')
     flash.className = 'lightning'
@@ -53,48 +64,28 @@ export class Lightning {
     flash.style.pointerEvents = 'none'
     flash.style.zIndex = '9999'
     flash.style.opacity = '1'
-    flash.style.transition = 'opacity 0.15s ease-out'
+    flash.style.transition = 'opacity 0.1s ease-out'
+    flash.style.willChange = 'opacity'  // own compositor layer: the flash does not repaint the house
 
     this.container.appendChild(flash)
 
     // Fade out quickly (< 0.2s as required)
     requestAnimationFrame(() => {
       flash.style.opacity = '0'
-      setTimeout(() => flash.remove(), 150)
+      setTimeout(() => flash.remove(), 110)
     })
-
-    // Scene shake (unless reduced motion)
-    if (!this.reducedMotion) {
-      this.shake()
-    }
   }
 
   private shake() {
-    const svg = this.container.querySelector('svg')
-    if (!svg) return
+    // The renderer's container is usually #canvas-container itself
+    const sceneContainer = this.container.id === 'canvas-container' ? this.container : this.container.querySelector('#canvas-container') ?? this.container
 
-    svg.classList.add('shake')
+    const elem = sceneContainer as HTMLElement
+    elem.classList.add('shake')
     
-    // Add shake animation via CSS transform
-    const originalTransform = svg.style.transform || ''
-    
-    const shakeKeyframes = [
-      { transform: 'translate(0, 0)' },
-      { transform: 'translate(-3px, 2px)' },
-      { transform: 'translate(3px, -2px)' },
-      { transform: 'translate(-2px, -1px)' },
-      { transform: 'translate(2px, 1px)' },
-      { transform: 'translate(0, 0)' }
-    ]
-
-    const animation = svg.animate(shakeKeyframes, {
-      duration: 300,
-      easing: 'ease-in-out'
-    })
-
-    animation.onfinish = () => {
-      svg.classList.remove('shake')
-      svg.style.transform = originalTransform
-    }
+    // CSS animation duration is 0.3s
+    setTimeout(() => {
+      elem.classList.remove('shake')
+    }, 300)
   }
 }

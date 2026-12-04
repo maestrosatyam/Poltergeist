@@ -29,6 +29,7 @@ export class DragToDraw {
   private path: Point[] = []
   private svgOverlay: SVGSVGElement | null = null
   private pathElement: SVGPathElement | null = null
+  private glowElement: SVGPathElement | null = null
   
   constructor(options: DragToDrawOptions) {
     this.container = options.container
@@ -60,8 +61,13 @@ export class DragToDraw {
     this.pathElement.setAttribute('stroke-linecap', 'round')
     this.pathElement.setAttribute('stroke-linejoin', 'round')
     this.pathElement.setAttribute('opacity', '0.9')
-    this.pathElement.style.filter = 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.8))'
-    
+    // Glow as a wide faint stroke underneath, not a CSS drop-shadow: a filter on this full-viewport overlay made
+    // every frame repaint at ~120 ms while the chalk line was on screen
+    this.glowElement = this.pathElement.cloneNode() as SVGPathElement
+    this.glowElement.setAttribute('stroke-width', '10')
+    this.glowElement.setAttribute('opacity', '0.22')
+
+    this.svgOverlay.appendChild(this.glowElement)
     this.svgOverlay.appendChild(this.pathElement)
     this.container.appendChild(this.svgOverlay)
   }
@@ -178,12 +184,14 @@ export class DragToDraw {
     }
     
     this.pathElement.setAttribute('d', d)
+    this.glowElement?.setAttribute('d', d)
   }
   
   private clearPath(): void {
     this.path = []
     if (this.pathElement) {
       this.pathElement.setAttribute('d', '')
+      this.glowElement?.setAttribute('d', '')
     }
   }
   

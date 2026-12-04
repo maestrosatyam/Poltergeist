@@ -36,6 +36,7 @@ export class Camera {
   
   private isAutoFollow = false
   private followTarget: { x: number; y: number } | null = null
+  private lastEaseTime = 0
   private followScale: number | null = null  // Store desired scale during auto-follow
   
   private animationFrame: number | null = null
@@ -253,7 +254,11 @@ export class Camera {
   private updateViewBox(): void {
     // Smooth easing
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-    const easeFactor = 0.15
+    // Frame-rate independent: 0.15 per 60 Hz frame, so a slow frame does not leave the camera behind
+    const now = performance.now()
+    const dt = Math.min(100, this.lastEaseTime ? now - this.lastEaseTime : 16.7)
+    this.lastEaseTime = now
+    const easeFactor = 1 - Math.pow(0.85, dt / 16.7)
     
     // During auto-follow, maintain the follow scale
     if (this.isAutoFollow && this.followScale !== null) {
@@ -269,8 +274,9 @@ export class Camera {
       const targetX = this.followTarget.x - (this.baseViewBox.width / this.scale) / 2
       const targetY = this.followTarget.y - (this.baseViewBox.height / this.scale) / 2
       
-      this.targetPanX = lerp(this.targetPanX, targetX, 0.05)
-      this.targetPanY = lerp(this.targetPanY, targetY, 0.05)
+      const followFactor = 1 - Math.pow(0.95, dt / 16.7)
+      this.targetPanX = lerp(this.targetPanX, targetX, followFactor)
+      this.targetPanY = lerp(this.targetPanY, targetY, followFactor)
     }
     
     // Calculate new viewBox (for internal tracking and hit tests)
@@ -297,12 +303,21 @@ export class Camera {
   
   public zoomIn(): void {
     this.pauseAutoFollow()
-    this.targetScale = Math.min(4, this.scale * 1.3)
+    this.zoomAroundCentre(Math.min(4, this.targetScale * 1.3))
   }
   
   public zoomOut(): void {
     this.pauseAutoFollow()
-    this.targetScale = Math.max(0.5, this.scale / 1.3)
+    this.zoomAroundCentre(Math.max(0.5, this.targetScale / 1.3))
+  }
+
+  // Buttons zoom about the middle of the view (zooming about the origin pushed what you were looking at off screen)
+  private zoomAroundCentre(newScale: number): void {
+    const cx = this.targetPanX + this.baseViewBox.width / this.targetScale / 2
+    const cy = this.targetPanY + this.baseViewBox.height / this.targetScale / 2
+    this.targetScale = newScale
+    this.targetPanX = cx - this.baseViewBox.width / newScale / 2
+    this.targetPanY = cy - this.baseViewBox.height / newScale / 2
   }
   
   public resetView(): void {

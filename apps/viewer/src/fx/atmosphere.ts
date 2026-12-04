@@ -45,8 +45,8 @@ export class Atmosphere {
     
     // Insert before the SVG so it's behind interactive elements
     const svg = this.container.querySelector('svg')
-    if (svg) {
-      this.container.insertBefore(this.atmosphereContainer, svg)
+    if (svg && svg.parentNode) {
+      svg.parentNode.insertBefore(this.atmosphereContainer, svg)
     } else {
       this.container.appendChild(this.atmosphereContainer)
     }

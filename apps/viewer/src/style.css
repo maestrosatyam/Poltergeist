@@ -1336,16 +1336,19 @@ dialog[open] {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(10, 10, 20, 0.3);
+  background: rgba(10, 10, 20, 0.15);
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
   padding: 32px;
   z-index: 1000;
+  /* Non-modal: the house stays clickable (ghosts, rooms, zoom) while the card waits in the corner */
+  pointer-events: none;
   animation: fade-in 0.3s ease-out;
 }
 
 .block-moment-content {
+  pointer-events: auto;
   background: linear-gradient(135deg, #1a1722 0%, #2a2735 100%);
   border: 2px solid #ff4d4d;
   border-radius: 12px;
@@ -1705,7 +1708,7 @@ body.fx-lite #ghost-trails {
 /* Lightning flash */
 .lightning {
   pointer-events: none;
-  animation: lightning-fade 0.15s ease-out;
+  animation: lightning-fade 0.12s ease-out forwards;
 }
 
 @keyframes lightning-fade {

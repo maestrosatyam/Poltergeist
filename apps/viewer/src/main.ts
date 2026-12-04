@@ -657,7 +657,7 @@ class PoltergeistViewer {
         <div class="event-counter" id="event-counter">0 events</div>
       </div>
       
-      <div id="block-moment-dialog" class="block-moment-dialog" role="dialog" aria-modal="true" style="display: none;">
+      <div id="block-moment-dialog" class="block-moment-dialog" role="dialog" aria-modal="false" style="display: none;">
         <div class="block-moment-content">
           <h3>⚡ Ward Blocked!</h3>
           <p id="block-moment-message"></p>
@@ -908,10 +908,11 @@ class PoltergeistViewer {
             // Clear seen blocks so the upcoming block will show its dialog
             this.wardBlocksSeenInSession.clear()
             
-            // Re-enable auto-follow for the block sequence
+            // Re-enable auto-follow for the block sequence (the camera swoops to the ghost: a soft whoosh)
             if (this.interactionController) {
               this.interactionController.enableAutoFollow()
             }
+            this.audio?.playWhoosh()
             
             // Jump to 3 seconds before the block
             const targetTs = Math.max(this.minTs, firstUserWardBlock.ts - 3000)
@@ -1181,8 +1182,10 @@ class PoltergeistViewer {
               this.interactionController.zoomToRoom({ ...bounds, y: bounds.z })
             }
           },
+          onGhostEvent: (kind) => {
+            if (kind === 'move') this.audio?.playWhoosh()
+          },
           onGhostClick: (ghostId, ghostData) => {
-            console.log('Clicked ghost:', ghostId)
             // Open possession panel
             if (this.interactionController) {
               this.interactionController.openPossession(ghostId, ghostData)

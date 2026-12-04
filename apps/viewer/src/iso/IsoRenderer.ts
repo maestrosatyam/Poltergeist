@@ -24,6 +24,8 @@ interface IsoOptions {
   onRoomClick?: (roomName: string) => void
   onRoomDoubleClick?: (roomName: string, bounds: { x: number; z: number; width: number; height: number }) => void
   onGhostClick?: (ghostId: string, ghostData: any) => void
+  // A ghost moved to another room ('move'); main.ts turns this into sound cues
+  onGhostEvent?: (kind: 'move', ghostId: string) => void
   onInteraction?: (type: string, data: any) => void
   effectsEnabled?: boolean
   events?: NormalisedEvent[]  // For séance queries
@@ -90,6 +92,9 @@ export class IsoRenderer {
   private onRoomClick?: (roomName: string) => void
   private onRoomDoubleClick?: (roomName: string, bounds: { x: number; z: number; width: number; height: number }) => void
   private onGhostClick?: (ghostId: string, ghostData: any) => void
+  private onGhostEvent?: (kind: 'move', ghostId: string) => void
+  private ghostRooms = new Map<string, string>()
+  private roomsSignature = ''
   private interactionCallback?: (type: string, data: any) => void
   
   private atmosphere: Atmosphere | null = null
@@ -98,6 +103,12 @@ export class IsoRenderer {
   private camera: Camera | null = null
   private effectsEnabled: boolean
   private lastBlockFlash = 0
+  
+  // Click detection (screen coordinates, not scene)
+  // Ghost clicks are decided from the element under pointerdown and the screen movement to pointerup, so a click still
+  // lands while follow moves the camera or the ghost is redrawn between down and up
+  private ghostPointerDown: { id: string; x: number; y: number } | null = null
+  private ghostClickData = new Map<string, any>()
   
   private events: NormalisedEvent[] = []
   private autoFollowEnabled = false
@@ -109,6 +120,7 @@ export class IsoRenderer {
     this.onRoomClick = options.onRoomClick
     this.onRoomDoubleClick = options.onRoomDoubleClick
     this.onGhostClick = options.onGhostClick
+    this.onGhostEvent = options.onGhostEvent
     this.interactionCallback = options.onInteraction
     this.effectsEnabled = options.effectsEnabled !== false
     this.events = options.events || []
@@ -119,6 +131,18 @@ export class IsoRenderer {
     this.svg.setAttribute('height', '100%')
     this.svg.style.display = 'block'
     this.svg.style.background = '#0a0b15'
+    this.svg.addEventListener('pointerdown', (e) => {
+      const g = (e.target as Element | null)?.closest?.('[data-ghost-id]')
+      this.ghostPointerDown = g && e.button === 0 ? { id: g.getAttribute('data-ghost-id')!, x: e.clientX, y: e.clientY } : null
+    })
+    document.addEventListener('pointerup', (e) => {
+      const down = this.ghostPointerDown
+      this.ghostPointerDown = null
+      if (!down || !this.onGhostClick) return
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 5) return  // a drag, not a click
+      const data = this.ghostClickData.get(down.id)
+      if (data) this.onGhostClick(down.id, data)
+    })
 
     // Create defs for filters and gradients
     this.defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs')
@@ -436,7 +460,7 @@ export class IsoRenderer {
           <stop offset="60%" stop-color="#ff8c00" stop-opacity="0.15" />
           <stop offset="100%" stop-color="#ff8c00" stop-opacity="0" />
         `
-        this.defs.appendChild(glowGradient)
+        this.putDef(glowGradient)
         
         const pumpkinGlow = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
         pumpkinGlow.setAttribute('cx', String(pos.x))
@@ -583,8 +607,13 @@ export class IsoRenderer {
       }
     }
 
-    // Clear and redraw rooms
-    this.drawRooms(state.rooms)
+    // Redraw rooms only when the layout or a room's lit state changes (redrawing every replay tick repainted the
+    // whole house and leaked a floor gradient per room per tick)
+    const roomsSignature = state.rooms.map(r => `${r.name}:${r.bounds.x},${r.bounds.z},${r.bounds.width},${r.bounds.height}:${now - (this.roomActiveTimers.get(r.name) || 0) < 10000 ? 1 : 0}`).join('|') + `|${typeof window !== 'undefined' ? window.innerWidth : 0}`
+    if (roomsSignature !== this.roomsSignature) {
+      this.roomsSignature = roomsSignature
+      this.drawRooms(state.rooms)
+    }
 
     // Update wards (pass the current replay time for recency checks)
     this.updateWards(state.wards, state.blocks, state.currentTime)
@@ -594,6 +623,12 @@ export class IsoRenderer {
 
     // Update ghosts
     this.updateGhosts(state.ghosts)
+  }
+
+  // Add a gradient to <defs>, replacing any earlier one with the same id (re-renders reuse ids)
+  private putDef(el: Element) {
+    if (el.id) this.defs.querySelector(`[id="${el.id}"]`)?.remove()
+    this.defs.appendChild(el)
   }
 
   private drawRooms(rooms: Room[]) {
@@ -646,7 +681,7 @@ export class IsoRenderer {
         <stop offset="100%" stop-color="transparent" />
       `
     }
-    this.defs.appendChild(floorGradient)
+    this.putDef(floorGradient)
 
     // Floor with flagstone pattern
     const floor = document.createElementNS('http://www.w3.org/2000/svg', 'path')
@@ -984,12 +1019,24 @@ export class IsoRenderer {
         this.propLayer.appendChild(rune)
       }
 
-      this.currentWards.set(ward.roomName, { circle, flaring: false, selfProtection: isSelfProtection })
+      // Keep the flare state across redraws so a block flares (sparks, lightning) once, not on every render
+      const wasFlaring = this.currentWards.get(ward.roomName)?.flaring === true
+      if (wasFlaring) {
+        circle.setAttribute('stroke', '#ff4d4d')
+        circle.setAttribute('opacity', '1')
+        circle.setAttribute('stroke-width', '3.5')
+      }
+      this.currentWards.set(ward.roomName, { circle, flaring: wasFlaring, selfProtection: isSelfProtection })
     }
 
-    // Check for recent blocks (flare effect with sparks)
+    // Check for recent blocks (flare effect with sparks): only the latest block per room decides
     const replayNow = currentTime || Date.now()
+    const latestBlocks = new Map<string, any>()
     for (const block of blocks) {
+      const prev = latestBlocks.get(block.roomName)
+      if (!prev || block.ts > prev.ts) latestBlocks.set(block.roomName, block)
+    }
+    for (const block of latestBlocks.values()) {
       const ward = this.currentWards.get(block.roomName)
       // Use replay time for recency check (while block is recent, keep it flaring)
       const isRecentBlock = replayNow - block.ts < 3000
@@ -1151,7 +1198,7 @@ export class IsoRenderer {
               <stop offset="50%" stop-color="#7cff9b" stop-opacity="${0.25 - (age / 3000) * 0.2}" />
               <stop offset="100%" stop-color="#7cff9b" stop-opacity="0" />
             `
-            this.defs.appendChild(glowGradient)
+            this.putDef(glowGradient)
             
             const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
             glowCircle.setAttribute('cx', String(pos.x))
@@ -1209,6 +1256,7 @@ export class IsoRenderer {
     const currentIds = new Set(ghosts.map(g => g.id))
     for (const [id, ghost] of this.currentGhosts) {
       if (!currentIds.has(id)) {
+        this.ghostRooms.delete(id)  // a ghost that returns flies in again (whoosh)
         // Dissipate effect
         if (this.ghostEffects) {
           this.ghostEffects.dissipate(ghost.element)
@@ -1240,6 +1288,12 @@ export class IsoRenderer {
     for (let i = 0; i < ghosts.length; i++) {
       const ghost = ghosts[i]
       const existing = this.currentGhosts.get(ghost.id)
+      const lastRoom = this.ghostRooms.get(ghost.id)
+      if (ghost.targetRoom && lastRoom !== ghost.targetRoom) {
+        this.ghostRooms.set(ghost.id, ghost.targetRoom)
+        // a ghost flying in or moving to another room
+        this.onGhostEvent?.('move', ghost.id)
+      }
 
       // Assign slot based on order in this room
       const room = ghost.targetRoom || ''
@@ -1543,7 +1597,7 @@ export class IsoRenderer {
         <stop offset="60%" stop-color="hsl(${hue}, 80%, 65%)" stop-opacity="0.15" />
         <stop offset="100%" stop-color="hsl(${hue}, 80%, 65%)" stop-opacity="0" />
       `
-      this.defs.appendChild(glowGradient)
+      this.putDef(glowGradient)
       
       const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
       glowCircle.setAttribute('cx', String(pos.x))
@@ -1610,19 +1664,15 @@ export class IsoRenderer {
     activityGroup.style.display = 'none'
     this.ghostLayer.appendChild(activityGroup)
     
-    // Add click handler for ghost
+    // Click detection: delegated (see ghostPointerDown); the group only carries its id and the panel data
     if (this.onGhostClick) {
       ghostGroup.style.cursor = 'pointer'
-      ghostGroup.addEventListener('click', (e) => {
-        e.stopPropagation()  // Prevent room click from firing
-        if (this.onGhostClick) {
-          this.onGhostClick(ghost.id, {
-            id: ghost.id,
-            session: ghost.id,
-            name: ghostLabel,
-            colour: `hsl(${hue}, 60%, 65%)`
-          })
-        }
+      ghostGroup.setAttribute('data-ghost-id', ghost.id)
+      this.ghostClickData.set(ghost.id, {
+        id: ghost.id,
+        session: ghost.id,
+        name: ghostLabel,
+        colour: `hsl(${hue}, 60%, 65%)`
       })
     }
 

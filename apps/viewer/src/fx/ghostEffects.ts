@@ -35,8 +35,8 @@ export class GhostEffects {
 
     // Insert trail layer before ghost layer
     const ghostLayer = this.svg.querySelector('#layer-ghosts')
-    if (ghostLayer) {
-      this.svg.insertBefore(this.trailLayer, ghostLayer)
+    if (ghostLayer && ghostLayer.parentNode) {
+      ghostLayer.parentNode.insertBefore(this.trailLayer, ghostLayer)
     } else {
       this.svg.appendChild(this.trailLayer)
     }
@@ -51,46 +51,16 @@ export class GhostEffects {
    */
   public materialize(ghostElement: SVGGElement, color: string) {
     if (!this.enabled || this.reducedMotion) {
-      ghostElement.style.opacity = '1'
       return
     }
 
+    // Add CSS class for materialize animation
     ghostElement.classList.add('materialise')
-
-    // Fade in with scale and glow
-    ghostElement.style.opacity = '0'
-    ghostElement.style.transform = 'scale(0.5)'
     
-    requestAnimationFrame(() => {
-      ghostElement.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out'
-      ghostElement.style.opacity = '1'
-      ghostElement.style.transform = 'scale(1)'
-
-      // Add glow effect temporarily
-      const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-      const bbox = ghostElement.getBBox()
-      const cx = parseFloat(ghostElement.getAttribute('data-cx') || String(bbox.x + bbox.width / 2))
-      const cy = parseFloat(ghostElement.getAttribute('data-cy') || String(bbox.y + bbox.height / 2))
-      
-      glow.setAttribute('cx', String(cx))
-      glow.setAttribute('cy', String(cy))
-      glow.setAttribute('r', '50')
-      glow.setAttribute('fill', color)
-      glow.setAttribute('opacity', '0.4')
-      glow.style.transition = 'opacity 0.6s ease-out'
-      
-      ghostElement.insertBefore(glow, ghostElement.firstChild)
-
-      setTimeout(() => {
-        glow.style.opacity = '0'
-        setTimeout(() => glow.remove(), 600)
-      }, 50)
-
-      setTimeout(() => {
-        ghostElement.classList.remove('materialise')
-        ghostElement.style.transition = ''
-      }, 600)
-    })
+    // Remove class after animation completes (0.6s)
+    setTimeout(() => {
+      ghostElement.classList.remove('materialise')
+    }, 600)
   }
 
   /**

@@ -199,15 +199,17 @@ export class PossessionPanel {
     // Focus the title
     title.focus()
     
-    // Close on Esc
-    this.panel.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        this.close()
-      }
-    })
+    // Close on Esc, wherever focus is (clicking the map moves focus out of the panel)
+    document.removeEventListener('keydown', this.onEscape)
+    document.addEventListener('keydown', this.onEscape)
   }
   
+  private onEscape = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') this.close()
+  }
+
   public close(): void {
+    document.removeEventListener('keydown', this.onEscape)
     if (this.panel) {
       this.panel.remove()
       this.panel = null
