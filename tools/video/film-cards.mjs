@@ -25,8 +25,10 @@ async function card(name, html, full = false) {
   await page.screenshot({ path: path.join(OUT, name), fullPage: full }); console.log('card', name);
 }
 // 1) the problem: a real unattended Kiro run's final report, then the real size of the diff it leaves
-const report = fs.readFileSync(path.join(ROOT, '.poltergeist/runs/UU_spec_alignment.log'), 'utf8').split('\n').slice(1, 60).join('\n');  // a real unattended session's closing report
-await card('c01_terminal.png', `<div class="pad"><pre style="font-size:22px">$ kiro-cli chat --no-interactive --trust-all-tools "…"\n${esc(report)}</pre></div>`, true);
+// a real diff from this build (the ward package), scrolled past: what an unattended run leaves you
+const realDiff = sh('git', ['diff', '93336b8', 'HEAD', '--', 'packages/ward/src/index.ts']).split('\n').slice(0, 140).join('\n');
+const colour = t => esc(t).split('\n').map(l => /^\+(?!\+)/.test(l) ? `<span class="grn">${l}</span>` : /^-(?!-)/.test(l) ? `<span class="red">${l}</span>` : l).join('\n');
+await card('c01_terminal.png', `<div class="pad"><pre style="font-size:21px">$ git diff\n${colour(realDiff)}</pre></div>`, true);
 const stat = sh('git', ['diff', '--shortstat', '93336b8', 'HEAD']).trim();
 const files = sh('git', ['diff', '--stat=110', '93336b8', 'HEAD']).split('\n').slice(0, 22).join('\n');
 await card('c02_diff.png', `<div class="pad"><pre style="font-size:21px">$ git diff --stat\n${esc(files)}\n…\n<span class="red">${esc(stat)}</span></pre><p class="note">The diff after a day of real Kiro sessions on this repo. Which agent did what? What did one try and get stopped from doing?</p></div>`);

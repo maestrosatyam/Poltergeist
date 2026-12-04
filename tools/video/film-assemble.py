@@ -63,7 +63,10 @@ still(C('c08_how.png'), 20, add(S(11))); still(C('c09_kiro.png'), 20, add(S(12))
 lst = os.path.join(W, 'segs.txt'); open(lst, 'w').write(''.join(f"file '{s}'\n" for s in segs))
 video = os.path.join(W, 'video.mp4'); run('-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', video)
 srt = os.path.join(NARR, 'narration-timed.srt')
-style = "FontName=DejaVu Sans,FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,MarginV=36"
-run('-i', video, '-i', os.path.join(NARR, 'narration-timed.wav'), '-vf', f"subtitles={srt}:force_style='{style}'",
+# captions get their own band: the picture is scaled to 90% and sits above a 108 px caption strip, so a caption can never
+# cover the block card or a card's bottom row; the voice is loudness-normalised for speech (EBU R128, -16 LUFS)
+style = "FontName=DejaVu Sans,FontSize=12,PrimaryColour=&H00FFFFFF,BorderStyle=1,Outline=0,Shadow=0,MarginV=4,MarginL=20,MarginR=20"
+vf = f"scale=1728:972,pad=1920:1080:96:0:color=0x0a0b15,subtitles={srt}:force_style='{style}'"
+run('-i', video, '-i', os.path.join(NARR, 'narration-timed.wav'), '-vf', vf, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', OUT)
 print('wrote', OUT, 'work dir', W)
