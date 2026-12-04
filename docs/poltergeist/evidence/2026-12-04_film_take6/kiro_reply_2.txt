@@ -1,0 +1,12 @@
+Now I'll verify that the modified script compiles with Python:
+Perfect! The change has been successfully applied and the script compiles without errors. The final print statement now outputs the release URL on its own line, prefixed with "Live at:":
+
+```python
+print(f"Deployed to site '{site}' ({len(files)} files)\nLive at: https://{site}.web.app")
+```
+
+This will display as:
+```
+Deployed to site 'example-site' (42 files)
+Live at: https://example-site.web.app
+```

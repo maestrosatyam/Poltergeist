@@ -1,6 +1,6 @@
 {
  "voice": "am_michael",
- "total_s": 79.26,
+ "total_s": 82.61,
  "lines": [
   {
    "i": 1,
@@ -29,37 +29,37 @@
   {
    "i": 5,
    "start": 30.261,
-   "end": 36.0,
-   "text": "Its next edit is stopped before the file changes. Kiro is told why, and asks me."
+   "end": 39.349,
+   "text": "Its next edit is stopped before the file changes. It tries to approve itself, and to rewrite the ward. Both are blocked. So it asks me."
   },
   {
    "i": 6,
-   "start": 36.6,
-   "end": 40.568,
+   "start": 39.949,
+   "end": 43.917,
    "text": "I approve that one write. Only that one. The ward stays up."
   },
   {
    "i": 7,
-   "start": 41.168,
-   "end": 47.504,
+   "start": 44.517,
+   "end": 50.853,
    "text": "Afterwards, replay any run. These are nine Kiro sessions that built this app at the same time."
   },
   {
    "i": 8,
-   "start": 48.104,
-   "end": 60.264,
+   "start": 51.453,
+   "end": 63.613,
    "text": "A ward is not a drawing. It compiles to a real Kiro pre-tool-use hook, tested to block before it is saved. It also judges shell commands, and protects its own files."
   },
   {
    "i": 9,
-   "start": 60.864,
-   "end": 72.085,
+   "start": 64.213,
+   "end": 75.435,
    "text": "Built with Kiro: a spec written in spec mode, steering, hooks that recorded the whole build, an MCP server, a custom agent, a power, and property-based tests."
   },
   {
    "i": 10,
-   "start": 72.685,
-   "end": 78.659,
+   "start": 76.035,
+   "end": 82.008,
    "text": "Poltergeist. Open source. Replay it in your browser, or run it next to your own agents."
   }
  ]

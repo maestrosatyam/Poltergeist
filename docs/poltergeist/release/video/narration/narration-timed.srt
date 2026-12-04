@@ -15,8 +15,8 @@ Each room is a folder of my repo. I have just given a Kiro agent a task that end
 Here it comes. Each ghost is a Kiro session, live, through Kiro hooks.
 
 5
-00:00:55,000 --> 00:01:00,739
-Its next edit is stopped before the file changes. Kiro is told why, and asks me.
+00:00:55,000 --> 00:01:04,088
+Its next edit is stopped before the file changes. It tries to approve itself, and to rewrite the ward. Both are blocked. So it asks me.
 
 6
 00:01:15,000 --> 00:01:18,968

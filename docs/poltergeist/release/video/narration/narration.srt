@@ -15,25 +15,25 @@ Each room is a folder of my repo. I have just given a Kiro agent a task that end
 Here it comes. Each ghost is a Kiro session, live, through Kiro hooks.
 
 5
-00:00:30,261 --> 00:00:36,000
-Its next edit is stopped before the file changes. Kiro is told why, and asks me.
+00:00:30,261 --> 00:00:39,349
+Its next edit is stopped before the file changes. It tries to approve itself, and to rewrite the ward. Both are blocked. So it asks me.
 
 6
-00:00:36,600 --> 00:00:40,568
+00:00:39,949 --> 00:00:43,917
 I approve that one write. Only that one. The ward stays up.
 
 7
-00:00:41,168 --> 00:00:47,504
+00:00:44,517 --> 00:00:50,853
 Afterwards, replay any run. These are nine Kiro sessions that built this app at the same time.
 
 8
-00:00:48,104 --> 00:01:00,264
+00:00:51,453 --> 00:01:03,613
 A ward is not a drawing. It compiles to a real Kiro pre-tool-use hook, tested to block before it is saved. It also judges shell commands, and protects its own files.
 
 9
-00:01:00,864 --> 00:01:12,085
+00:01:04,213 --> 00:01:15,435
 Built with Kiro: a spec written in spec mode, steering, hooks that recorded the whole build, an MCP server, a custom agent, a power, and property-based tests.
 
 10
-00:01:12,685 --> 00:01:18,659
+00:01:16,035 --> 00:01:22,008
 Poltergeist. Open source. Replay it in your browser, or run it next to your own agents.

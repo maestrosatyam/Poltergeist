@@ -1,0 +1,17 @@
+{
+ "start": 0.501,
+ "kiro1_start": 4.867,
+ "loop_start": 6.788,
+ "loop_end": 19.128,
+ "cast": 21.905,
+ "ghost": 32.468,
+ "block": 45.527,
+ "kiro1_done": 89.219,
+ "allow": 90.733,
+ "kiro2_start": 93.237,
+ "write": 122.365,
+ "end": 128.368,
+ "frames": 1936,
+ "changed": true,
+ "session": "sess_95f43801-f4ba-4dcb-907b-1999626a239d"
+}

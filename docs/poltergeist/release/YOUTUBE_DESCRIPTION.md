@@ -1,6 +1,6 @@
 # YouTube upload (for the owner)
 
-**File:** `~/film/poltergeist-film.mp4` (2:32, 1920x1080, H.264/AAC, English captions burned in below the picture, speech normalised to -16 LUFS). Captions as a separate
+**File:** `~/film/poltergeist-film.mp4` (v2, recorded from commit e1e79aa; 2:32, 1920x1080, H.264/AAC, English captions burned in below the picture, speech normalised to -16 LUFS). Captions as a separate
 track: `docs/poltergeist/release/video/narration/narration-timed.srt` (upload as English subtitles).
 **Visibility:** Public (the rules require a public video). **Not made for kids.**
 
@@ -25,7 +25,7 @@ Chapters:
 0:10 Poltergeist
 0:20 A Kiro agent gets a task; I draw a ward
 0:40 Its ghost arrives
-0:55 Blocked, and Kiro asks
+0:55 Blocked; it tries to approve itself, then asks
 1:15 One approval
 1:30 Nine agents in parallel
 1:45 How a ward works
