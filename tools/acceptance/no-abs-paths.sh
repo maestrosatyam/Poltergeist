@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance (review tooling): no source, config, script or test file may hard-code this machine's home
+# Acceptance (tooling): no source, config, script or test file may hard-code this machine's home
 # directory or this checkout's path; a clone anywhere else must build and run. Docs and evidence logs are exempt.
 # (Fixture paths such as /home/user/.env in tests are fine.)
 # Usage: tools/acceptance/no-abs-paths.sh [repo root]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Thermal-safe queue (review tooling): wait until no Kiro session is running and the CPU
+# Thermal-safe queue (tooling): wait until no Kiro session is running and the CPU
 # package is below 80 C, then start the next Kiro session. One Kiro session at a time.
 # Usage: tools/next-kiro.sh <log name> <model> <prompt file> [extra kiro-cli args]
 set -u; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; name=$1; model=$2; pf=$3; shift 3

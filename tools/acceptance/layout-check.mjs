@@ -1,4 +1,4 @@
-// Acceptance (review tooling): hosted first-screen layout at phone, tablet and desktop sizes.
+// Acceptance (tooling): hosted first-screen layout at phone, tablet and desktop sizes.
 // (1) every room in the Rooms panel is the top element at its own centre (nothing drawn over it, e.g. the Event Log),
 // (2) the "Event Log" heading does not overlap the Rooms panel,
 // (3) "Watch 9 agents build this app", "Drop a log" and "Legend" are visible at every size, "View" from 768 px up,

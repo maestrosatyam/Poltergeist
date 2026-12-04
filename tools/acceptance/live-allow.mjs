@@ -1,4 +1,4 @@
-// Acceptance (review tooling): the human approval loop, end to end in LIVE mode.
+// Acceptance (tooling): the human approval loop, end to end in LIVE mode.
 // A scratch repo with a deploy/ ward; `poltergeist watch`; a write piped through the REAL ward hook is blocked and
 // logged; a later self-protection block (the agent writing passes.json) must not take over the approval; the viewer's
 // banner offers "Allow this write once" for the user-ward block for at least 10 s; clicking it records a pass for THAT path; the same write through the hook is then allowed once, and blocked again after that.

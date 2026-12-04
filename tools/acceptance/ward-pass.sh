@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance (review tooling): a blocked write can be approved by a human, once, and the agent cannot approve itself.
+# Acceptance (tooling): a blocked write can be approved by a human, once, and the agent cannot approve itself.
 #  1) the block message tells the agent the exact command the user can run to allow it once
 #  2) `poltergeist allow <path>` (CLI) lets exactly one matching write through; the next one is blocked again
 #  3) the watch server's POST /api/allow (token + Origin, like /api/wards) does the same

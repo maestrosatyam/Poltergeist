@@ -1,4 +1,4 @@
-// Acceptance (review tooling): adding a ward can never weaken the existing wards.
+// Acceptance (tooling): adding a ward can never weaken the existing wards.
 // Medium MCP add_ward and the watch server's POST /api/wards, in scratch git repos (node_modules symlinked to this clone):
 //  1) add_ward with paths ['a/..'] or ['.'] is rejected and wards.json is byte-identical afterwards
 //  2) a wards.json the strict schema does not accept (no "version" key, but enforced by the ward) is not overwritten:

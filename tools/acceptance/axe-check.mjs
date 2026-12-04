@@ -1,4 +1,4 @@
-// Acceptance (review tooling): axe-core in a real browser (not JSDOM) on the hosted viewer at phone and desktop
+// Acceptance (tooling): axe-core in a real browser (not JSDOM) on the hosted viewer at phone and desktop
 // sizes, in three states: first screen (welcome card), after "Watch it try to edit deploy/" (block moment), and with the
 // Draw-a-ward dialog open. Fails on any "serious" or "critical" violation.
 // Usage: node tools/acceptance/axe-check.mjs <viewer url, e.g. http://localhost:4173>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command live-haunting demo for screen recording (review tooling).
+# One-command live-haunting demo for screen recording (tooling).
 # 1) makes a throwaway copy of this repo (no MCP config, so the demo Kiro run does not consult wards first),
 # 2) runs `poltergeist init` and `poltergeist watch`, prints the URL,
 # 3) waits for you to press Enter, then starts a real headless Kiro session asked to edit deploy/deploy_firebase.py

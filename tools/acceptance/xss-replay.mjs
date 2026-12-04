@@ -1,4 +1,4 @@
-// Acceptance (review tooling): a crafted replay dropped into the hosted viewer cannot inject markup or run script.
+// Acceptance (tooling): a crafted replay dropped into the hosted viewer cannot inject markup or run script.
 // The log puts HTML in paths, tool names, agent names, ward names and details; the viewer must show them as text.
 // Also: firebase.json sends a Content-Security-Policy header for the hosted site, and after a drop the play/pause
 // button's label matches whether playback is running.

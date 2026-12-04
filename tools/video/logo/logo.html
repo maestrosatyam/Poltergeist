@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Tooling (film): the Poltergeist logo reveal. Rendered frame by frame by logo-render.mjs, which calls
+     window.render(t) for t in seconds; every property here is a pure function of t (deterministic, no CSS animation). -->
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #05050c; overflow: hidden; }
+  #stage { position: absolute; inset: 0; transform-origin: 50% 46%; }
+  .fog { position: absolute; border-radius: 50%; filter: blur(60px); }
+  #moon { position: absolute; left: 1430px; top: 120px; width: 210px; height: 210px; border-radius: 50%;
+          background: radial-gradient(circle at 42% 40%, #fff6d8, #e9c97a 55%, #b8923e); box-shadow: 0 0 120px 30px rgba(233, 201, 122, .25); }
+  #mark { position: absolute; left: 760px; top: 150px; width: 400px; height: 400px; }
+  #word { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font-family: 'P052', 'Palatino', serif; font-size: 150px;
+          letter-spacing: 26px; color: #eef3ff; white-space: nowrap; }
+  #word span { display: inline-block; }
+  #tag { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-family: 'Lato', sans-serif; font-weight: 300; font-size: 40px;
+         letter-spacing: 9px; color: #c9b6ff; text-transform: uppercase; }
+  #flash { position: absolute; inset: 0; background: #e8ecff; pointer-events: none; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, transparent 45%, rgba(0,0,0,.78) 100%); }
+</style></head><body>
+<div id="stage">
+  <div id="moon"></div>
+  <div id="fogs"></div>
+  <svg id="mark" viewBox="0 0 400 400">
+    <defs>
+      <radialGradient id="ghostGlow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#dfe8ff"/><stop offset="1" stop-color="#b9c6ff"/></radialGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+    </defs>
+    <!-- the ward: a chalk ring with runes -->
+    <g id="ward" filter="url(#glow)">
+      <ellipse id="ring" cx="200" cy="300" rx="170" ry="62" fill="none" stroke="#7cff9b" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" filter="url(#chalk)"/>
+      <ellipse id="ring2" cx="200" cy="300" rx="150" ry="50" fill="none" stroke="#7cff9b" stroke-width="2" stroke-dasharray="10 9" opacity=".7"/>
+      <g id="runes" font-family="FreeSerif" font-size="26" fill="#7cff9b" text-anchor="middle">
+        <text x="40" y="306">ᚱ</text><text x="95" y="348">ᚦ</text><text x="200" y="366">ᛟ</text><text x="305" y="348">ᛊ</text><text x="360" y="306">ᛏ</text><text x="200" y="250">ᛚ</text>
+      </g>
+      <circle id="tip" r="7" fill="#eaffef"/>
+    </g>
+    <!-- the ghost -->
+    <g id="ghost" filter="url(#glow)">
+      <path d="M200 40 C128 40 92 98 92 168 L92 262 Q108 246 124 262 Q140 278 156 262 Q172 246 188 262 Q200 274 212 262 Q228 246 244 262 Q260 278 276 262 Q292 246 308 262 L308 168 C308 98 272 40 200 40 Z" fill="url(#ghostGlow)"/>
+      <ellipse cx="166" cy="150" rx="15" ry="22" fill="#141024"/><ellipse cx="234" cy="150" rx="15" ry="22" fill="#141024"/>
+      <ellipse cx="200" cy="205" rx="18" ry="12" fill="#141024" opacity=".85"/>
+    </g>
+  </svg>
+  <div id="word"></div>
+  <div id="tag">See where your agents went. Ward them off.</div>
+  <div id="vignette"></div>
+</div>
+<div id="flash"></div>
+<script>
+  const WORD = 'POLTERGEIST'
+  const word = document.getElementById('word')
+  word.innerHTML = [...WORD].map(c => `<span>${c}</span>`).join('')
+  const letters = [...word.children]
+  // fog banks: deterministic drift
+  const fogs = document.getElementById('fogs')
+  const FOG = [[-300, 700, 900, 260, .10, 26], [600, 760, 1100, 300, .08, -18], [1300, 650, 900, 280, .09, 22], [200, 120, 700, 200, .05, 12], [1100, 220, 800, 220, .05, -14]]
+  const fogEls = FOG.map(([x, y, w, h]) => { const d = document.createElement('div'); d.className = 'fog'; Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', background: 'rgba(150,160,210,1)' }); fogs.appendChild(d); return d })
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
+  const ease = x => 1 - Math.pow(1 - clamp(x), 3)
+  const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x) }
+  const $ = id => document.getElementById(id)
+  window.render = t => {
+    // slow push-in over the whole reveal
+    $('stage').style.transform = `scale(${1 + 0.045 * clamp(t / 7)})`
+    fogEls.forEach((el, i) => { const [x, , , , a, v] = FOG[i]; el.style.transform = `translateX(${v * t}px)`; el.style.opacity = a * ease(t / 1.4) })
+    $('moon').style.opacity = 0.15 + 0.6 * ease((t - 0.2) / 1.6)
+    // the chalk ring draws itself (0.7-2.1 s), the pen tip sparkles along it
+    const draw = ease((t - 0.7) / 1.4)
+    $('ring').style.strokeDashoffset = 1 - draw
+    $('ring2').style.opacity = 0.7 * ease((t - 1.8) / 0.6)
+    $('runes').style.opacity = ease((t - 1.9) / 0.6)
+    const a = -Math.PI / 2 + draw * Math.PI * 2
+    $('tip').setAttribute('cx', 200 + 170 * Math.cos(a)); $('tip').setAttribute('cy', 300 + 62 * Math.sin(a))
+    $('tip').style.opacity = draw > 0 && draw < 1 ? 1 : 0
+    // the ghost materialises (1.7-2.7 s) and floats
+    const g = ease((t - 1.7) / 1.0)
+    $('ghost').style.opacity = g
+    $('ghost').style.transform = `translate(0px, ${(1 - g) * 40 + Math.sin(t * 2.1) * 6}px) scale(${0.86 + 0.14 * g})`
+    $('ghost').style.transformOrigin = '200px 160px'
+    // lightning at 2.75 s: a double strike; the ward flares red, then settles green
+    const f1 = clamp(1 - Math.abs(t - 2.78) / 0.07), f2 = clamp(1 - Math.abs(t - 3.02) / 0.06) * 0.6
+    $('flash').style.opacity = Math.max(f1, f2) * 0.55
+    const red = clamp(1 - Math.abs(t - 2.95) / 0.45)
+    const col = red > 0.05 ? `rgb(${Math.round(124 + 131 * red)},${Math.round(255 - 178 * red)},${Math.round(155 - 78 * red)})` : '#7cff9b'
+    $('ring').setAttribute('stroke', col); $('ring2').setAttribute('stroke', col); $('runes').setAttribute('fill', col)
+    // letters flicker on, one by one (3.0-4.4 s)
+    letters.forEach((el, i) => {
+      const start = 3.0 + i * 0.11, p = (t - start) / 0.35
+      let o = p <= 0 ? 0 : p >= 1 ? 1 : (rnd(i * 31 + Math.floor(t * 30)) > 0.45 ? p : p * 0.2)
+      el.style.opacity = o
+      el.style.textShadow = `0 0 ${18 + 10 * o}px rgba(124,255,155,${0.35 * o}), 0 0 60px rgba(201,182,255,${0.25 * o})`
+      el.style.transform = `translateY(${(1 - ease(p)) * 14}px)`
+    })
+    // the tagline
+    const tg = ease((t - 4.5) / 0.8)
+    $('tag').style.opacity = tg; $('tag').style.transform = `translateY(${(1 - tg) * 12}px)`
+  }
+  window.render(0)
+</script></body></html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse guard (review tooling): block pattern-based process kills in agent shell commands.
+// PreToolUse guard (tooling): block pattern-based process kills in agent shell commands.
 // Two Kiro sessions killed themselves with `pkill -f "vite preview"` and `ps aux | grep … | xargs kill`:
 // the patterns matched kiro-cli itself, whose command line contains the prompt text.
 // Exit 2 = block (Kiro shows stderr to the agent). Exit 0 = allow. Never blocks on bad input.

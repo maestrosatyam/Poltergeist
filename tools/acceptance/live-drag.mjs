@@ -1,4 +1,4 @@
-// Acceptance (review tooling): in LIVE mode at 1600x900 on a copy of this repo, (1) a chalk loop dragged around the
+// Acceptance (tooling): in LIVE mode at 1600x900 on a copy of this repo, (1) a chalk loop dragged around the
 // deploy room (the smallest) opens the confirm card with exactly deploy selected, (2) every room is visible in the Rooms
 // panel without scrolling, and (3) after a session event arrives, the ghost <image> really renders
 // (its href loads as an image and the element has a visible size). Usage: node tools/acceptance/live-drag.mjs

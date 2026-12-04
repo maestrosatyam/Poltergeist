@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance (review tooling): "use it in your own project" the way a user would, with no link back to this repo.
+# Acceptance (tooling): "use it in your own project" the way a user would, with no link back to this repo.
 # 1) npm pack every workspace (packages/* and apps/viewer) from the built tree,
 # 2) install only those tarballs into a fresh git project in /tmp, 3) no file in its node_modules may point into this repo,
 # 4) `poltergeist init` and `poltergeist doctor` exit 0, 5) the generated ward hook blocks a write under a warded path (exit 2)

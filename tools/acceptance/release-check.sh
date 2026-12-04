@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release gate (review tooling): copy the working tree to a fresh folder (no node_modules, dist,
+# Release gate (tooling): copy the working tree to a fresh folder (no node_modules, dist,
 # .git or logs), then npm ci, build, unit tests, acceptance scripts, the viewer's draw-a-ward check and the live-mode checks.
 # Heavy steps run through tools/heavy.sh (laptop powers off near 95 C). Exit 0 only if everything passes.
 set -u

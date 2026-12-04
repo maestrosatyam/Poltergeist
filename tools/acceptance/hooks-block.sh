@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance (review tooling): every ward hook in <repo>/.kiro/hooks/poltergeist-wards.json, run the way Kiro
+# Acceptance (tooling): every ward hook in <repo>/.kiro/hooks/poltergeist-wards.json, run the way Kiro
 # runs hooks (bash -c "<command>" from the repo root, event JSON on stdin), must exit 2 for a write under the warded path.
 set -u; SRC="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 # Run in a scratch copy so ward decisions are logged there, never in the real .poltergeist/events.jsonl.

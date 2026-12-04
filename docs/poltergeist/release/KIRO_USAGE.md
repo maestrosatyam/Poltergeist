@@ -15,8 +15,8 @@ The "Verified by" column records what someone other than the Kiro session checke
 | Run | Start (UTC) | Session | Purpose | Model (mode) | Credits | Outcome | Verified by |
 |---|---|---|---|---|---|---|---|
 | Spike | 12-02 | `sess_91ed4c8f…` (scratch folder `/tmp/polt-hooktest`) | Do headless hooks fire, and can a PreToolUse hook block? | qwen3-coder-next | 0.0996 | 8 trigger types fired; a prototype ward blocked `fs_write infra/prod.tf` | `docs/poltergeist/evidence/2026-12-02_hook_spike/README.md`; replay `sess_91ed4c8f.jsonl` |
-| S1 | 06:21 | `sess_f8c962a7…` | Spec: requirements, plus 5 steering files | auto (spec) | 2.8950 | `requirements.md`, 5 steering files | we review; hook log shows the writes |
-| S2 | 06:25 | `sess_f8c962a7…` (same) | Spec: review fixes, design, tasks | auto (spec) | 8.0218 | `design.md` (8 properties), `tasks.md` | we review |
+| S1 | 06:21 | `sess_f8c962a7…` | Spec: requirements, plus 5 steering files | auto (spec) | 2.8950 | `requirements.md`, 5 steering files | reviewed; hook log shows the writes |
+| S2 | 06:25 | `sess_f8c962a7…` (same) | Spec: review fixes, design, tasks | auto (spec) | 8.0218 | `design.md` (8 properties), `tasks.md` | reviewed |
 | W1 | 06:34 | `sess_8bb41b44…` | Monorepo scaffold, `packages/schema` | minimax-m2.5 | 6.0905 | Schema and stubs | Review found a `seq` formula bug (W1-fix) |
 | W1-fix | 06:47 | `sess_f95c4dc6…` | Fix `seq` in code and spec | qwen3-coder-next | 0.9939 | Fixed in code, requirements and design | Spec diff |
 | W2a | 06:52 | `sess_7006ddc6…` | Collector (parallel wave) | qwen3-coder-next | 9.7755 | Built | `npm test` |

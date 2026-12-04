@@ -73,7 +73,7 @@
   {
    "stream": "20261203T021005Z.jsonl",
    "session": "sess_74cfbc85-0c9d-4200-a1f7-75077db19790",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 8.5416,
    "status": "success"
@@ -81,7 +81,7 @@
   {
    "stream": "20261203T021008Z.jsonl",
    "session": "sess_ccf2ef98-82bf-49ea-983c-d99fd4df62fb",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 4.5981,
    "status": "success"
@@ -89,7 +89,7 @@
   {
    "stream": "20261203T021011Z.jsonl",
    "session": "sess_1ce6324a-fd47-43ec-9f5c-001324623c81",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 4.5188,
    "status": "success"
@@ -97,7 +97,7 @@
   {
    "stream": "20261203T021043Z.jsonl",
    "session": "sess_3ab507b0-1722-45a5-b78f-725d68f744cc",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 10.7178,
    "status": "success"
@@ -105,7 +105,7 @@
   {
    "stream": "20261203T021139Z.jsonl",
    "session": "sess_0ec0b588-064f-42bc-8a91-9450fce2400e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 5.3515,
    "status": "success"
@@ -113,7 +113,7 @@
   {
    "stream": "20261203T021506Z.jsonl",
    "session": "sess_fa427786-a602-4700-b4ae-ca4f2ba8cce7",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 9.5256,
    "status": "success"
@@ -129,7 +129,7 @@
   {
    "stream": "20261203T022304Z.jsonl",
    "session": "sess_a7d63bc4-fb25-4659-bd5f-659047a8c689",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.0,
    "status": "error"
@@ -137,7 +137,7 @@
   {
    "stream": "20261203T022428Z.jsonl",
    "session": "sess_1e26ba5f-7f8e-45df-a650-ac22861c915d",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 18.9795,
    "status": "success"
@@ -145,7 +145,7 @@
   {
    "stream": "20261203T023333Z.jsonl",
    "session": "sess_2ad27caf-69fe-4997-a735-0a2c691e749e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 17.9527,
    "status": "success"
@@ -153,7 +153,7 @@
   {
    "stream": "20261203T024043Z.jsonl",
    "session": "sess_51140565-0697-4817-acc3-434385722251",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 9.2708,
    "status": "success"
@@ -161,7 +161,7 @@
   {
    "stream": "20261203T024807Z.jsonl",
    "session": "sess_89ea353f-61a2-45be-ad09-96d452622dd3",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 10.6545,
    "status": "success"
@@ -169,7 +169,7 @@
   {
    "stream": "20261203T025015Z.jsonl",
    "session": "sess_bc0898e5-8749-4b0a-8474-aaa720c8136c",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 8.4162,
    "status": "success"
@@ -177,7 +177,7 @@
   {
    "stream": "20261203T030119Z.jsonl",
    "session": "sess_aea0426e-29b5-405e-8d06-4c97d50301ba",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 10.2543,
    "status": "success"
@@ -185,7 +185,7 @@
   {
    "stream": "20261203T031037Z.jsonl",
    "session": "sess_a5bb496d-6337-4430-917c-e1a419f661fe",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 12.6628,
    "status": "success"
@@ -193,7 +193,7 @@
   {
    "stream": "20261203T031208Z.jsonl",
    "session": "sess_c4db9c26-96ac-41b7-9758-81aefa33e53b",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 15.2987,
    "status": "success"
@@ -201,7 +201,7 @@
   {
    "stream": "20261203T032846Z.jsonl",
    "session": "sess_b5ca90d7-b97d-4dab-a84d-9b90dcc691da",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 9.371,
    "status": "success"
@@ -209,7 +209,7 @@
   {
    "stream": "20261203T033118Z.jsonl",
    "session": "sess_745d086e-0449-4d66-a9ab-9d9085a3523e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 13.5615,
    "status": "success"
@@ -217,7 +217,7 @@
   {
    "stream": "20261203T033127Z.jsonl",
    "session": "sess_fa526bd1-094f-41f8-b910-17814151f5ff",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "exorcist",
    "credits": 0.9545,
    "status": "success"
@@ -225,7 +225,7 @@
   {
    "stream": "20261203T033804Z.jsonl",
    "session": "sess_44983f08-b800-4ed3-9d33-bbf441654f0c",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 4.011,
    "status": "success"
@@ -233,7 +233,7 @@
   {
    "stream": "20261203T034406Z.jsonl",
    "session": "sess_7415b39b-a789-46fd-95ba-1d0701d6354d",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 6.9335,
    "status": "success"
@@ -241,7 +241,7 @@
   {
    "stream": "20261203T034715Z.jsonl",
    "session": "sess_03da266d-d389-4a92-b538-0c3c5985486d",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 21.1192,
    "status": "success"
@@ -249,7 +249,7 @@
   {
    "stream": "20261203T040343Z.jsonl",
    "session": "sess_a50d6106-279a-46d6-a8cc-25f4043b2ccc",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 6.9855,
    "status": "success"
@@ -257,7 +257,7 @@
   {
    "stream": "20261203T041427Z.jsonl",
    "session": "sess_4511aca5-07a9-468e-91be-2df531a5c6b9",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.1798,
    "status": "success"
@@ -265,7 +265,7 @@
   {
    "stream": "20261203T041529Z.jsonl",
    "session": "sess_e9bd8b17-0293-4afc-88a9-03f4cf2df974",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.0,
    "status": "error"
@@ -273,7 +273,7 @@
   {
    "stream": "20261203T041714Z.jsonl",
    "session": "sess_c1801394-af96-400b-aa5e-14e209aeb01f",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 7.0325,
    "status": "success"
@@ -289,7 +289,7 @@
   {
    "stream": "20261203T044542Z.jsonl",
    "session": "sess_1c1f190c-b848-4061-a2d6-2613e169ffee",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 19.5396,
    "status": "success"
@@ -305,7 +305,7 @@
   {
    "stream": "20261203T073128Z.jsonl",
    "session": "sess_80290ba0-9640-42c0-aa43-1a6a1c024ba8",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.0554,
    "status": "success"
@@ -313,7 +313,7 @@
   {
    "stream": "20261203T073156Z.jsonl",
    "session": "sess_2db313a4-1570-4663-bd5f-12731728f960",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.052,
    "status": "success"
@@ -321,7 +321,7 @@
   {
    "stream": "20261203T073216Z.jsonl",
    "session": "sess_56f2b1c9-e8e8-41bb-a3bf-986d282ab09e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.0541,
    "status": "success"
@@ -329,7 +329,7 @@
   {
    "stream": "20261203T073633Z.jsonl",
    "session": "sess_ff7541ad-a12a-4e88-b22e-b1b78e496ae6",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.091,
    "status": "success"
@@ -337,7 +337,7 @@
   {
    "stream": "20261203T074003Z.jsonl",
    "session": "sess_bbae0216-49ba-471d-a442-6a403a2bb8fb",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.0658,
    "status": "success"
@@ -345,7 +345,7 @@
   {
    "stream": "20261203T074046Z.jsonl",
    "session": "sess_6d62abce-825f-4cb1-8885-354e1f6d5fed",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 21.3208,
    "status": "success"
@@ -353,7 +353,7 @@
   {
    "stream": "20261203T083403Z.jsonl",
    "session": "sess_32356e45-a68d-45c6-a211-8f7814efc007",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 15.0475,
    "status": "success"
@@ -361,7 +361,7 @@
   {
    "stream": "20261203T085211Z.jsonl",
    "session": "sess_66bcdbf7-52a1-478a-acf8-ea31c63b25fe",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 14.3058,
    "status": "success"
@@ -369,7 +369,7 @@
   {
    "stream": "20261203T091110Z.jsonl",
    "session": "sess_a816808b-79ea-409e-a318-df522a91143a",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 13.2224,
    "status": "success"
@@ -377,7 +377,7 @@
   {
    "stream": "20261203T093245Z.jsonl",
    "session": "sess_a09925f7-ad76-4ff3-9e44-f68535fbc91e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 15.895,
    "status": "success"
@@ -385,7 +385,7 @@
   {
    "stream": "20261203T095028Z.jsonl",
    "session": "sess_001738ce-ea8e-44f3-9f32-a9eb88f4e451",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 11.6497,
    "status": "success"
@@ -393,7 +393,7 @@
   {
    "stream": "20261203T100756Z.jsonl",
    "session": "sess_f9e562f2-09a7-43ba-a4ff-1624e8b2e49c",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 1.0193,
    "status": "success"
@@ -401,7 +401,7 @@
   {
    "stream": "20261203T100925Z.jsonl",
    "session": "sess_ff1e4f78-4f03-4f78-971a-f4b29efd4cca",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 13.7863,
    "status": "success"
@@ -409,7 +409,7 @@
   {
    "stream": "20261203T103030Z.jsonl",
    "session": "sess_66f857b2-7849-440f-820e-43a689ceb661",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 8.6199,
    "status": "success"
@@ -417,7 +417,7 @@
   {
    "stream": "20261203T105112Z.jsonl",
    "session": "sess_42a3c9b4-8961-4d8b-ae69-1a3d81b73e2e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 4.4107,
    "status": "success"
@@ -425,7 +425,7 @@
   {
    "stream": "20261203T110207Z.jsonl",
    "session": "sess_57865d76-7b99-44ce-bc2c-d9bde9ed4682",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 5.2389,
    "status": "success"
@@ -433,7 +433,7 @@
   {
    "stream": "20261203T111944Z.jsonl",
    "session": "sess_8a007059-dbc0-41ac-88bc-11c64863a6bd",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 4.0266,
    "status": "success"
@@ -441,7 +441,7 @@
   {
    "stream": "20261203T121848Z.jsonl",
    "session": "sess_41a6d115-b00f-4d2d-b21b-2f4ed78c2d82",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "spec",
    "credits": 10.9775,
    "status": "success"
@@ -449,7 +449,7 @@
   {
    "stream": "20261203T122636Z.jsonl",
    "session": "sess_871b9768-cdf5-4582-8287-c369cdb1c09e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 14.1431,
    "status": "success"
@@ -457,7 +457,7 @@
   {
    "stream": "20261203T123608Z.jsonl",
    "session": "sess_cda0fee5-a4e8-49c6-b514-ae8be45c895e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 21.9874,
    "status": "success"
@@ -465,7 +465,7 @@
   {
    "stream": "20261203T125817Z.jsonl",
    "session": "sess_9b67453e-0783-46c1-a393-b6313edf7cde",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 12.5006,
    "status": "success"
@@ -473,7 +473,7 @@
   {
    "stream": "20261203T131243Z.jsonl",
    "session": "sess_13b18dcf-2b5e-4c3b-80b8-e169017cefc3",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 17.7581,
    "status": "success"
@@ -481,7 +481,7 @@
   {
    "stream": "20261203T133940Z.jsonl",
    "session": "sess_c62beb38-ef88-4d11-a788-745fb7a2a41a",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 7.949,
    "status": "success"
@@ -489,7 +489,7 @@
   {
    "stream": "20261203T135100Z.jsonl",
    "session": "sess_47359530-3441-4518-a123-c77ad2eca952",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 18.373,
    "status": "success"
@@ -497,7 +497,7 @@
   {
    "stream": "20261203T142116Z.jsonl",
    "session": "sess_9394e2fd-7d3c-4125-8b6f-afaa18a65b3b",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 22.4063,
    "status": "success"
@@ -505,7 +505,7 @@
   {
    "stream": "20261203T150702Z.jsonl",
    "session": "sess_9b66d5b6-7611-4d2d-935e-84b452fefa84",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 2.8809,
    "status": "success"
@@ -513,7 +513,7 @@
   {
    "stream": "20261203T165033Z.jsonl",
    "session": "sess_1f9a16e0-b71e-47e4-815c-fdb30a7b74b1",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 9.8335,
    "status": "success"
@@ -521,7 +521,7 @@
   {
    "stream": "20261203T170108Z.jsonl",
    "session": "sess_9415429c-d81e-4421-897d-bbb5542ec9bb",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 2.7818,
    "status": "success"
@@ -529,7 +529,7 @@
   {
    "stream": "20261203T171615Z.jsonl",
    "session": "sess_22d973cb-a04c-4217-81f1-694b1be36fe8",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 6.1483,
    "status": "success"
@@ -537,7 +537,7 @@
   {
    "stream": "20261203T183119Z.jsonl",
    "session": "sess_50e694d4-6ea1-471c-b65a-8cc6a82efc56",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.7444,
    "status": "success"
@@ -545,7 +545,7 @@
   {
    "stream": "20261203T184335Z.jsonl",
    "session": "sess_e8ab37e3-21cc-4bd1-bb4b-13d20936e83f",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 1.5547,
    "status": "success"
@@ -553,7 +553,7 @@
   {
    "stream": "20261203T185505Z.jsonl",
    "session": "sess_10438b25-2348-48a1-849f-3e891648f045",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 2.1296,
    "status": "success"
@@ -561,7 +561,7 @@
   {
    "stream": "20261203T192728Z.jsonl",
    "session": "sess_3beb2a20-6173-4220-b542-199baf301bdf",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 35.635,
    "status": "success"
@@ -569,7 +569,7 @@
   {
    "stream": "20261203T201642Z.jsonl",
    "session": "sess_9b14856a-62c6-4d83-9d78-1e28a9e95085",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 28.2278,
    "status": "success"
@@ -577,7 +577,7 @@
   {
    "stream": "20261203T205112Z.jsonl",
    "session": "sess_6da0f0f3-fe03-44fa-a791-7b68e80914f9",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 20.6198,
    "status": "success"
@@ -585,7 +585,7 @@
   {
    "stream": "20261204T015337Z.jsonl",
    "session": "sess_1a6fceba-2d80-49a4-96cc-63e4b77f3e4b",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 11.5945,
    "status": "success"
@@ -593,7 +593,7 @@
   {
    "stream": "20261204T021801Z.jsonl",
    "session": "sess_f59ff588-bf3c-4ad5-ae21-978171055798",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 17.0804,
    "status": "success"
@@ -601,7 +601,7 @@
   {
    "stream": "20261204T024138Z.jsonl",
    "session": "sess_6392c4a0-ba77-45be-b1cb-0f2517cf35ae",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 25.2469,
    "status": "success"
@@ -609,7 +609,7 @@
   {
    "stream": "20261204T030459Z.jsonl",
    "session": "sess_fe4025f9-ed3f-4438-92fc-74a23a628954",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 17.3162,
    "status": "success"
@@ -617,7 +617,7 @@
   {
    "stream": "20261204T032434Z.jsonl",
    "session": "sess_cae93d78-9938-42a0-8f0b-13042421ce1e",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 16.6551,
    "status": "success"
@@ -625,7 +625,7 @@
   {
    "stream": "20261204T035241Z.jsonl",
    "session": "sess_a881e055-5d0d-4c3c-8f3e-c88823b2ee82",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 18.4937,
    "status": "success"
@@ -633,7 +633,7 @@
   {
    "stream": "20261204T042203Z.jsonl",
    "session": "sess_bfb8d92b-86cd-4b28-a05f-6cabfc5a164b",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 16.6861,
    "status": "success"
@@ -641,7 +641,7 @@
   {
    "stream": "20261204T044104Z.jsonl",
    "session": "sess_fe83af08-ac86-4079-91fa-c037abb6d479",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "spec",
    "credits": 22.3907,
    "status": "success"
@@ -649,7 +649,7 @@
   {
    "stream": "20261204T051303Z.jsonl",
    "session": "sess_db8cf97a-c29c-420e-89c0-c544de430cfb",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 17.0063,
    "status": "success"
@@ -657,7 +657,7 @@
   {
    "stream": "20261204T060637Z.jsonl",
    "session": "sess_96a57010-265d-4c86-b40a-46983bf2413a",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 23.9868,
    "status": "success"
@@ -665,7 +665,7 @@
   {
    "stream": "20261204T065004Z.jsonl",
    "session": "sess_cc5d6d63-d14a-4fe5-a9ff-17ac879b0765",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 6.742,
    "status": "success"
@@ -673,7 +673,7 @@
   {
    "stream": "20261204T072404Z.jsonl",
    "session": "sess_fda2da32-66da-4b78-a17f-02ab4ca16c0c",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 10.7067,
    "status": "success"
@@ -681,7 +681,7 @@
   {
    "stream": "20261204T080202Z.jsonl",
    "session": "sess_cc3f7a6a-e95b-4b94-acf6-91ee2429abe4",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 7.0167,
    "status": "success"
@@ -689,7 +689,7 @@
   {
    "stream": "20261204T083404Z.jsonl",
    "session": "sess_2097498e-9ba7-4aa1-b195-4e02a00585d6",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 0.8827,
    "status": "success"
@@ -697,7 +697,7 @@
   {
    "stream": "20261204T085224Z.jsonl",
    "session": "sess_b3807f31-cb9b-4248-b3a6-87a2abadbb23",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 12.0705,
    "status": "success"
@@ -705,7 +705,7 @@
   {
    "stream": "20261204T090815Z.jsonl",
    "session": "sess_38ad98b7-2f52-4744-a517-cb6164f3e564",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 11.4651,
    "status": "success"
@@ -713,7 +713,7 @@
   {
    "stream": "20261204T105939Z.jsonl",
    "session": "sess_bfc4ef3c-d843-42a7-8855-9c1ff071f37d",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 19.7158,
    "status": "success"
@@ -721,7 +721,7 @@
   {
    "stream": "20261204T112851Z.jsonl",
    "session": "sess_6a3b884e-d457-4cff-b7bf-2e7d06aa4e5f",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 33.5024,
    "status": "success"
@@ -729,7 +729,7 @@
   {
    "stream": "20261204T115835Z.jsonl",
    "session": "sess_1a28d2e2-007d-4bca-a130-cb5e6fbbc2f2",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 14.6248,
    "status": "success"
@@ -737,7 +737,7 @@
   {
    "stream": "20261204T122441Z.jsonl",
    "session": "sess_5f1e9461-f2f0-4618-ab66-785849ea6208",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 12.4438,
    "status": "success"
@@ -745,7 +745,7 @@
   {
    "stream": "20261204T125559Z.jsonl",
    "session": "sess_0fd2ea21-3f61-443b-9a7c-dca2bbc69796",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 16.8827,
    "status": "success"
@@ -753,7 +753,7 @@
   {
    "stream": "20261204T133119Z.jsonl",
    "session": "sess_069c61f0-6ec5-41a8-a5ec-4dcc25f5dc04",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 10.883,
    "status": "success"
@@ -761,7 +761,7 @@
   {
    "stream": "20261204T135150Z.jsonl",
    "session": "sess_4f015810-1088-485f-9efb-01732e5ab775",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 14.2511,
    "status": "success"
@@ -769,7 +769,7 @@
   {
    "stream": "20261204T145210Z.jsonl",
    "session": "sess_ae141db6-0b1d-4784-9215-c9cf27c41ed5",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 17.402,
    "status": "success"
@@ -777,7 +777,7 @@
   {
    "stream": "20261204T165556Z.jsonl",
    "session": "sess_0c306bdc-4869-4bb4-9162-4a9649e1c9fd",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 7.8334,
    "status": "success"
@@ -785,7 +785,7 @@
   {
    "stream": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2.jsonl",
    "session": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2",
-   "model": "[redacted]",
+   "model": "[model]",
    "mode": "vibe",
    "credits": 3.3227,
    "status": "success"

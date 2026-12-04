@@ -1,4 +1,4 @@
-// Acceptance (review tooling): playback shortcuts never steal keys from text fields or buttons.
+// Acceptance (tooling): playback shortcuts never steal keys from text fields or buttons.
 // Found while filming: typing "Protect deploy scripts" into the ward name gave "Protectdeployscripts" because a
 // document-level keydown handler turns every Space into play/pause.
 //  typing     Space, Home and End typed into the ward-name field reach the field (value keeps its spaces)

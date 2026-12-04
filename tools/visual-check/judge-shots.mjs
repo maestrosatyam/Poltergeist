@@ -1,4 +1,4 @@
-// Capture the screenshots an independent reviewer needs (review tooling).
+// Capture the screenshots an independent reviewer needs (tooling).
 import { chromium } from 'playwright';
 const url = process.argv[2], out = process.argv[3];
 const wd = setTimeout(() => process.exit(3), 600000);

@@ -1,4 +1,4 @@
-// Measure viewer frame rate and per-frame label work under headless software WebGL (review tooling).
+// Measure viewer frame rate and per-frame label work under headless software WebGL (tooling).
 import { chromium } from 'playwright';
 const [url = 'http://localhost:4181'] = process.argv.slice(2);
 const wd = setTimeout(() => { console.error('watchdog'); process.exit(3); }, 80000);

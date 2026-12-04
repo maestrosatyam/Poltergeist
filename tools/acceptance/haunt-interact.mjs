@@ -1,4 +1,4 @@
-// Acceptance (review tooling): the hosted haunted house is explorable and answers questions, not only watchable.
+// Acceptance (tooling): the hosted haunted house is explorable and answers questions, not only watchable.
 // Owner, 2026-12-04: "Nothing in the demo is clickable… zooming, sound fading and coming close… bats, witches on
 // brooms, pots with things boiling, skeletons."
 //  zoom       trackpad pinch (ctrl+wheel) zooms toward the cursor; two-finger scroll pans; drag pans; +/- and reset

@@ -1,4 +1,4 @@
-// Visual check (review tooling): load the viewer in headless Chromium with
+// Visual check (tooling): load the viewer in headless Chromium with
 // software WebGL, pick a replay, play, and save screenshots + console errors.
 // Usage: node tools/visual-check/shot.mjs <url> <outdir> [replayIndex] [width] [height]
 import { chromium } from 'playwright';

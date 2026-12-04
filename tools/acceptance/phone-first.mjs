@@ -1,4 +1,4 @@
-// Acceptance (review tooling): what a judge sees on a phone (390x844), first screen of the hosted viewer.
+// Acceptance (tooling): what a judge sees on a phone (390x844), first screen of the hosted viewer.
 //  cta        the welcome card and its "Watch it try to edit deploy/" button are visible without scrolling
 //  labels     every room name renders at least 11 px high on screen
 //  block      tapping the button reaches the block: replay paused, a visible card naming deploy/deploy_firebase.py,

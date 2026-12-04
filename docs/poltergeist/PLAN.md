@@ -70,7 +70,7 @@ Two event sources, one schema:
 | Powers | IDE + CLI V3 | Ship Poltergeist as a power |
 | Crew | TBD | Only if verified that Crew emits hook events; otherwise state "not used" |
 
-our role (per AGENTS.md): review, verification, art direction, demo/video script, write-up. Kiro writes the product code.
+Kiro builds the product code (per AGENTS.md).
 
 ## Schedule (IST; official cutoff Dec 5 03:30 IST; team target Dec 4 20:00 IST)
 - **Dec 2 (today), next 3 h — gates.** ~~CLI hook payloads, ward blocking~~ (done). Owner opens Kiro IDE (installed) and logs in; repeat the spike there. This repo reset for Poltergeist (done); bootstrap logger hook installed from the first minute, so every Kiro session that builds Poltergeist is recorded (this becomes the demo replay).

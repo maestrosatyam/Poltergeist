@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ward acceptance check (review tooling): runs the BUILT poltergeist-ward bin through a
+# Ward acceptance check (tooling): runs the BUILT poltergeist-ward bin through a
 # symlink, like an installed bin, against a scratch git repo. Exit 0 only if every case matches.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; BIN="$ROOT/packages/ward/dist/bin.js"

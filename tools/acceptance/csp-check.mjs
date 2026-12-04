@@ -1,4 +1,4 @@
-// Acceptance (review tooling): the hosted build works under the response headers Firebase will send.
+// Acceptance (tooling): the hosted build works under the response headers Firebase will send.
 // Serves apps/viewer/dist with the headers from firebase.json (glob match, like deploy/deploy_firebase.py sends them),
 // then loads it in Chromium: no CSP violation in the console, the default replay loads and plays, and
 // "Watch it try to edit deploy/" still reaches a block.

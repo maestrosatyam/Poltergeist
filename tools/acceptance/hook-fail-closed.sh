@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance (review tooling): the ward hook command that `init` writes fails CLOSED when the ward package is
+# Acceptance (tooling): the ward hook command that `init` writes fails CLOSED when the ward package is
 # missing (a clone opened in Kiro before `npm ci`): a write must get exit 2 with a message that says how to fix it,
 # never exit 1 (which Kiro treats as "warn and allow"). `init` also writes an empty wards.json and `doctor` passes after it.
 # Usage: tools/acceptance/hook-fail-closed.sh

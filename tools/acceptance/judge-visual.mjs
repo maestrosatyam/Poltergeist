@@ -1,4 +1,4 @@
-// Acceptance (review tooling): what a judge sees in the hosted viewer (isometric view).
+// Acceptance (tooling): what a judge sees in the hosted viewer (isometric view).
 // Each check maps to a defect we observed on 2026-12-04:
 //  garden      the graveyard garden sprites (pines, gravestones, pumpkins, lamp-posts) are drawn (were dropped by a load race)
 //  labels      room and ghost labels are readable: on-screen text height >= 11 px at 1440x900

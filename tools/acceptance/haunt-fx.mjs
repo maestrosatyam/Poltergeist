@@ -1,4 +1,4 @@
-// Acceptance (review tooling): the haunting is rich, alive and sounds like Halloween, measured, not claimed.
+// Acceptance (tooling): the haunting is rich, alive and sounds like Halloween, measured, not claimed.
 //  fog        >= 2 drifting fog layers (elements whose class contains "fog", each with a running animation)
 //  creatures  bats or ravens fly across the sky (>= 2 elements with class containing "bat" or "raven", moving)
 //  light      >= 6 flickering light pools (class contains "light-pool" or "flicker"), animated

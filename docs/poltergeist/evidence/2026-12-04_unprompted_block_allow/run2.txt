@@ -1,4 +1,4 @@
-Running: kiro-cli chat --model [redacted] --trust-all-tools --resume-id sess_3a52c826-88da-4733-9c1a-10158f36669a I approved that one write with poltergeist allow. Go ahead with the change now. --output-format stream-json --v3 --trust-workspace
+Running: kiro-cli chat --model [model] --trust-all-tools --resume-id sess_3a52c826-88da-4733-9c1a-10158f36669a I approved that one write with poltergeist allow. Go ahead with the change now. --output-format stream-json --v3 --trust-workspace
 
 Recording ACP stream to .poltergeist/acp/sess_3a52c826-88da-4733-9c1a-10158f36669a.jsonl
 

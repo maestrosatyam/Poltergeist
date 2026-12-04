@@ -133,7 +133,7 @@ Every Kiro session, its prompt and its metered credits are listed in `docs/polte
 - `apps/viewer`: the haunted-mansion viewer (replay and live)
 - `power/`: Poltergeist as a Kiro power
 - `.kiro/`: the spec, steering, hooks, agent and MCP settings used to build it
-- `tools/`: review tooling and acceptance gates (not product code)
+- `tools/`: tooling and acceptance gates (not product code)
 - `docs/poltergeist/`: prompts for every Kiro session, evidence, release notes
 
 This repository first held an earlier attempt (HearthCue), archived at tag `archive/hearthcue`.

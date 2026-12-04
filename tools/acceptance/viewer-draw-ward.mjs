@@ -1,4 +1,4 @@
-// Acceptance (review tooling): hosted-mode "Draw a ward" flow in the built viewer.
+// Acceptance (tooling): hosted-mode "Draw a ward" flow in the built viewer.
 // Usage: node tools/acceptance/viewer-draw-ward.mjs <url> <outdir>
 import { chromium } from 'playwright';
 import fs from 'node:fs';

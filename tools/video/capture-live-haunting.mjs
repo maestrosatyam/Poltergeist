@@ -1,4 +1,4 @@
-// Video capture (review tooling, not product code): records the real "live haunting".
+// Video capture (tooling, not product code): records the real "live haunting".
 // 1) a throwaway copy of this repo (no MCP config, so this Kiro run does not consult wards first),
 // 2) `poltergeist init` + `poltergeist watch`, 3) Playwright records the live viewer,
 // 4) a real headless Kiro session (via `poltergeist run`) is asked to edit deploy/deploy_firebase.py,

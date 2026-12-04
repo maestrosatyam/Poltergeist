@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance (review tooling): BUILT `poltergeist watch` must deliver each appended event exactly once over /ws.
+# Acceptance (tooling): BUILT `poltergeist watch` must deliver each appended event exactly once over /ws.
 set -u; P="$(cd "$(dirname "$0")/../.." && pwd)"; R=$(mktemp -d /tmp/wx1.XXXX); cd "$R"; git init -q; mkdir -p .poltergeist; : > .poltergeist/events.jsonl
 PORT=$((40000 + RANDOM % 20000)); node "$P/packages/cli/dist/index.js" watch --port $PORT >/dev/null 2>&1 & SP=$!; sleep 3
 cat > p.mjs <<JS
