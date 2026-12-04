@@ -268,9 +268,9 @@ export class Atmosphere {
     witch.className = 'witch'
     witch.style.cssText = `
       position: absolute;
-      width: 60px;
-      height: 60px;
-      left: -100px;
+      width: 110px;
+      height: 110px;
+      left: -140px;
       top: 15%;
       pointer-events: auto;
       cursor: pointer;
@@ -278,12 +278,12 @@ export class Atmosphere {
       will-change: left;
     `
     witch.innerHTML = `
-      <svg viewBox="0 0 60 60" width="60" height="60">
-        <!-- Witch silhouette -->
-        <path d="M 25 20 L 28 10 L 30 20 L 35 15 L 32 25 Q 35 30 30 35 L 25 50 L 20 35 Q 15 30 18 25 L 15 15 Z" fill="#1a1428" opacity="0.9"/>
-        <!-- Broom -->
-        <line x1="30" y1="45" x2="50" y2="55" stroke="#3a2820" stroke-width="2"/>
-        <path d="M 48 52 L 52 54 L 54 56 L 50 58 L 46 56 Z" fill="#5a4830" opacity="0.8"/>
+      <svg viewBox="0 0 60 60" width="110" height="110">
+        <!-- Witch silhouette, moonlit (a dark shape alone disappears into the night sky) -->
+        <line x1="6" y1="40" x2="54" y2="50" stroke="#b08a5a" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M 50 47 L 58 46 L 59 52 L 52 53 Z" fill="#d9b27a"/>
+        <path d="M 25 20 L 28 6 L 31 20 L 36 15 L 33 25 Q 36 30 31 36 L 26 46 L 20 36 Q 15 31 18 25 L 13 16 Z" fill="#5a4680" stroke="#d8ccff" stroke-width="1"/>
+        <circle cx="26" cy="19" r="1.2" fill="#7cff9b"/>
       </svg>
     `
     witch.addEventListener('click', (e) => {
@@ -302,8 +302,8 @@ export class Atmosphere {
       bat.className = 'bat'
       bat.style.cssText = `
         position: absolute;
-        width: 20px;
-        height: 12px;
+        width: 40px;
+        height: 24px;
         left: ${10 + i * 5}%;
         top: ${20 + i * 8}%;
         pointer-events: auto;
@@ -313,8 +313,8 @@ export class Atmosphere {
         animation-delay: ${i * 2}s;
       `
       bat.innerHTML = `
-        <svg viewBox="0 0 20 12" width="20" height="12">
-          <path d="M 10 2 L 15 0 L 18 5 L 14 8 L 10 9 L 6 8 L 2 5 L 5 0 Z" fill="#1a1428" opacity="0.85" class="bat-wings"/>
+        <svg viewBox="0 0 20 12" width="40" height="24">
+          <path d="M 10 2 L 15 0 L 18 5 L 14 8 L 10 9 L 6 8 L 2 5 L 5 0 Z" fill="#5a4680" stroke="#d8ccff" stroke-width="0.6" class="bat-wings"/>
         </svg>
       `
       bat.addEventListener('click', (e) => {
@@ -349,11 +349,11 @@ export class Atmosphere {
     
     creature.style.cssText = `
       position: absolute;
-      width: ${type === 'bat' ? '20px' : '30px'};
-      height: ${type === 'bat' ? '12px' : '18px'};
+      width: ${type === 'bat' ? '34px' : '44px'};
+      height: ${type === 'bat' ? '20px' : '26px'};
       left: ${startLeft}%;
       top: ${topPos}%;
-      background: rgba(10, 10, 26, 0.7);
+      background: ${type === 'bat' ? '#6a5694' : '#4e4466'};
       clip-path: ${type === 'bat' 
         ? 'polygon(50% 20%, 80% 0%, 90% 40%, 70% 60%, 50% 70%, 30% 60%, 10% 40%, 20% 0%)' 
         : 'polygon(50% 0%, 80% 20%, 70% 60%, 50% 90%, 30% 60%, 20% 20%)'

@@ -1969,3 +1969,9 @@ body.fx-lite #ghost-trails {
 /* Follow is a labelled toggle, not an icon puzzle */
 .btn-map-control.btn-follow { width: auto; min-width: 44px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
 .btn-map-control.btn-follow.following { background: #7cff9b; color: #0a0a1a; border-color: #7cff9b; }
+
+/* Ward dialog: always a way back */
+.ward-dialog-content { position: relative; }
+.ward-dialog-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 8px; border: 1px solid #3a3a4a; background: rgba(42, 42, 62, 0.95); color: #e0e0e0; font-size: 22px; cursor: pointer; }
+.ward-dialog-close:hover, .ward-dialog-close:focus-visible { border-color: #7cff9b; color: #7cff9b; }
+.ward-done { margin-top: 16px; }

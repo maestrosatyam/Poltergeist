@@ -71,6 +71,7 @@ export class WardUI {
     dialog.innerHTML = `
       <div class="ward-dialog-content">
         <h2 id="ward-dialog-title">Draw a Protective Ward</h2>
+        <button type="button" class="ward-dialog-close" aria-label="Close and go back to the house">×</button>
         <p class="ghost-voice">Select the rooms you wish to protect, and I shall weave a protective circle...</p>
         
         <div class="ward-form">
@@ -102,6 +103,7 @@ export class WardUI {
 
     confirmBtn.addEventListener('click', () => this.confirmWard())
     cancelBtn.addEventListener('click', () => this.closeDialog())
+    dialog.querySelector('.ward-dialog-close')?.addEventListener('click', () => this.closeDialog())
     
     // Escape key closes dialog
     dialog.addEventListener('keydown', (e) => {
@@ -264,7 +266,24 @@ export class WardUI {
       nameInput.value = `Protect ${this.selectedRooms.size} rooms`
     }
 
+    // Each opening starts at the form (after a cast the form is hidden and the result shown)
+    const form = this.dialog.querySelector('.ward-form') as HTMLDivElement | null
+    if (form) form.style.display = ''
+    const result = this.dialog.querySelector('#ward-result') as HTMLDivElement | null
+    if (result) { result.innerHTML = ''; result.style.display = 'none' }
+
     this.dialog.showModal()
+  }
+
+  // After a cast the form is hidden, so the result needs its own way back to the house
+  private addDoneButton(resultDiv: HTMLDivElement) {
+    const done = document.createElement('button')
+    done.type = 'button'
+    done.className = 'btn btn-primary ward-done'
+    done.textContent = 'Back to the house'
+    done.addEventListener('click', () => this.closeDialog())
+    resultDiv.appendChild(done)
+    done.focus()
   }
 
   private closeDialog() {
@@ -352,7 +371,7 @@ export class WardUI {
       container.appendChild(p2)
       
       resultDiv.appendChild(container)
-      resultDiv.style.display = 'block'
+      resultDiv.style.display = 'block'; this.addDoneButton(resultDiv)
 
       // Hide form
       const form = this.dialog?.querySelector('.ward-form') as HTMLDivElement
@@ -394,7 +413,7 @@ export class WardUI {
       container.appendChild(p2)
       
       resultDiv.appendChild(container)
-      resultDiv.style.display = 'block'
+      resultDiv.style.display = 'block'; this.addDoneButton(resultDiv)
     }
   }
 
@@ -432,7 +451,7 @@ export class WardUI {
     container.className = 'ghost-voice success'
     
     const intro = document.createElement('p')
-    intro.textContent = 'Wa rd configuration ready! To activate protection for '
+    intro.textContent = 'Ward configuration ready! To activate protection for '
     const pathsList = paths.map(p => {
       const code = document.createElement('code')
       code.textContent = p
@@ -568,7 +587,7 @@ export class WardUI {
     container.appendChild(nextSteps)
     
     resultDiv.appendChild(container)
-    resultDiv.style.display = 'block'
+    resultDiv.style.display = 'block'; this.addDoneButton(resultDiv)
 
     // Hide form
     const form = this.dialog?.querySelector('.ward-form') as HTMLDivElement

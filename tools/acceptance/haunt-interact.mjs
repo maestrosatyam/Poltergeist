@@ -81,6 +81,8 @@ try {
   // creatures and reactions
   const exist = await page.evaluate(() => ({ witch: !!document.querySelector('[class*="witch"]'), cauldron: !!document.querySelector('[class*="cauldron"]'), skeleton: !!document.querySelector('[class*="skeleton"]'), bats: document.querySelectorAll('[class*="bat"]').length }));
   const clickOn = async sel => { const b = await page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, sel); if (b) { await page.mouse.click(b.x, b.y); await page.waitForTimeout(500); } return !!b; };
+  // creatures are clicked in the whole-house view (an earlier step may have left the camera close on a followed ghost)
+  await page.keyboard.press('Escape'); const home = page.locator('#camera-reset'); if (await home.count()) { await home.click(); await page.waitForTimeout(900); }
   await clickOn('[class*="cauldron"]'); await clickOn('[class*="skeleton"]'); await clickOn('[class*="bat"]');
   const reacted = await page.evaluate(() => document.querySelectorAll('[class*="react"]').length);
   const log = await page.evaluate(`${P}?.audio?.log?.() ?? []`); const kinds = new Set(log.map(x => x.kind || x));

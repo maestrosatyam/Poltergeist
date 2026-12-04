@@ -52,6 +52,8 @@ class PoltergeistViewer {
   private wardBlocksSeenInSession: Set<string> = new Set()  // Track which blocks we've shown dialog for
   private lastLoggedEventIndex = -1
   private lastActiveSession: string | null = null
+  private sessionLastTs = new Map<string, number>()
+  private followSticky: string | null = null
 
   private wardManifestMap: Map<string, string> = new Map()
   private showInternalEvents = false
@@ -1785,7 +1787,15 @@ class PoltergeistViewer {
         
         // Update camera follow target
         if (this.interactionController) {
-          const followId = this.interactionController.getFollowGhostId() ?? this.lastActiveSession
+          // Follow one ghost at a time: the clicked one, else stay with the current ghost until it has been idle for
+          // 6 s of replay time (jumping to whichever ghost acted last sent the camera darting between nine ghosts)
+          let followId = this.interactionController.getFollowGhostId()
+          if (!followId) {
+            const cur = this.followSticky
+            const idle = cur ? this.currentTime - (this.sessionLastTs.get(cur) ?? 0) : Infinity
+            if (!cur || !this.isoRenderer.getGhostPosition(cur) || idle > 6000) this.followSticky = this.lastActiveSession
+            followId = this.followSticky
+          }
           const ghostPos = (followId && this.isoRenderer.getGhostPosition(followId)) || this.isoRenderer.getActiveGhostPosition()
           if (ghostPos) {
             this.interactionController.updateFollowTarget(ghostPos.x, ghostPos.y)
@@ -1884,7 +1894,7 @@ class PoltergeistViewer {
     const freshCount = lastVisibleIndex - this.lastLoggedEventIndex
     for (let i = this.lastLoggedEventIndex + 1; i <= lastVisibleIndex; i++) {
       const ev = events[i]
-      if (ev.session) this.lastActiveSession = ev.session
+      if (ev.session) { this.lastActiveSession = ev.session; this.sessionLastTs.set(ev.session, ev.ts) }
       if (this.audio && freshCount <= 8 && ev.kind !== 'tool_post') {  // a tool call is heard once (its tool_pre)
         const place = this.isoRenderer?.getGhostAudioPlacement(ev.session) ?? { pan: 0, gain: 1 }
         this.audio.onEvent({ kind: ev.kind, tool: ev.tool, op: ev.op, session: ev.session, hue: this.isoRenderer?.getGhostHue(ev.session) ?? 200, pan: place.pan, gain: place.gain })

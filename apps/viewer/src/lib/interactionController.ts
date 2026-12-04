@@ -135,7 +135,7 @@ export class InteractionController {
   public openPossession(ghostId: string, ghostData: any): void {
     this.possessionPanel.open(ghostId, ghostData)
     this.followGhostId = ghostId
-    if (!this.isAutoFollowEnabled) this.enableAutoFollow(ghostId)
+    if (!this.isAutoFollowEnabled) { this.camera.enableAutoFollow(1.6); this.syncFollowButton(true) }  // closer on the ghost you clicked
     else this.syncFollowButton(true)  // switch the camera to this ghost
   }
   

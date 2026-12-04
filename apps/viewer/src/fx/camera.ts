@@ -274,7 +274,7 @@ export class Camera {
       const targetX = this.followTarget.x - (this.baseViewBox.width / this.scale) / 2
       const targetY = this.followTarget.y - (this.baseViewBox.height / this.scale) / 2
       
-      const followFactor = 1 - Math.pow(0.95, dt / 16.7)
+      const followFactor = 1 - Math.pow(0.88, dt / 16.7)  // keeps a walking ghost near the centre
       this.targetPanX = lerp(this.targetPanX, targetX, followFactor)
       this.targetPanY = lerp(this.targetPanY, targetY, followFactor)
     }
@@ -391,7 +391,7 @@ export class Camera {
     const was = this.isAutoFollow
     this.isAutoFollow = true
     if (!was) this.onFollowChange?.(true)
-    if (this.followScale === null) this.followScale = Math.max(1.4, this.targetScale)
+    if (this.followScale === null) this.followScale = Math.max(1.6, this.targetScale)  // closer when you ask to follow
     // Resume with previously stored scale if available
     if (this.followScale !== null) {
       this.targetScale = this.followScale
