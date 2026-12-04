@@ -55,9 +55,9 @@ try {
   let cardOk = false;
   if (r) {
     const cx = r.x + r.width / 2, cy = r.y + r.height / 2, rx = r.width / 2 + 10, ry = r.height / 2 + 8;
-    await page.mouse.move(cx + rx, cy); await page.mouse.down();
+    await page.mouse.move(cx + rx, cy); await page.keyboard.down('Shift'); await page.mouse.down();
     for (let a = 0; a <= 2 * Math.PI + 0.3; a += 0.25) await page.mouse.move(cx + rx * Math.cos(a), cy + ry * Math.sin(a));
-    await page.mouse.up();
+    await page.mouse.up(); await page.keyboard.up('Shift');
     const cast = page.getByRole('button', { name: /cast/i }).first();
     cardOk = await cast.waitFor({ state: "visible", timeout: 20000 }).then(() => true).catch(() => false);
     const cardText = cardOk ? await page.evaluate(() => [...document.querySelectorAll('[role=dialog], .ward-confirm, dialog')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && /cast/i.test(e.textContent); }).map(e => e.innerText).join('\n')) : '';  // the visible ward card (other dialogs, e.g. the block moment, may come first in the DOM)

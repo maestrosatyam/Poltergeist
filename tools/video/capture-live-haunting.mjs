@@ -57,9 +57,9 @@ const rect = rects.find(r => /deploy/.test(r.name || r.room || r.path || ''));
 const castBtn = page.getByRole('button', { name: /cast/i }).first();
 if (rect) {
   const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2, rx = rect.width / 2 + 10, ry = rect.height / 2 + 8;
-  await page.mouse.move(cx + rx, cy); await page.mouse.down();
+  await page.mouse.move(cx + rx, cy); await page.keyboard.down('Shift'); await page.mouse.down();
   for (let a = 0; a <= 2 * Math.PI + 0.3; a += 0.25) await page.mouse.move(cx + rx * Math.cos(a), cy + ry * Math.sin(a));
-  await page.mouse.up(); log('loop drawn around deploy');
+  await page.mouse.up(); await page.keyboard.up('Shift'); log('loop drawn around deploy');
 }
 if (!(await castBtn.waitFor({ state: "visible", timeout: 20000 }).then(() => true).catch(() => false))) {
   log('no confirm card after loop; using Rooms checkbox + Draw a ward');

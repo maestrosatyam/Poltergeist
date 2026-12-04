@@ -64,9 +64,9 @@ await page.waitForTimeout(1200);
 const rect = (await page.evaluate(() => window.__POLTERGEIST__?.roomRects?.() ?? [])).find(r => r.name === 'deploy');
 if (rect) {
   const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2, rx = rect.width / 2 + 18, ry = rect.height / 2 + 14;
-  await page.mouse.move(cx + rx, cy, { steps: 12 }); await page.mouse.down(); mark('loop_start');
+  await page.mouse.move(cx + rx, cy, { steps: 12 }); await page.keyboard.down('Shift'); await page.mouse.down(); mark('loop_start');
   for (let a = 0; a <= 2 * Math.PI + 0.35; a += 0.15) { await page.mouse.move(cx + rx * Math.cos(a), cy + ry * Math.sin(a), { steps: 2 }); await page.waitForTimeout(15); }
-  await page.mouse.up(); mark('loop_end');
+  await page.mouse.up(); await page.keyboard.up('Shift'); mark('loop_end');
 }
 const cast = page.getByRole('button', { name: /cast/i }).first();
 await cast.waitFor({ state: 'visible', timeout: 20000 }).catch(() => log('no card'));
