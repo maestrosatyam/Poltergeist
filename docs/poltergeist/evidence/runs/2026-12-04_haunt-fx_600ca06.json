@@ -1,0 +1,105 @@
+{
+ "ok": true,
+ "checks": {
+  "fog": {
+   "ok": true,
+   "detail": {
+    "layers": 3,
+    "moving": 3
+   }
+  },
+  "creatures": {
+   "ok": true,
+   "detail": {
+    "count": 8,
+    "moved": 8
+   }
+  },
+  "light": {
+   "ok": true,
+   "detail": {}
+  },
+  "ghostfx": {
+   "ok": true,
+   "detail": {
+    "materialise": true,
+    "trails": 1
+   }
+  },
+  "lightning": {
+   "ok": true,
+   "detail": {
+    "measuredFromBlock": {
+     "onsets": 1,
+     "longestMs": 127,
+     "shake": true
+    }
+   }
+  },
+  "sound": {
+   "ok": true,
+   "detail": {
+    "hasToggle": true,
+    "before": "off",
+    "state": "running",
+    "kinds": [
+     "ambient",
+     "whoosh",
+     "thunder",
+     "stinger"
+    ],
+    "afterToggleOff": "muted",
+    "persistedOnAfterReload": "true"
+   }
+  },
+  "photosafe": {
+   "ok": true,
+   "detail": {
+    "onsets": 1,
+    "longestMs": 127,
+    "shake": true
+   }
+  },
+  "fps": {
+   "ok": true,
+   "detail": {
+    "fps": 60
+   }
+  },
+  "alive": {
+   "ok": true,
+   "detail": {
+    "started": true,
+    "ghostsMoved": 3,
+    "nodesAtStart": 664,
+    "nodesAfter25s": 727,
+    "logRows": 322,
+    "playing": true
+   }
+  },
+  "effects": {
+   "ok": true,
+   "detail": {
+    "hasEffectsToggle": true,
+    "decorationVisibleWithEffectsOff": 0,
+    "p90FrameMsOn": 33,
+    "p90FrameMsOff": 17,
+    "p90FrameMsZoom2Follow": 33
+   }
+  },
+  "phoneLite": {
+   "ok": true,
+   "detail": {
+    "cls": "fx-lite ",
+    "deco": 0
+   }
+  },
+  "reduced": {
+   "ok": true,
+   "detail": {
+    "shake": false,
+    "paused": true
+   }
+  }
+ }
+}

@@ -1,9 +1,9 @@
 {
  "generated_by": "tools/ledger-summary.py",
- "acp_streams": 89,
- "acp_credits_total": 880.1697,
- "hook_log_lines": 14186,
- "hook_log_sessions": 79,
+ "acp_streams": 97,
+ "acp_credits_total": 1019.8753,
+ "hook_log_lines": 16238,
+ "hook_log_sessions": 87,
  "ward_blocks": 50,
  "streams": [
   {
@@ -711,6 +711,70 @@
    "status": "success"
   },
   {
+   "stream": "20261204T105939Z.jsonl",
+   "session": "sess_bfc4ef3c-d843-42a7-8855-9c1ff071f37d",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 19.7158,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T112851Z.jsonl",
+   "session": "sess_6a3b884e-d457-4cff-b7bf-2e7d06aa4e5f",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 33.5024,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T115835Z.jsonl",
+   "session": "sess_1a28d2e2-007d-4bca-a130-cb5e6fbbc2f2",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 14.6248,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T122441Z.jsonl",
+   "session": "sess_5f1e9461-f2f0-4618-ab66-785849ea6208",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 12.4438,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T125559Z.jsonl",
+   "session": "sess_0fd2ea21-3f61-443b-9a7c-dca2bbc69796",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 16.8827,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T133119Z.jsonl",
+   "session": "sess_069c61f0-6ec5-41a8-a5ec-4dcc25f5dc04",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 10.883,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T135150Z.jsonl",
+   "session": "sess_4f015810-1088-485f-9efb-01732e5ab775",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 14.2511,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T145210Z.jsonl",
+   "session": "sess_ae141db6-0b1d-4784-9215-c9cf27c41ed5",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 17.402,
+   "status": "success"
+  },
+  {
    "stream": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2.jsonl",
    "session": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2",
    "model": "[redacted]",
@@ -784,6 +848,42 @@
     "write": 129
    }
   },
+  "sess_069c61f0-6ec5-41a8-a5ec-4dcc25f5dc04": {
+   "first_ts": 1796391087851,
+   "last_ts": 1796391873974,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 57,
+    "tool_post": 57,
+    "ward_allow": 35,
+    "file_save": 11,
+    "stop": 1
+   },
+   "ops": {
+    "read": 44,
+    "shell": 72,
+    "write": 33
+   }
+  },
+  "sess_0fd2ea21-3f61-443b-9a7c-dca2bbc69796": {
+   "first_ts": 1796388971153,
+   "last_ts": 1796390642638,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 78,
+    "tool_post": 78,
+    "ward_allow": 69,
+    "file_save": 30,
+    "stop": 1
+   },
+   "ops": {
+    "read": 18,
+    "write": 90,
+    "shell": 117
+   }
+  },
   "sess_0ff22980-b3fe-40e6-a242-bd3d735ad445": {
    "first_ts": 1796283418877,
    "last_ts": 1796283423552,
@@ -829,6 +929,24 @@
     "read": 56,
     "shell": 90,
     "write": 123
+   }
+  },
+  "sess_1a28d2e2-007d-4bca-a130-cb5e6fbbc2f2": {
+   "first_ts": 1796385521235,
+   "last_ts": 1796386523301,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 80,
+    "tool_post": 78,
+    "ward_allow": 51,
+    "file_save": 13,
+    "stop": 1
+   },
+   "ops": {
+    "read": 58,
+    "shell": 112,
+    "write": 39
    }
   },
   "sess_1a6fceba-2d80-49a4-96cc-63e4b77f3e4b": {
@@ -1080,6 +1198,24 @@
     "write": 60
    }
   },
+  "sess_4f015810-1088-485f-9efb-01732e5ab775": {
+   "first_ts": 1796392316995,
+   "last_ts": 1796393591125,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 79,
+    "ward_allow": 64,
+    "tool_post": 79,
+    "file_save": 8,
+    "stop": 1
+   },
+   "ops": {
+    "shell": 168,
+    "read": 30,
+    "write": 24
+   }
+  },
   "sess_4fc235d7-176e-44a4-88e2-de815cd8e03c": {
    "first_ts": 1796271913587,
    "last_ts": 1796271944352,
@@ -1144,6 +1280,24 @@
     "write": 24
    }
   },
+  "sess_5f1e9461-f2f0-4618-ab66-785849ea6208": {
+   "first_ts": 1796387087280,
+   "last_ts": 1796388412747,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 68,
+    "tool_post": 67,
+    "ward_allow": 54,
+    "file_save": 21,
+    "stop": 1
+   },
+   "ops": {
+    "read": 28,
+    "shell": 98,
+    "write": 63
+   }
+  },
   "sess_6392c4a0-ba77-45be-b1cb-0f2517cf35ae": {
    "first_ts": 1796352103794,
    "last_ts": 1796353403172,
@@ -1199,6 +1353,28 @@
     "read": 20,
     "shell": 71,
     "write": 36
+   }
+  },
+  "sess_6a3b884e-d457-4cff-b7bf-2e7d06aa4e5f": {
+   "first_ts": 1796383737117,
+   "last_ts": 1796385375738,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 133,
+    "tool_post": 131,
+    "ward_allow": 98,
+    "file_create": 6,
+    "file_save": 39,
+    "subagent_stop": 1,
+    "stop": 1
+   },
+   "ops": {
+    "read": 66,
+    "shell": 172,
+    "write": 120,
+    "subagent": 2,
+    "other": 2
    }
   },
   "sess_6a96b7b1-ac2e-4763-bfd9-9d5944d05691": {
@@ -1571,6 +1747,24 @@
     "shell": 135
    }
   },
+  "sess_ae141db6-0b1d-4784-9215-c9cf27c41ed5": {
+   "first_ts": 1796395937931,
+   "last_ts": 1796397114538,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 89,
+    "tool_post": 88,
+    "ward_allow": 68,
+    "file_save": 25,
+    "stop": 1
+   },
+   "ops": {
+    "read": 42,
+    "shell": 125,
+    "write": 78
+   }
+  },
   "sess_aea0426e-29b5-405e-8d06-4c97d50301ba": {
    "first_ts": 1796266889575,
    "last_ts": 1796267331413,
@@ -1672,6 +1866,25 @@
     "read": 50,
     "shell": 150,
     "write": 48
+   }
+  },
+  "sess_bfc4ef3c-d843-42a7-8855-9c1ff071f37d": {
+   "first_ts": 1796381986001,
+   "last_ts": 1796383056085,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 85,
+    "tool_post": 85,
+    "ward_allow": 70,
+    "file_create": 6,
+    "file_save": 27,
+    "stop": 1
+   },
+   "ops": {
+    "read": 30,
+    "write": 87,
+    "shell": 123
    }
   },
   "sess_c1801394-af96-400b-aa5e-14e209aeb01f": {

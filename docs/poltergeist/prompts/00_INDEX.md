@@ -65,6 +65,9 @@ Every headless Kiro session that built Poltergeist was started by we with a narr
 | BBB keyboard shortcuts stealing keys | 12-04 | BBB_keyboard_shortcuts.md | main model |
 | CCC agent-run ward rm; approval for self-protection blocks | 12-04 | CCC_ward_rm_approval.md | main model |
 | DDD git reverts, all of .kiro/, agent-run init, ward rm fail-open | 12-04 | DDD_disarm_routes.md | main model |
+| EEE haunted atmosphere, procedural sound (off by default), Effects toggle, phone lite | 12-04 | EEE_atmosphere_sound.md | main model |
+| FFF-FFF6 zoom, pan, follow, séance, possession; frame time; atmosphere back; lightning and the click under follow | 12-04 | FFF_explore_interact.md, FFF2_seance_follow.md, FFF3_perf_header_sound.md, FFF4_filters_camera.md, FFF5_atmosphere_back.md, FFF6_lightning_click.md | main model |
+| HHH witch, cauldron, skeleton, bats, neighbourhood, wand, motifs (GGG_creatures_spatial.md: larger brief, not run) | 12-04 | HHH_creatures_lite.md | main model |
 | Probes (MCP use, vision, hook firing, Exorcist, self-kill guard) | 12-03 | inline one-liners; see evidence/ | various |
 
 Credits per session: first line of `.poltergeist/runs/<name>.log` and the `metadata` events of each ACP stream in `.poltergeist/acp/` (git-ignored; summarised in docs/poltergeist/release/KIRO_USAGE.md).

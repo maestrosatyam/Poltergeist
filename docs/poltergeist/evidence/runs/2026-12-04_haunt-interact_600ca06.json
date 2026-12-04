@@ -1,0 +1,127 @@
+{
+ "ok": true,
+ "checks": {
+  "zoom": {
+   "ok": true,
+   "detail": {
+    "c0": {
+     "scale": 1.25,
+     "x": 0,
+     "y": 0
+    },
+    "pinch": {
+     "scale": 2.1331595100061405,
+     "x": 263.31398734843134,
+     "y": 197.48549051132343
+    },
+    "twoFingerPan": {
+     "scale": 2.140614595207591,
+     "x": 182.55097716551043,
+     "y": 143.76279378510478
+    },
+    "drag": {
+     "scale": 2.140614595313789,
+     "x": 180.65033177949545,
+     "y": 142.49569686279435
+    },
+    "zoomIn": {
+     "scale": 2.6614326870182774,
+     "x": 250.59517087108938,
+     "y": 194.95432694290864
+    },
+    "reset": {
+     "scale": 1,
+     "x": 0,
+     "y": 0
+    },
+    "dblclickRoom": {
+     "scale": 2.9983581750097037,
+     "x": -272.3825072993465,
+     "y": -195.28212258630305
+    }
+   }
+  },
+  "followDefault": {
+   "ok": true,
+   "detail": {
+    "cx": 0.5,
+    "cy": 0.51,
+    "scale": 1.25
+   }
+  },
+  "seance": {
+   "ok": true,
+   "detail": {
+    "seance": "Who touched deploy?\n×\nGhost ·669a\n07:45:57 read deploy/deploy_firebase.py\n07:45:57 tool_post deploy/deploy_firebase.py\n07:46:00 str_replace deploy/deploy_firebase.py\n07:46:00 ⚡ blocked in deploy/deploy_firebase.py\n07:46:18 str_replace deploy/deploy_firebase.py\n07:46:19 wrote deploy/deploy_firebase.py\n07:46:19 tool_post deploy/deploy_firebase.py"
+   }
+  },
+  "possession": {
+   "ok": true,
+   "detail": {
+    "poss": "Kiro ·669a\n×\n\nActive from 07:45:53 to 07:46:26 (32s)\n\n1 writes · 1 reads · 1 blocks\n\nFollow this ghost\nPath through rooms\ndeploy\nActivity timeline\n07:46:00 ⚡ blocked deploy/deploy_firebase.py\n07:46:18 ✓ allowed\n07:46:19 wrote deploy/deploy_firebase.py\n07:46:22 ✓ allowed\n... and 12 more events",
+    "hasFollow": true,
+    "variants": {
+     "zoom2": true,
+     "zoom2EffectsOff": true,
+     "zoom1EffectsOff": true
+    }
+   }
+  },
+  "creatures": {
+   "ok": true,
+   "detail": {
+    "witch": true,
+    "cauldron": true,
+    "skeleton": true,
+    "bats": 7,
+    "reacted": 1,
+    "kinds": [
+     "ambient",
+     "bubble",
+     "rattle",
+     "squeak"
+    ]
+   }
+  },
+  "spatial": {
+   "ok": true,
+   "detail": {
+    "samples": [
+     {
+      "kind": "ambient",
+      "t": 1796397933177,
+      "wall": 25471.79999999702
+     },
+     {
+      "kind": "bubble",
+      "t": 1796397979214,
+      "wall": 71509.69999998808,
+      "pan": -0.5019017961290148,
+      "gain": 1
+     },
+     {
+      "kind": "rattle",
+      "t": 1796397979733,
+      "wall": 72028.09999999404,
+      "pan": 0.18571302625868055,
+      "gain": 1
+     },
+     {
+      "kind": "squeak",
+      "t": 1796397980259,
+      "wall": 72554.19999998808,
+      "pan": -0.8347222222222223,
+      "gain": 1
+     }
+    ]
+   }
+  },
+  "wand": {
+   "ok": true,
+   "detail": {
+    "cursor": "url(\"data:image/svg+xml;utf8,<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"24\\\" height=\\\"24\\\" viewBox=\\\"0 0 24 24\\\"><line x1=\\\"2\\\" y1=\\\"22\\\" x2=\\\"20\\\" y2=\\\"4\\\" stroke=\\\"%237cff9b\\\" stroke-width=\\\"2\\\"/><circle cx=\\\"20\\\" cy=\\\"4\\\" r=\\\"3\\\" fill=\\\"%23ffeb3b\\\"/><circle cx=\\\"18\\\" cy=\\\"6\\\" r=\\\"1.5\\\" fill=\\\"%237cff9b\\\" opacity=\\\"0.6\\\"/><circle cx=\\\"22\\\" cy=\\\"6\\\" r=\\\"1\\\" fill=\\\"%237cff9b\\\" opacity=\\\"0.4\\\"/></svg>\") 2 2, crosshair|pointer",
+    "sparkles": 8
+   }
+  }
+ }
+}

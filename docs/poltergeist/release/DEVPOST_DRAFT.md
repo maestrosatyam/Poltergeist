@@ -17,6 +17,7 @@ We built Poltergeist with dozens of headless Kiro sessions running in parallel a
 - **Watch.** Every tool call a Kiro agent makes, captured by Kiro's own hooks, becomes a ghost moving through a haunted mansion: each top-level folder is a room, each Kiro session a ghost with its own colour and a caption saying what it is doing; files it wrote are left behind in their rooms. Live next to a running session, or as a replay afterwards.
 - **Ward.** Drag a chalk loop around a room. Poltergeist compiles it into a real Kiro `PreToolUse` hook, tests that it blocks, and saves it. The agent's next write there is stopped before the file changes, and the agent is told why. It works on an agent that is already running.
 - **Ask, approve once.** The block message tells the agent how to ask: "they can run: npx poltergeist allow deploy/deploy_firebase.py". You approve that one write (CLI, or a button in the live viewer); the agent retries and succeeds; the ward stays up. The agent can't approve itself through its tools or common shell tricks (tested); it's a guardrail, not a sandbox.
+- **Explore it.** Pinch or Ctrl+scroll to zoom, two-finger scroll or drag to pan, double-click a room to fly into it; the camera follows the active ghost until you take over. Click a room for a séance (who was here, what they read, wrote and were stopped from writing); click a ghost to possess it (its path, rooms and timeline). A block brings lightning (within photosensitivity limits) and a rattle from the skeleton; bats, a witch, a bubbling cauldron and the skeleton react when clicked, and the neighbours' windows flicker. Sound is off until you turn it on, all of it generated in the browser (no samples), placed left or right by where it happens. The haunting is decoration: an Effects button turns it off, and phones and reduced-motion get a calm version.
 - **Replay and ask the house.** Export any session as a replay; the hosted site plays real sessions from our build. An MCP server ("Medium") answers "who touched this file?" and "which wards exist?", and a custom agent ("Exorcist") reviews a session's blocks and proposes reverts.
 
 The costume does the job: room = folder, ghost = agent, coffin or gravestone = a file it wrote, salt circle = a real hook, sparks = that hook blocking a real tool call.
@@ -25,7 +26,7 @@ The costume does the job: room = folder, ghost = agent, coffin or gravestone = a
 
 ## How we built it
 
-TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 94 headless sessions (881 metered credits); several ran in parallel, and the hooks it was building recorded the whole build. we () coordinated: it wrote the prompts and the acceptance gates, checked every session against them, and made the fixes listed in the commit history (packaging, config and test fixes, one CSS colour, and bug and performance fixes in 10 viewer source files after the last visual session, found by probing the built viewer).
+TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 102 headless sessions (1,020 metered credits); several ran in parallel, and the hooks it was building recorded the whole build. we () coordinated: it wrote the prompts and the acceptance gates, checked every session against them, and made the fixes listed in the commit history (packaging, config and test fixes, one CSS colour, and bug and performance fixes in 10 viewer source files after the last visual session, found by probing the built viewer).
 
 | Kiro feature | Used? | How |
 |---|---|---|
@@ -33,7 +34,7 @@ TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler
 | Kiro IDE / Web / Crew | No | Everything ran in the CLI |
 | Spec-driven development | Yes | Requirements, design and tasks written and extended in CLI spec mode (`.kiro/specs/poltergeist/`) |
 | Steering | Yes | Event contract, privacy, honesty, visual language, conventions, thermal limits (`.kiro/steering/`) |
-| Agent hooks | Yes | The product is built on them; they also recorded this build (14,186 events), and a ward plus a guard hook protected it while Kiro worked |
+| Agent hooks | Yes | The product is built on them; they also recorded this build (16,238 events), and a ward plus a guard hook protected it while Kiro worked |
 | MCP | Yes | Medium server, registered for the workspace; Kiro called it in real sessions |
 | Custom agent | Yes | Exorcist (`.kiro/agents/exorcist.json`) |
 | Powers | Yes | `power/`: Medium + steering + an init skill |
