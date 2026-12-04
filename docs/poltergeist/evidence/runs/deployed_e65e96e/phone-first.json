@@ -1,0 +1,58 @@
+{
+ "ok": true,
+ "checks": {
+  "cta": {
+   "ok": true,
+   "detail": {
+    "ctaBox": {
+     "x": 37.5,
+     "y": 348.1953125,
+     "width": 315,
+     "height": 33
+    }
+   }
+  },
+  "labels": {
+   "ok": true,
+   "detail": [
+    {
+     "n": "apps",
+     "h": 16
+    },
+    {
+     "n": "docs",
+     "h": 16
+    },
+    {
+     "n": "packages",
+     "h": 16
+    },
+    {
+     "n": "tools",
+     "h": 16
+    },
+    {
+     "n": "Foyer (repo root)",
+     "h": 16
+    },
+    {
+     "n": "deploy",
+     "h": 16
+    },
+    {
+     "n": "power",
+     "h": 16
+    }
+   ]
+  },
+  "block": {
+   "ok": true,
+   "detail": {
+    "paused": true,
+    "card": true,
+    "cardFits": true,
+    "ghostOnScreen": true
+   }
+  }
+ }
+}

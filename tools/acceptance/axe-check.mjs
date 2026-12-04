@@ -21,7 +21,7 @@ async function audit(page, label) {
 }
 try {
   for (const [w, h] of [[390, 844], [1600, 900]]) {
-    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    const page = await browser.newPage({ viewport: { width: w, height: h }, bypassCSP: true });  // the hosted CSP (script-src 'self') blocks the injected axe script; the audit only reads the DOM
     await page.goto(url, { waitUntil: 'networkidle' }); await page.waitForTimeout(2000);
     await audit(page, `${w}x${h} first screen`);
     const jump = page.getByRole('button', { name: /edit deploy/i }).first();

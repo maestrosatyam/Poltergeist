@@ -1,0 +1,95 @@
+{
+ "sizes": [
+  {
+   "rooms": 7,
+   "covered": [],
+   "headingOverlaps": false,
+   "controls": [
+    {
+     "name": "/watch 9 agents/i",
+     "visible": true,
+     "top": 88
+    },
+    {
+     "name": "/drop a log/i",
+     "visible": true,
+     "top": 84
+    },
+    {
+     "name": "/^legend$/i",
+     "visible": true,
+     "top": 128
+    },
+    {
+     "name": "/^view$/i",
+     "visible": false,
+     "top": 0
+    }
+   ],
+   "size": "390x844",
+   "oneRow": true,
+   "ok": true
+  },
+  {
+   "rooms": 7,
+   "covered": [],
+   "headingOverlaps": false,
+   "controls": [
+    {
+     "name": "/watch 9 agents/i",
+     "visible": true,
+     "top": 16
+    },
+    {
+     "name": "/drop a log/i",
+     "visible": true,
+     "top": 55
+    },
+    {
+     "name": "/^legend$/i",
+     "visible": true,
+     "top": 57
+    },
+    {
+     "name": "/^view$/i",
+     "visible": true,
+     "top": 57
+    }
+   ],
+   "size": "768x1024",
+   "oneRow": true,
+   "ok": true
+  },
+  {
+   "rooms": 7,
+   "covered": [],
+   "headingOverlaps": false,
+   "controls": [
+    {
+     "name": "/watch 9 agents/i",
+     "visible": true,
+     "top": 14
+    },
+    {
+     "name": "/drop a log/i",
+     "visible": true,
+     "top": 12
+    },
+    {
+     "name": "/^legend$/i",
+     "visible": true,
+     "top": 14
+    },
+    {
+     "name": "/^view$/i",
+     "visible": true,
+     "top": 14
+    }
+   ],
+   "size": "1600x900",
+   "oneRow": true,
+   "ok": true
+  }
+ ],
+ "ok": true
+}
