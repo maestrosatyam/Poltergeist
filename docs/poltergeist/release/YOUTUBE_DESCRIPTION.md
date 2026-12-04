@@ -1,6 +1,6 @@
 # YouTube upload (for the owner)
 
-**File:** `~/film/poltergeist-film.mp4` (2:32, 1920x1080, H.264/AAC, English captions burned in). Captions as a separate
+**File:** `~/film/poltergeist-film.mp4` (2:32, 1920x1080, H.264/AAC, English captions burned in below the picture, speech normalised to -16 LUFS). Captions as a separate
 track: `docs/poltergeist/release/video/narration/narration-timed.srt` (upload as English subtitles).
 **Visibility:** Public (the rules require a public video). **Not made for kids.**
 
