@@ -66,6 +66,7 @@ class PoltergeistViewer {
   
   // Live mode
   private isLiveMode = false
+  private lastBlockedWrite: { session: string; path: string } | null = null
   private liveClient: LiveClient | null = null
   private liveToken: string | null = null
   private liveConnectionStatus: 'connected' | 'disconnected' | 'reconnecting' = 'disconnected'
@@ -1984,7 +1985,16 @@ class PoltergeistViewer {
     
     // If in live mode and we have block event details, add allow button
     if (this.isLiveMode && blockEvent && blockEvent.paths.length > 0) {
-      const path = blockEvent.paths[0]
+      // Approve the write the agent was stopped from making. A blocked shell command often reports only the warded
+      // folder (e.g. "deploy"); a pass for the folder does not cover the file, so after a blocked file write in that
+      // folder, the button approves that file instead (one write, as the CLI's `allow <path>` does).
+      let path = blockEvent.paths[0]
+      if (blockEvent.op === 'write') {
+        this.lastBlockedWrite = { session: blockEvent.session, path }
+      } else if (this.lastBlockedWrite && this.lastBlockedWrite.session === blockEvent.session &&
+                 (this.lastBlockedWrite.path === path || this.lastBlockedWrite.path.startsWith(path.replace(/\/$/, '') + '/'))) {
+        path = this.lastBlockedWrite.path
+      }
       
       const allowBtn = document.createElement('button')
       allowBtn.className = 'btn btn-allow-once'
