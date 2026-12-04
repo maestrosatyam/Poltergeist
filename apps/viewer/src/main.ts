@@ -1620,6 +1620,18 @@ class PoltergeistViewer {
     }
   }
 
+  // 3 s before the replay's first user-ward block (the CTA seeks to the same point); null if there is none
+  private welcomeHoldCache: { replay: unknown; ts: number | null } | null = null
+  private welcomeHoldTs(): number | null {
+    if (!this.currentReplay) return null
+    if (this.welcomeHoldCache?.replay !== this.currentReplay) {
+      const block = this.currentReplay.events.find(e => e.kind === 'ward_block' &&
+        !e.paths.some(p => p.startsWith('.kiro/') || p.startsWith('.poltergeist/')))
+      this.welcomeHoldCache = { replay: this.currentReplay, ts: block && this.minTs ? Math.max(this.minTs, block.ts - 3000) : null }
+    }
+    return this.welcomeHoldCache.ts
+  }
+
   private hideBlockMomentDialog() {
     const dialog = document.getElementById('block-moment-dialog')
     if (dialog) {
@@ -1697,6 +1709,16 @@ class PoltergeistViewer {
       lastTime = now
 
       this.currentTime += delta
+
+      // While the welcome card is still open, the first autoplay holds 3 s before the first ward block, so
+      // "Watch it try to edit deploy/" always plays into the full block moment instead of the visitor missing it
+      if (this.inAutoPlay && !this.ctaTriggeredPlay) {
+        const holdTs = this.welcomeHoldTs()
+        const card = document.getElementById('onboarding-card')
+        if (holdTs !== null && this.currentTime >= holdTs && card && getComputedStyle(card).display !== 'none') {
+          this.currentTime = holdTs
+        }
+      }
 
       if (this.currentTime >= maxTs) {
         this.currentTime = maxTs
