@@ -1,0 +1,31 @@
+1
+00:00:13,300 --> 00:00:18,825
+Your coding agents are already inside your codebase. Poltergeist makes them visible.
+
+2
+00:00:19,900 --> 00:00:23,889
+Every room is a folder. Every ghost is a Kiro agent.
+
+3
+00:00:25,900 --> 00:00:29,271
+I draw a ward. It becomes a real Kiro hook.
+
+4
+00:00:41,800 --> 00:00:51,421
+The next edit is stopped before the file changes. The agent tries to approve itself, and to rewrite the ward. Both are blocked. So it asks me.
+
+5
+00:00:58,900 --> 00:01:02,399
+I approve one write. Only one. The ward stays up.
+
+6
+00:01:09,600 --> 00:01:12,629
+Replay any run. Nine agents, one build.
+
+7
+00:01:22,300 --> 00:01:28,572
+Built with Kiro: specs, steering, hooks, MCP, a custom agent, a power, and property tests.
+
+8
+00:01:35,600 --> 00:01:37,584
+Poltergeist. Open source.
