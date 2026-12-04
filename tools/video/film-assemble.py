@@ -6,6 +6,8 @@ Usage: python3 tools/video/film-assemble.py <film-live dir> <film-cards dir> <ou
 import json, os, subprocess, sys, tempfile
 LIVE, CARDS, OUT = sys.argv[1:4]
 SOUNDTRACK = sys.argv[4] if len(sys.argv) > 4 else None  # music bed + voice (tools/video/music-bed.py); else the narration alone
+# optional: the page's own recorded audio for the 1:30 shot (tools/video/film-explore.mjs writes <cards>/replay9 and this file)
+EXPLORE_AUDIO = os.environ.get('EXPLORE_AUDIO')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 NARR = os.path.join(ROOT, 'docs/poltergeist/release/video/narration')
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
@@ -91,6 +93,23 @@ audio_in = os.path.join(NARR, 'narration-timed.wav')
 if SOUNDTRACK:
     audio_in = os.path.join(W, 'final-audio.wav')
     subprocess.run(['python3', os.path.join(ROOT, 'tools/video/film-sfx.py'), os.path.join(W, 'film-cues.json'), SOUNDTRACK, audio_in], check=True)
+if EXPLORE_AUDIO:
+    # the 1:30 shot plays frames 2.0-21.0 s of its recording in 15 s; its sound is cut and sped up the same way
+    # (tempo change, pitch kept), placed at the shot's start, kept under the voice while the 1:30 line is spoken
+    seg_start = 0.0
+    for sname in segs:
+        if os.path.basename(sname) == 's10.mp4': break
+        seg_start += float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', sname], capture_output=True, text=True).stdout.strip() or 0)
+    src_a, src_b = 2.0, min(r9_end, 21.0)
+    tempo = (src_b - src_a) / 15.0
+    mixed = os.path.join(W, 'audio-with-page.wav'); ms = int(seg_start * 1000)
+    run('-i', audio_in, '-i', EXPLORE_AUDIO, '-filter_complex',
+        f"[1:a]atrim={src_a}:{src_b},asetpts=PTS-STARTPTS,atempo={tempo:.4f},aresample=48000,aformat=channel_layouts=stereo,"
+        f"volume='if(lt(t,7),0.45,1.0)':eval=frame,afade=t=in:d=0.4,afade=t=out:st=14.4:d=0.6,adelay={ms}|{ms}[pg];"
+        f"[0:a]aresample=48000,aformat=channel_layouts=stereo[base];[base][pg]amix=inputs=2:normalize=0:duration=first",
+        '-ar', '48000', mixed)
+    print('page audio placed at', round(seg_start, 2), 's, tempo', round(tempo, 3))
+    audio_in = mixed
 run('-i', video, '-i', audio_in, '-vf', vf, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', OUT)
 print('wrote', OUT, 'work dir', W)

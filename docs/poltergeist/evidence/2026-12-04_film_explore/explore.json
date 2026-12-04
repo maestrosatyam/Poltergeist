@@ -1,0 +1,43 @@
+{
+ "url": "https://poltergeist-kiroween26.web.app/",
+ "frames": 264,
+ "steps": [
+  {
+   "k": "wheel-zoom",
+   "t": 2.632
+  },
+  {
+   "k": "drag",
+   "t": 6.659
+  },
+  {
+   "k": "room-click:docs:room-floor",
+   "t": 8.383
+  },
+  {
+   "k": "panel:seance",
+   "t": 8.903
+  },
+  {
+   "k": "ghost-click",
+   "t": 12.979
+  },
+  {
+   "k": "panel:possess",
+   "t": 13.438
+  },
+  {
+   "k": "home",
+   "t": 17.098
+  }
+ ],
+ "soundCues": {
+  "ambient": 1,
+  "whoosh": 12,
+  "arrive": 12,
+  "read": 11,
+  "shell": 30,
+  "write": 10,
+  "motif": 10
+ }
+}

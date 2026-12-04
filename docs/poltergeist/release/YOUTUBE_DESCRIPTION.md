@@ -1,6 +1,6 @@
 # YouTube upload (for the owner)
 
-**File:** `~/film/poltergeist-film.mp4` (v2, recorded from commit e1e79aa; 2:32, 1920x1080, H.264/AAC, English captions burned in below the picture, speech normalised to -16 LUFS). Captions as a separate
+**File:** `~/film/poltergeist-film.mp4` (v3: the live take recorded from commit e1e79aa, the 1:30 shot recorded on the deployed site at efc2cb5; 2:32, 1920x1080, H.264/AAC, English captions burned in below the picture, speech normalised to -16 LUFS). Captions as a separate
 track: `docs/poltergeist/release/video/narration/narration-timed.srt` (upload as English subtitles).
 **Visibility:** Public (the rules require a public video). **Not made for kids.**
 
@@ -14,7 +14,7 @@ agent's next write there, before the file changes. The agent is told why and ask
 
 Everything in this video is real: a real Kiro CLI session working in a copy of the Poltergeist repo,
 the real viewer, the real block and Kiro's own replies, quoted. The approval click in this recording was scripted on
-the owner's behalf. The narration is text-to-speech. All music and sound effects are original and procedurally generated (by the app's WebAudio engine and by our own ffmpeg synthesis); no samples or third-party music.
+the owner's behalf. The narration is text-to-speech. In the 1:30 shot the ring that shows the pointer was drawn by the recording script (a headless browser has no cursor), and its sound is the page's own audio output, recorded. All music and sound effects are original and procedurally generated (by the app's WebAudio engine and by our own ffmpeg synthesis); no samples or third-party music.
 
 Try it (no install): https://poltergeist-kiroween26.web.app
 Code (MIT): https://github.com/maestrosatyam/Devpost-Kiroween-2026
@@ -27,6 +27,6 @@ Chapters:
 0:40 Its ghost arrives
 0:55 Blocked; it tries to approve itself, then asks
 1:15 One approval
-1:30 Nine agents in parallel
+1:30 Nine agents; zoom, séance, possession
 1:45 How a ward works
 2:05 Built with Kiro
