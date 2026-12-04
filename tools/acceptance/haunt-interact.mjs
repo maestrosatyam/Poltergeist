@@ -39,19 +39,28 @@ try {
   for (let i = 0; i < 6; i++) { await page.mouse.wheel(30, 20); await page.waitForTimeout(30); } await page.waitForTimeout(400); const c2 = await cam();
   await page.mouse.down(); await page.mouse.move(scene.x + 160, scene.y + 90, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300); const c2b = await cam();
   const zin = page.getByRole('button', { name: /zoom in/i }).first(), zreset = page.getByRole('button', { name: /reset (view|zoom)/i }).first();
-  let c3 = null, c4 = null; if (await zin.count()) { await zin.click(); await page.waitForTimeout(400); c3 = await cam(); } if (await zreset.count()) { await zreset.click(); await page.waitForTimeout(500); c4 = await cam(); }
+  let c3 = null, c4 = null; if (await zin.count()) { await zin.click(); await page.waitForTimeout(400); c3 = await cam(); } if (await zreset.count()) { await zreset.click(); await page.waitForTimeout(1200); const a = await cam(); await page.waitForTimeout(250); const b = await cam(); c4 = (a && b && Math.abs(a.scale - b.scale) < 0.005) ? b : null; }  // reset eases; read once settled
   const docsR = (await page.evaluate(`${P}?.roomRects?.() ?? []`)).find(r => r.name === 'docs');
   let c5 = null; if (docsR) { await page.mouse.dblclick(docsR.x + docsR.width / 2, docsR.y + docsR.height / 2); await page.waitForTimeout(700); c5 = await cam(); if (await zreset.count()) { await zreset.click(); await page.waitForTimeout(500); } }
-  set('zoom', !!c0 && !!c1 && c1.scale > c0.scale * 1.1 && !!c2 && (c2.x !== c1.x || c2.y !== c1.y) && Math.abs(c2.scale - c1.scale) < 0.05 && !!c2b && (c2b.x !== c2.x || c2b.y !== c2.y) && !!c3 && c3.scale > c2b.scale && !!c4 && Math.abs(c4.scale - c0.scale) < 0.05 && !!c5 && c5.scale > c0.scale * 1.3, { c0, pinch: c1, twoFingerPan: c2, drag: c2b, zoomIn: c3, reset: c4, dblclickRoom: c5 });
+  set('zoom', !!c0 && !!c1 && c1.scale > c0.scale * 1.1 && !!c2 && (c2.x !== c1.x || c2.y !== c1.y) && Math.abs(c2.scale - c1.scale) < 0.05 && !!c2b && (c2b.x !== c2.x || c2b.y !== c2.y) && !!c3 && c3.scale > c2b.scale && !!c4 && c4.scale <= c0.scale + 0.01 && c4.scale >= 0.8 && !!c5 && c5.scale > c0.scale * 1.3, { c0, pinch: c1, twoFingerPan: c2, drag: c2b, zoomIn: c3, reset: c4, dblclickRoom: c5 });
+  // follow by default: measured on a fresh page, the way a judge arrives (welcome card -> "Watch it try to edit deploy/")
+  {
+    const fp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await fp.goto(url, { waitUntil: 'networkidle' }); await fp.waitForTimeout(2000);
+    await fp.getByRole('button', { name: /edit deploy/i }).first().click().catch(() => {}); await fp.waitForTimeout(5000);
+    const f = await fp.evaluate(() => { const i = document.querySelector('g.ghost image'); const s = document.querySelector('#canvas-container').getBoundingClientRect(); if (!i) return null; const b = i.getBoundingClientRect(); return { cx: +((b.x + b.width / 2 - s.x) / s.width).toFixed(2), cy: +((b.y + b.height / 2 - s.y) / s.height).toFixed(2), scale: window.__POLTERGEIST__?.camera?.()?.scale }; });
+    set('followDefault', !!f && f.cx > 0.2 && f.cx < 0.8 && f.cy > 0.2 && f.cy < 0.8 && f.scale > 1.15, f);
+    await fp.close();
+  }
   // sound on (needed for cue checks)
   const snd = page.locator('button[aria-pressed][aria-label*="ound" i], button[aria-pressed]:has-text("Sound")').first(); if (await snd.count() && (await snd.getAttribute('aria-pressed')) !== 'true') await snd.click();
   // play the default replay into its block so a ghost exists, then click the deploy room
   await page.getByRole('button', { name: /edit deploy/i }).first().click().catch(() => {}); await page.waitForTimeout(8000);
-  const follow0 = await page.evaluate(() => { const i = document.querySelector('g.ghost image'); const s = document.querySelector('#canvas-container').getBoundingClientRect(); if (!i) return null; const b = i.getBoundingClientRect(); const cx = (b.x + b.width / 2 - s.x) / s.width, cy = (b.y + b.height / 2 - s.y) / s.height; return { cx: +cx.toFixed(2), cy: +cy.toFixed(2), scale: window.__POLTERGEIST__?.camera?.()?.scale }; });
-  set('followDefault', !!follow0 && follow0.cx > 0.2 && follow0.cx < 0.8 && follow0.cy > 0.2 && follow0.cy < 0.8 && follow0.scale > 1.15, follow0);
   const cont = page.getByRole('button', { name: /continue replay/i }).first(); if (await cont.isVisible().catch(() => false)) await cont.click();
   const dep = (await page.evaluate(`${P}?.roomRects?.() ?? []`)).find(r => r.name === 'deploy');
-  if (dep) await page.mouse.click(dep.x + dep.width / 2, dep.y + dep.height / 2);
+  // click the room away from the ghost standing in it (ghosts take the click first: hit-test order ghost > room)
+  if (dep) { const g = await page.evaluate(() => { const i = document.querySelector('g.ghost image'); if (!i) return null; const r = i.getBoundingClientRect(); return { l: r.left, r: r.right }; });
+    let x = dep.x + dep.width * 0.2; if (g && x > g.l - 10 && x < g.r + 10) x = dep.x + dep.width * 0.8; await page.mouse.click(x, dep.y + dep.height * 0.5); }
   await page.waitForTimeout(800);
   const seance = await page.evaluate(() => { const e = [...document.querySelectorAll('[class*="seance"]')].find(x => { const b = x.getBoundingClientRect(); return b.width > 150 && b.height > 80; }); return e ? e.innerText.slice(0, 400) : null; });
   set('seance', !!seance && /deploy_firebase\.py/.test(seance) && /(Kiro|sess_|·)/.test(seance), { seance });

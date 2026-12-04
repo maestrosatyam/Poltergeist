@@ -5,6 +5,7 @@ Usage: python3 tools/video/film-assemble.py <film-live dir> <film-cards dir> <ou
 """
 import json, os, subprocess, sys, tempfile
 LIVE, CARDS, OUT = sys.argv[1:4]
+SOUNDTRACK = sys.argv[4] if len(sys.argv) > 4 else None  # music bed + voice (tools/video/music-bed.py); else the narration alone
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 NARR = os.path.join(ROOT, 'docs/poltergeist/release/video/narration')
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
@@ -23,8 +24,11 @@ def concat_list(frames_dir, name):
             f.write(f"file '{os.path.join(frames_dir, fn)}'\nduration {max(d, 0.001):.4f}\n")
     return p, ts[-1]
 
+LIVE_MAP = []  # (a, b, target, out_start) for clips of the live take, to place its sound cues in the film
+TIMELINE = [0.0]
 def clip(lst, a, b, target, out, extra=''):
     a = max(a, 0.0); speed = target / (b - a)
+    if lst.endswith('live.ffconcat'): LIVE_MAP.append((a, b, target, TIMELINE[0]))
     vf = f"trim=start={a}:end={b},setpts=(PTS-STARTPTS)*{speed},tpad=stop_mode=clone:stop_duration={target},fps={FPS},scale=1920:1080,format=yuv420p" + extra  # screencast frames are sparse: hold the last one
     run('-f', 'concat', '-safe', '0', '-i', lst, '-vf', vf, '-t', f'{target}', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', out)
 
@@ -42,6 +46,7 @@ r9, r9_end = concat_list(os.path.join(CARDS, 'replay9'), 'r9.ffconcat')
 C = lambda n: os.path.join(CARDS, n)
 segs = []
 def add(fn): segs.append(fn); return fn
+def advance(sec): TIMELINE[0] += sec
 S = lambda i: os.path.join(W, f's{i:02d}.mp4')
 # 0:00-0:10 the problem
 still(C('c01_terminal.png'), 5.5, add(S(1)), 'pan'); still(C('c02_diff.png'), 4.5, add(S(2)))
@@ -60,6 +65,21 @@ clip(live, m['allow'] - 2.5, m['allow'] + 6.5, 9, add(S(8)), cap); still(C('c06_
 clip(r9, 2.0, min(r9_end, 21.0), 15, add(S(10)))
 # 1:45-2:05 how it works; 2:05-2:25 built with Kiro; 2:25-2:32 end card
 still(C('c08_how.png'), 20, add(S(11))); still(C('c09_kiro.png'), 20, add(S(12))); still(C('c10_end.png'), 7, add(S(13)))
+# place the live take's sound cues at their film times
+cues_out = []
+cues_path = os.path.join(LIVE, 'audio-cues.json')
+if os.path.exists(cues_path):
+    starts, t = [], 0.0
+    for sname in segs:
+        d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', sname], capture_output=True, text=True).stdout.strip() or 0)
+        starts.append((sname, t, d)); t += d
+    live_segs = [x for x in starts if os.path.basename(x[0]) in ('s04.mp4', 's05.mp4', 's06.mp4', 's08.mp4')]
+    for (a, b, target, _), (sname, st, d) in zip(LIVE_MAP, live_segs):
+        for c in json.load(open(cues_path)):
+            r = c.get('r')
+            if r is not None and a <= r <= b: cues_out.append({'kind': c['kind'], 'at': round(st + (r - a) * target / (b - a), 3), 'pan': c.get('pan', 0), 'gain': c.get('gain', 1)})
+json.dump(cues_out, open(os.path.join(W, 'film-cues.json'), 'w'), indent=1)
+print('film cues', len(cues_out))
 lst = os.path.join(W, 'segs.txt'); open(lst, 'w').write(''.join(f"file '{s}'\n" for s in segs))
 video = os.path.join(W, 'video.mp4'); run('-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', video)
 srt = os.path.join(NARR, 'narration-timed.srt')
@@ -67,6 +87,10 @@ srt = os.path.join(NARR, 'narration-timed.srt')
 # cover the block card or a card's bottom row; the voice is loudness-normalised for speech (EBU R128, -16 LUFS)
 style = "FontName=DejaVu Sans,FontSize=12,PrimaryColour=&H00FFFFFF,BorderStyle=1,Outline=0,Shadow=0,MarginV=4,MarginL=20,MarginR=20"
 vf = f"scale=1728:972,pad=1920:1080:96:0:color=0x0a0b15,subtitles={srt}:force_style='{style}'"
-run('-i', video, '-i', os.path.join(NARR, 'narration-timed.wav'), '-vf', vf, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000',
+audio_in = os.path.join(NARR, 'narration-timed.wav')
+if SOUNDTRACK:
+    audio_in = os.path.join(W, 'final-audio.wav')
+    subprocess.run(['python3', os.path.join(ROOT, 'tools/video/film-sfx.py'), os.path.join(W, 'film-cues.json'), SOUNDTRACK, audio_in], check=True)
+run('-i', video, '-i', audio_in, '-vf', vf, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', OUT)
 print('wrote', OUT, 'work dir', W)

@@ -53,6 +53,9 @@ const mark = k => { marks[k] = +now().toFixed(3); log('mark', k, marks[k]); };
 mark('start');
 await page.waitForTimeout(4000);
 const dismiss = page.getByRole('button', { name: /dismiss|close/i }).first(); if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
+// turn the viewer's procedural sound on, so its cue log (whoosh, thunder, …) can be re-created in the film's soundtrack
+const sound = page.locator('button[aria-pressed]:has-text("Sound"), button[aria-pressed][aria-label*="ound" i]').first();
+if (await sound.count() && (await sound.getAttribute('aria-pressed')) !== 'true') { await sound.click(); log('sound on'); }
 
 // 3) Kiro run 1
 const events = () => { try { return fs.readFileSync(path.join(D, '.poltergeist/events.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return {}; } }); } catch { return []; } };
@@ -92,6 +95,9 @@ const sid = (fs.readdirSync(path.join(D, '.poltergeist/acp')).join(' ').match(/s
 mark('kiro2_start'); await run(['--resume-id', sid, 'I approved that one write. Go ahead with the change now.'], 'kiro_run2_raw.txt');
 for (let i = 0; i < 60 && !events().some(e => e.kind === 'ward_allow' && /pass/.test(e.detail || '')); i++) await page.waitForTimeout(500);
 mark('write'); await page.waitForTimeout(6000); mark('end');
+const audio = await page.evaluate(() => ({ timeOrigin: performance.timeOrigin, log: window.__POLTERGEIST__?.audio?.log?.() ?? [] })).catch(() => ({ timeOrigin: 0, log: [] }));
+// cue time on the marks clock: (timeOrigin + wall) / 1000 - wallAtT0
+fs.writeFileSync(path.join(OUT, 'audio-cues.json'), JSON.stringify(audio.log.filter(c => typeof c === 'object').map(c => ({ kind: c.kind, pan: c.pan ?? 0, gain: c.gain ?? 1, r: typeof c.wall === 'number' ? +(((audio.timeOrigin + c.wall) / 1000) - wallAtT0).toFixed(3) : null })), null, 1));
 await cdp.send('Page.stopScreencast').catch(() => {});
 await browser.close(); srv.kill(); clearTimeout(wd);
 // 5) Kiro's replies and the diff

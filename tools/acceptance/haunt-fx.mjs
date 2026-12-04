@@ -80,12 +80,14 @@ try {
   set('sound', hasToggle && before !== 'running' && audio.state === 'running' && kinds.has('ambient') && (kinds.has('thunder') || kinds.has('stinger')) && kinds.has('whoosh') && muted === 'muted' && persisted === 'true', { hasToggle, before, state: audio.state, kinds: [...kinds], afterToggleOff: muted, persistedOnAfterReload: persisted });
   set('fps', ((await page.evaluate(() => window.__POLTERGEIST__?.state?.()?.fps ?? 0)) >= 24), { fps: await page.evaluate(() => window.__POLTERGEIST__?.state?.()?.fps ?? 0) });
   await page.screenshot({ path: '/tmp/haunt-fx.png' });
-  const frameMs = async p => p.evaluate(async () => { const ts = []; await new Promise(r => { const f = t => { ts.push(t); if (ts.length < 120) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); const d = ts.slice(1).map((t, i) => t - ts[i]).sort((a, b) => a - b); return Math.round(d[Math.floor(d.length * 0.9)]); });
+  // p90 frame interval: 2 s warm-up, then 3 runs of 120 frames; report the median of the three p90s (single reads are noisy)
+  const oneRun = p => p.evaluate(async () => { const ts = []; await new Promise(r => { const f = t => { ts.push(t); if (ts.length < 120) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); const d = ts.slice(1).map((t, i) => t - ts[i]).sort((a, b) => a - b); return d[Math.floor(d.length * 0.9)]; });
+  const frameMs = async p => { await p.waitForTimeout(2000); const r = [await oneRun(p), await oneRun(p), await oneRun(p)].sort((a, b) => a - b); return Math.round(r[1]); };
   const p90on = await frameMs(page);
   const fx = page.getByRole('button', { name: /effects/i }).first(); const hasFx = await fx.count() > 0;
   let off = null, p90off = null;
   if (hasFx) { await fx.click(); await page.waitForTimeout(600); off = await page.evaluate(() => [...document.querySelectorAll('[class*="fog"], [class*="bat"], [class*="raven"], [class*="trail"]')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && parseFloat(getComputedStyle(e).opacity || '1') > 0.05; }).length); p90off = await frameMs(page); }
-  set('effects', hasFx && off === 0 && p90on <= 50, { hasEffectsToggle: hasFx, decorationVisibleWithEffectsOff: off, p90FrameMsOn: p90on, p90FrameMsOff: p90off });
+  set('effects', hasFx && off === 0 && p90on <= 50 && (p90off === null || p90off <= 50), { hasEffectsToggle: hasFx, decorationVisibleWithEffectsOff: off, p90FrameMsOn: p90on, p90FrameMsOff: p90off });
   await page.close();
   // phones get lite mode automatically
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
