@@ -1960,3 +1960,8 @@ body.fx-lite #ghost-trails {
     animation: none !important;
   }
 }
+
+/* World creatures (SVG, in the scene): animate about their own box */
+.world-creature { cursor: pointer; }
+.world-creature, .world-creature .creature-body, .world-creature .bubble, .world-creature .steam-puff { transform-box: fill-box; transform-origin: 50% 100%; }
+.world-creature:hover .creature-body { opacity: 0.85; }

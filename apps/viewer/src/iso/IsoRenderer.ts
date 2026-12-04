@@ -648,6 +648,91 @@ export class IsoRenderer {
     for (const room of sorted) {
       this.drawRoom(room)
     }
+    this.drawWorldDecor(rooms)
+  }
+
+  // Scenery that belongs to the world, so it zooms and pans with the house: the neighbourhood around the mansion
+  // (drawn behind it in the background layer), a bubbling cauldron in the Foyer and a skeleton leaning in a room.
+  // Redrawn only with the rooms (layout or lit-state change), never per frame.
+  private drawWorldDecor(rooms: Room[]) {
+    const NS = 'http://www.w3.org/2000/svg'
+    this.backgroundLayer.querySelector('.neighbourhood')?.remove()
+    this.propLayer.querySelectorAll('.world-creature').forEach(e => e.remove())
+    if (!rooms.length) return
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+    for (const r of rooms) {
+      const { x, z, width, height } = r.bounds
+      for (const [wx, wz] of [[x, z], [x + width, z], [x, z + height], [x + width, z + height]]) {
+        const p = this.worldToIso(wx, wz)
+        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y)
+      }
+    }
+    const midY = (minY + maxY) / 2
+    const hood = document.createElementNS(NS, 'g')
+    hood.setAttribute('class', 'neighbourhood')
+    hood.setAttribute('pointer-events', 'none')
+    const shape = (d: string, fill = '#0b0916', opacity = '0.95') => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('fill', fill); e.setAttribute('opacity', opacity); hood.appendChild(e) }
+    const lit = (x: number, y: number, w: number, h: number, delay: number) => { const e = document.createElementNS(NS, 'rect'); e.setAttribute('x', String(x)); e.setAttribute('y', String(y)); e.setAttribute('width', String(w)); e.setAttribute('height', String(h)); e.setAttribute('fill', '#ffb866'); e.setAttribute('class', 'flickering-window'); e.style.animationDelay = `${delay}s`; hood.appendChild(e) }
+    // crooked house, left of the mansion
+    const lx = minX - 40, ly = midY + 40
+    shape(`M ${lx - 170} ${ly} L ${lx - 170} ${ly - 120} L ${lx - 95} ${ly - 205} L ${lx - 15} ${ly - 112} L ${lx} ${ly} Z`)
+    shape(`M ${lx - 60} ${ly - 150} L ${lx - 60} ${ly - 190} L ${lx - 40} ${ly - 190} L ${lx - 40} ${ly - 128} Z`)
+    lit(lx - 140, ly - 100, 18, 26, 0); lit(lx - 95, ly - 100, 18, 26, 0.7); lit(lx - 118, ly - 50, 18, 26, 1.4)
+    // taller house, right of the mansion
+    const rx = maxX + 40, ry = midY + 20
+    shape(`M ${rx} ${ry} L ${rx + 8} ${ry - 150} L ${rx + 85} ${ry - 250} L ${rx + 160} ${ry - 145} L ${rx + 150} ${ry} Z`)
+    lit(rx + 40, ry - 140, 16, 24, 2.1); lit(rx + 95, ry - 90, 16, 24, 2.8)
+    // church tower behind the roofline
+    const tx = (minX + maxX) / 2 + (maxX - minX) * 0.3, ty = minY + 40
+    shape(`M ${tx - 28} ${ty} L ${tx - 28} ${ty - 200} L ${tx} ${ty - 290} L ${tx + 28} ${ty - 200} L ${tx + 28} ${ty} Z`)
+    shape(`M ${tx - 3} ${ty - 330} L ${tx + 3} ${ty - 330} L ${tx + 3} ${ty - 290} L ${tx - 3} ${ty - 290} Z M ${tx - 14} ${ty - 316} L ${tx + 14} ${ty - 316} L ${tx + 14} ${ty - 310} L ${tx - 14} ${ty - 310} Z`)
+    lit(tx - 8, ty - 180, 16, 30, 3.3)
+    // graveyard fence in front, lower left
+    let fence = ''
+    for (let i = 0; i < 16; i++) { const fx = minX + 20 + i * 22, fy = maxY - 10 + i * 6; fence += `M ${fx} ${fy} L ${fx} ${fy - 44} L ${fx + 3} ${fy - 52} L ${fx + 6} ${fy - 44} L ${fx + 6} ${fy} Z ` }
+    shape(fence, '#0b0916', '0.8')
+    this.backgroundLayer.appendChild(hood)
+
+    // creatures in rooms (clickable; main.ts plays their sounds)
+    const pick = (pred: (r: Room) => boolean, fallback: Room) => rooms.find(pred) ?? fallback
+    const foyer = pick(r => /foyer/i.test(r.name), rooms[0])
+    const skelRoom = pick(r => r.name === 'tools', rooms[rooms.length - 1])
+    const place = (cls: string, room: Room, fx: number, fz: number, w: number, h: number, inner: string) => {
+      const p = this.worldToIso(room.bounds.x + room.bounds.width * fx, room.bounds.z + room.bounds.height * fz)
+      const g = document.createElementNS(NS, 'g')
+      g.setAttribute('class', `${cls} world-creature`)
+      g.setAttribute('role', 'button')
+      g.setAttribute('aria-label', cls)
+      g.setAttribute('transform', `translate(${p.x - w / 2} ${p.y - h})`)
+      const inner2 = document.createElementNS(NS, 'g')
+      inner2.setAttribute('class', 'creature-body')
+      inner2.innerHTML = inner
+      g.appendChild(inner2)
+      g.addEventListener('click', (e) => {
+        e.stopPropagation()
+        // animate the inner body: a CSS transform on the outer group would replace its placement
+        inner2.classList.add(`${cls}-react`)
+        setTimeout(() => inner2.classList.remove(`${cls}-react`), 1000)
+        this.handleCreatureClick(cls)
+      })
+      this.propLayer.appendChild(g)
+    }
+    place('cauldron', foyer, 0.25, 0.75, 60, 60, `
+      <ellipse cx="30" cy="56" rx="24" ry="5" fill="#000" opacity="0.4"/>
+      <path d="M 12 24 Q 9 30 12 42 L 18 54 L 42 54 L 48 42 Q 51 30 48 24 Z" fill="#2a2832"/>
+      <ellipse cx="30" cy="24" rx="18" ry="5" fill="#3d8f55"/>
+      <circle class="bubble bubble-1" cx="24" cy="22" r="2.5" fill="#7cff9b"/>
+      <circle class="bubble bubble-2" cx="34" cy="23" r="3" fill="#7cff9b"/>
+      <circle class="bubble bubble-3" cx="30" cy="21" r="2" fill="#7cff9b"/>
+      <ellipse class="steam-puff" cx="30" cy="10" rx="10" ry="5" fill="#7cff9b" opacity="0.3"/>`)
+    place('skeleton', skelRoom, 0.8, 0.25, 40, 64, `
+      <g fill="#e8e4d8">
+        <circle cx="20" cy="9" r="8"/><rect x="17" y="17" width="6" height="22"/><rect x="9" y="21" width="22" height="3"/>
+        <rect x="11" y="27" width="18" height="2"/><rect x="11" y="31" width="18" height="2"/>
+        <rect x="9" y="21" width="3" height="16"/><rect x="28" y="21" width="3" height="16"/>
+        <rect x="14" y="39" width="4" height="22"/><rect x="22" y="39" width="4" height="22"/>
+      </g>
+      <circle cx="17" cy="8" r="2" fill="#1a1722"/><circle cx="23" cy="8" r="2" fill="#1a1722"/>`)
   }
 
   private drawRoom(room: Room) {
@@ -1882,8 +1967,10 @@ export class IsoRenderer {
   }
 
   public rattleSkeletonOnBlock() {
-    if (this.atmosphere) {
-      this.atmosphere.rattleSkeleton()
+    const skeleton = this.propLayer.querySelector('.skeleton .creature-body')
+    if (skeleton && !this.reducedMotion) {
+      skeleton.classList.add('skeleton-rattle')
+      setTimeout(() => skeleton.classList.remove('skeleton-rattle'), 500)
     }
   }
 

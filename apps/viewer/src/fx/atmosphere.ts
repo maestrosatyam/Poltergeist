@@ -55,7 +55,6 @@ export class Atmosphere {
       this.container.appendChild(this.atmosphereContainer)
     }
 
-    this.createNeighbourhood()
     this.createFog()
     this.createLights()
     this.createClickableCreatures()
@@ -295,72 +294,7 @@ export class Atmosphere {
     })
     this.atmosphereContainer.appendChild(witch)
 
-    // Bubbling cauldron (at the Foyer - center-ish)
-    const cauldron = document.createElement('div')
-    cauldron.className = 'cauldron'
-    cauldron.style.cssText = `
-      position: absolute;
-      width: 50px;
-      height: 50px;
-      left: 48%;
-      top: 65%;
-      pointer-events: auto;
-      cursor: pointer;
-      z-index: 3;
-    `
-    cauldron.innerHTML = `
-      <svg viewBox="0 0 50 50" width="50" height="50">
-        <!-- Cauldron pot -->
-        <path d="M 10 20 Q 8 25 10 35 L 15 45 L 35 45 L 40 35 Q 42 25 40 20 Z" fill="#2a2832" opacity="0.9"/>
-        <ellipse cx="25" cy="20" rx="15" ry="4" fill="#1a1824"/>
-        <!-- Bubbles (CSS animated) -->
-        <circle class="bubble bubble-1" cx="20" cy="30" r="2" fill="#7cff9b" opacity="0.6"/>
-        <circle class="bubble bubble-2" cx="28" cy="32" r="2.5" fill="#7cff9b" opacity="0.6"/>
-        <circle class="bubble bubble-3" cx="25" cy="28" r="1.5" fill="#7cff9b" opacity="0.6"/>
-        <!-- Steam puff -->
-        <ellipse class="steam-puff" cx="25" cy="10" rx="8" ry="4" fill="#7cff9b" opacity="0.3"/>
-      </svg>
-    `
-    cauldron.addEventListener('click', (e) => {
-      e.stopPropagation()
-      cauldron.classList.add('cauldron-react')
-      setTimeout(() => cauldron.classList.remove('cauldron-react'), 1000)
-      this.onCreatureClick?.('cauldron')
-    })
-    this.atmosphereContainer.appendChild(cauldron)
-
-    // Skeleton (leaning in a room, rattles on ward blocks)
-    const skeleton = document.createElement('div')
-    skeleton.className = 'skeleton'
-    skeleton.style.cssText = `
-      position: absolute;
-      width: 40px;
-      height: 60px;
-      left: 70%;
-      top: 55%;
-      pointer-events: auto;
-      cursor: pointer;
-      z-index: 3;
-    `
-    skeleton.innerHTML = `
-      <svg viewBox="0 0 40 60" width="40" height="60">
-        <!-- Skeleton silhouette -->
-        <circle cx="20" cy="10" r="8" fill="#e8e4d8" opacity="0.9"/>
-        <rect x="17" y="18" width="6" height="20" fill="#e8e4d8" opacity="0.9"/>
-        <rect x="17" y="38" width="6" height="12" fill="#e8e4d8" opacity="0.9"/>
-        <rect x="12" y="22" width="8" height="3" fill="#e8e4d8" opacity="0.9"/>
-        <rect x="20" y="22" width="8" height="3" fill="#e8e4d8" opacity="0.9"/>
-        <rect x="14" y="50" width="5" height="8" fill="#e8e4d8" opacity="0.9"/>
-        <rect x="21" y="50" width="5" height="8" fill="#e8e4d8" opacity="0.9"/>
-      </svg>
-    `
-    skeleton.addEventListener('click', (e) => {
-      e.stopPropagation()
-      skeleton.classList.add('skeleton-react')
-      setTimeout(() => skeleton.classList.remove('skeleton-react'), 1000)
-      this.onCreatureClick?.('skeleton')
-    })
-    this.atmosphereContainer.appendChild(skeleton)
+    // The cauldron, the skeleton and the neighbourhood live in the scene (IsoRenderer.drawWorldDecor) so they move with the camera
 
     // Bat flock (3 bats flapping across regularly)
     for (let i = 0; i < 3; i++) {
