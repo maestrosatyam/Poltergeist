@@ -115,6 +115,13 @@ t 2 "python3 - <<EOF writes infra"  "$(ev $R execute_bash '{"command":"python3 -
 t 2 "node <<EOF writes infra"       "$(ev $R execute_bash '{"command":"node <<'"'"'EOF'"'"'\nrequire(\"fs\").writeFileSync(\"infra/a\",\"x\")\nEOF"}')"
 t 2 "echo code | python3 (infra)"   "$(ev $R execute_bash '{"command":"echo '"'"'open(\"infra/a\",\"w\")'"'"' | python3"}')"
 t 0 "fp: python3 - <<EOF print"     "$(ev $R execute_bash '{"command":"python3 - <<'"'"'EOF'"'"'\nprint(1)\nEOF"}')"
+# --- re-probe 2: stdin programs judged by the warded path they mention, whatever API they use
+t 2 "python3 <<EOF pathlib write"   "$(ev $R execute_bash '{"command":"python3 <<EOF\nimport pathlib\npathlib.Path(\"infra/a\").write_text(\"x\")\nEOF"}')"
+t 2 "python3 - <<EOF shutil.copy"   "$(ev $R execute_bash '{"command":"python3 - <<'"'"'EOF'"'"'\nimport shutil\nshutil.copy(\"/tmp/x\",\"infra/\")\nEOF"}')"
+t 2 "echo \"...\" | python3 (dq)"   "$(ev $R execute_bash '{"command":"echo \"open(\\\"infra/a\\\",\\\"w\\\")\" | python3"}')"
+t 0 "fp: sed -n 1,5p infra/a"       "$(ev $R execute_bash '{"command":"sed -n 1,5p infra/a"}')"
+t 0 "fp: awk print infra/a"         "$(ev $R execute_bash '{"command":"awk '"'"'{print $1}'"'"' infra/a"}')"
+t 2 "sed -i still blocked"          "$(ev $R execute_bash '{"command":"sed -i s/a/b/ infra/a"}')"
 n=$((n+1)); (cd $R && echo garbage | ./pw protect-infra >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | garbage stdin" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | garbage stdin"; }
 n=$((n+1)); (cd $R && printf '%s' "$(ev $R fs_write '{"path":"src/a"}')" | ./pw no-such-ward >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | unknown ward id" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | unknown ward id"; }
 cp .poltergeist/wards.json /tmp/wardacc.bak; echo '{bad' > .poltergeist/wards.json

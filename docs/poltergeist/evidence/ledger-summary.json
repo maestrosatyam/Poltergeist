@@ -1,9 +1,9 @@
 {
  "generated_by": "tools/ledger-summary.py",
- "acp_streams": 85,
- "acp_credits_total": 848.7347,
- "hook_log_lines": 13718,
- "hook_log_sessions": 75,
+ "acp_streams": 86,
+ "acp_credits_total": 855.7514,
+ "hook_log_lines": 13823,
+ "hook_log_sessions": 76,
  "ward_blocks": 49,
  "streams": [
   {
@@ -676,6 +676,14 @@
    "model": "[redacted]",
    "mode": "vibe",
    "credits": 10.7067,
+   "status": "success"
+  },
+  {
+   "stream": "20261204T080202Z.jsonl",
+   "session": "sess_cc3f7a6a-e95b-4b94-acf6-91ee2429abe4",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 7.0167,
    "status": "success"
   },
   {
@@ -1661,6 +1669,24 @@
     "read": 42,
     "write": 69,
     "shell": 109
+   }
+  },
+  "sess_cc3f7a6a-e95b-4b94-acf6-91ee2429abe4": {
+   "first_ts": 1796371329911,
+   "last_ts": 1796371950512,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 36,
+    "tool_post": 36,
+    "ward_allow": 25,
+    "file_save": 5,
+    "stop": 1
+   },
+   "ops": {
+    "read": 22,
+    "shell": 57,
+    "write": 18
    }
   },
   "sess_cc5d6d63-d14a-4fe5-a9ff-17ac879b0765": {

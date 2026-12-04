@@ -1,0 +1,8 @@
+Finish the stdin-interpreter rule and one false positive (packages/ward only). Thermal rule: heavy commands via `bash tools/heavy.sh <cmd>` (never nested). Hard cap 25 minutes; nothing else.
+the re-probe shows session ZZ keyed on specific write APIs and quoting, not on the rule. Still allowed (exit 0) under a ward on infra/:
+- `python3 <<EOF` (no `-`) whose body uses `pathlib.Path("infra/a").write_text("x")`
+- `python3 - <<'EOF'` whose body uses `shutil.copy("/tmp/x","infra/")`
+- `echo "open(\"infra/a\",\"w\")" | python3` (escaped double quotes)
+Rule (replace the API-specific check): an interpreter (python, python3, python3.x, node, perl, ruby, bash, sh, zsh) whose program comes from stdin (a bare heredoc, `-`, or a pipe into it) is BLOCKED when the program text (heredoc body or piped text, after removing shell quoting and backslash escapes) mentions a warded path, a self-protected path (.poltergeist, .kiro/hooks, node_modules/@poltergeist) or `allow`, whatever API it uses. `python3 - <<'EOF'\nprint(1)\nEOF` stays allowed.
+False positive: `sed -n 1,5p infra/a` and `awk '{print $1}' infra/a` are blocked although read-only. Treat sed as read-only unless it has -i / --in-place (or a `w` command writing a file), and awk as read-only unless its program or the command redirects output into a path. `sed -i s/a/b/ infra/a` stays blocked.
+Gates (fixed, do not edit): `bash tools/ward-acceptance.sh` must end "failures: 0" (116 cases, 6 new). Still green: `bash tools/acceptance/ward-pass.sh`, `bash tools/acceptance/hooks-block.sh`, `bash tools/acceptance/hook-fail-closed.sh`, `bash tools/heavy.sh npm test --silent` (root). Paste outputs. Do not run npm install. Do not edit tools/. Never use pkill -f or pattern kills.

@@ -6,8 +6,24 @@
 
 import { describe, it, expect } from "vitest"
 import fc from "fast-check"
-import { existsSync } from "fs"
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from "fs"
+import { tmpdir } from "os"
+import { join, resolve } from "path"
+import { fileURLToPath } from "url"
 import { compileWard, compileAllWards, Ward } from "./index.js"
+
+// The wrapper tests run the generated hook command the way Kiro does: from a workspace root whose
+// node_modules contains the ward package, with the test's own .poltergeist/wards.json.
+const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../../..")
+const WARD_BIN = join(REPO_ROOT, "node_modules/@poltergeist/ward/dist/bin.js")
+function scratchWorkspace(wards: Ward[]): string {
+  const dir = mkdtempSync(join(tmpdir(), "compiler-wrapper-"))
+  mkdirSync(join(dir, ".poltergeist"))
+  writeFileSync(join(dir, ".poltergeist/wards.json"), JSON.stringify({ version: 1, wards }))
+  mkdirSync(join(dir, ".git"))
+  symlinkSync(join(REPO_ROOT, "node_modules"), join(dir, "node_modules"))
+  return dir
+}
 
 /**
  * Deterministic ward ID generator using fast-check
@@ -358,13 +374,14 @@ describe("selfTestWardHook", () => {
 })
 
 describe("Ward hook command behavior", () => {
-  it.skipIf(!existsSync('node_modules/@poltergeist/ward/dist/bin.js'))("exits 2 with block message when ward blocks (no hint)", async () => {
+  it.skipIf(!existsSync(WARD_BIN))("exits 2 with block message when ward blocks (no hint)", async () => {
     const { spawn } = await import("child_process")
     const { compileAllWards } = await import("./index.js")
     
     const wards = [{ id: "test-ward", name: "Test Ward", paths: ["deploy/"] }]
     const hookFile = compileAllWards(wards)
     const command = hookFile.hooks[0].action.command
+    const ws = scratchWorkspace(wards)
     
     // Simulate a block by providing a synthetic event that will trigger a ward
     const syntheticEvent = JSON.stringify({
@@ -372,13 +389,13 @@ describe("Ward hook command behavior", () => {
       tool_name: "fs_write",
       tool_input: { path: "deploy/test.txt", text: "test" },
       session_id: "test-session",
-      cwd: process.cwd()
+      cwd: ws
     })
     
     const result = await new Promise<{ code: number | null; stderr: string }>((resolve) => {
       let stderr = ""
       const proc = spawn("bash", ["-c", command], {
-        cwd: process.cwd(),
+        cwd: ws,
         stdio: ["pipe", "pipe", "pipe"]
       })
       
@@ -408,13 +425,14 @@ describe("Ward hook command behavior", () => {
     expect(result.stderr).not.toContain("Poltergeist ward not installed")
   })
 
-  it.skipIf(!existsSync('node_modules/@poltergeist/ward/dist/bin.js'))("exits 0 with no stderr when ward allows", async () => {
+  it.skipIf(!existsSync(WARD_BIN))("exits 0 with no stderr when ward allows", async () => {
     const { spawn } = await import("child_process")
     const { compileAllWards } = await import("./index.js")
     
     const wards = [{ id: "test-ward", name: "Test Ward", paths: ["deploy/"] }]
     const hookFile = compileAllWards(wards)
     const command = hookFile.hooks[0].action.command
+    const ws = scratchWorkspace(wards)
     
     // Simulate an allow by providing an event outside the warded path
     const syntheticEvent = JSON.stringify({
@@ -422,13 +440,13 @@ describe("Ward hook command behavior", () => {
       tool_name: "fs_write",
       tool_input: { path: "src/test.txt", text: "test" },
       session_id: "test-session",
-      cwd: process.cwd()
+      cwd: ws
     })
     
     const result = await new Promise<{ code: number | null; stderr: string }>((resolve) => {
       let stderr = ""
       const proc = spawn("bash", ["-c", command], {
-        cwd: process.cwd(),
+        cwd: ws,
         stdio: ["pipe", "pipe", "pipe"]
       })
       

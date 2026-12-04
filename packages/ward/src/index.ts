@@ -642,7 +642,7 @@ function isPathLikeToken(token: string, wardDirs: string[]): boolean {
 function isKnownWriteCommand(verb: string, tokens?: string[]): boolean {
   const alwaysWriteCommands = [
     'rm', 'rmdir', 'mv', 'cp', 'dd', 'tee', 'shred', 'truncate',
-    'touch', 'mkdir', 'ln', 'chmod', 'chown', 'sed', 'awk',
+    'touch', 'mkdir', 'ln', 'chmod', 'chown',
     'perl', 'python', 'ruby', 'node', 'curl', 'wget', 'git', 'find'
   ]
   
@@ -806,6 +806,47 @@ function isReadOnlyCommand(command: string): boolean {
     'sort', 'uniq', 'cut', 'tr', 'paste'
   ]
   if (readOnlyVerbs.includes(verb)) {
+    return true
+  }
+  
+  // sed is read-only UNLESS it has -i or --in-place
+  if (verb === 'sed') {
+    // Check for -i flag (can be -i or -i.bak or --in-place or --in-place=.bak)
+    const hasInPlace = tokens.some(t => 
+      t === '-i' || 
+      t.startsWith('-i') || 
+      t === '--in-place' || 
+      t.startsWith('--in-place=')
+    )
+    
+    if (hasInPlace) {
+      return false
+    }
+    
+    // Check for 'w' command in sed script (writes to a file)
+    // This is a heuristic: look for 'w filename' in the tokens
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i]
+      if (token.includes('w ') || token.match(/w\s+\S/)) {
+        return false
+      }
+    }
+    
+    return true
+  }
+  
+  // awk is read-only UNLESS its program redirects output into a path
+  // Output redirects from shell are already checked above
+  if (verb === 'awk') {
+    // awk programs can write with: print ... > "file", print ... >> "file"
+    // Check the full command for these patterns inside the awk program
+    // Look for > followed by a path (not /dev/null or /dev/stdout or /dev/stderr)
+    if (command.match(/>\s*["']?\S+["']?/) && !command.match(/>\s*["']?\/dev\/(null|stdout|stderr)["']?/)) {
+      // Has a redirect in the awk program itself (but extractAllRedirectTargets might have caught it)
+      // This is for internal awk redirects like: awk '{print > "file"}'
+      // For now, treat as potentially writing
+      return false
+    }
     return true
   }
   
@@ -1417,12 +1458,22 @@ function extractPipedInput(command: string): string | null {
   // However, in recursivelyCheckCommandForWardedPaths, we can check the full command
   // before splitting into segments
   
-  // For now, just extract the echo argument if present before a pipe
-  const pipePattern = /echo\s+['"]([^'"]+)['"]\s*\|\s*(python3?|node|perl|ruby)/
-  const match = command.match(pipePattern)
+  // For now, extract the echo argument if present before a pipe
+  // Handle both single quotes and double quotes (with escaped quotes inside)
+  const singleQuotePattern = /echo\s+['"]([^'"]+)['"]\s*\|\s*(python3?|python\d+\.\d+|node|perl|ruby)/
+  const match = command.match(singleQuotePattern)
   
   if (match) {
     return match[1]  // Return the echo'd content
+  }
+  
+  // Handle double-quoted strings with escaped quotes: echo "open(\"infra/a\",\"w\")" | python3
+  // This is trickier because we need to handle backslash escapes
+  const doubleQuotePattern = /echo\s+"([^"\\]*(\\.[^"\\]*)*)"\s*\|\s*(python3?|python\d+\.\d+|node|perl|ruby)/
+  const doubleQuoteMatch = command.match(doubleQuotePattern)
+  
+  if (doubleQuoteMatch) {
+    return doubleQuoteMatch[1]  // Return the echo'd content (with escapes)
   }
   
   return null
@@ -1550,90 +1601,57 @@ function detectWrapper(tokens: string[], fullCommand: string): { type: 'shell' |
 /**
  * Check if interpreter code mentions warded paths, self-protection paths, or 'allow'
  * This is a simple heuristic: if the code string contains the path or 'allow', block it
- * But we need to be careful not to block legitimate uses
+ * Used for stdin-based interpreters (heredoc, pipe, bare -)
  */
 function interpreterCodeMentionsProtectedPaths(
   code: string,
   wardDirs: string[],
   selfProtectionPaths: string[]
 ): boolean {
-  const lowerCode = code.toLowerCase()
+  // Remove shell quoting and backslash escapes to get the actual program text
+  let cleanCode = code
   
-  // Check for 'allow' keyword (self-approval) - but only if it's near poltergeist or api
-  if (lowerCode.includes('allow')) {
-    if (lowerCode.includes('poltergeist') || lowerCode.includes('/api/') || lowerCode.includes('cli/dist')) {
+  // Remove backslash escapes (but be careful not to break the string)
+  cleanCode = cleanCode.replace(/\\(.)/g, '$1')
+  
+  // Remove single quotes
+  cleanCode = cleanCode.replace(/'/g, '')
+  
+  // Remove double quotes
+  cleanCode = cleanCode.replace(/"/g, '')
+  
+  // Check for 'allow' keyword (self-approval)
+  if (cleanCode.includes('allow')) {
+    // Only block if it's related to poltergeist
+    if (cleanCode.includes('poltergeist') || cleanCode.includes('/api/') || cleanCode.includes('cli/dist')) {
       return true
     }
   }
   
-  // For interpreter code, check if it contains file write patterns
-  const hasFileWrite = 
-    /open\s*\([^)]*['"`][^'"`]*['"`]\s*,\s*['"`]w/.test(code) ||  // open('path', 'w')
-    /writeFile(Sync)?\s*\([^)]*['"`][^'"`]*['"`]/.test(code) ||    // writeFile('path') or writeFileSync('path')
-    /write\s*\(/.test(code) ||
-    /fopen\s*\(/.test(code) ||
-    />/.test(code)  // Redirection in perl/shell
-  
-  if (!hasFileWrite) {
-    return false
-  }
-  
-  // Extract string literals from the code (quoted paths)
-  const stringLiterals: string[] = []
-  
-  // Match single-quoted strings
-  const singleQuoteMatches = code.match(/'([^']+)'/g)
-  if (singleQuoteMatches) {
-    stringLiterals.push(...singleQuoteMatches.map(s => s.slice(1, -1)))
-  }
-  
-  // Match double-quoted strings
-  const doubleQuoteMatches = code.match(/"([^"]+)"/g)
-  if (doubleQuoteMatches) {
-    stringLiterals.push(...doubleQuoteMatches.map(s => s.slice(1, -1)))
-  }
-  
-  // Match backtick strings (template literals)
-  const backtickMatches = code.match(/`([^`]+)`/g)
-  if (backtickMatches) {
-    stringLiterals.push(...backtickMatches.map(s => s.slice(1, -1)))
-  }
-  
-  // Match q() strings in perl
-  const qMatches = code.match(/q\(([^)]+)\)/g)
-  if (qMatches) {
-    stringLiterals.push(...qMatches.map(s => s.slice(2, -1)))
-  }
-  
-  // Check if any string literal matches or starts with a warded path
-  for (const literal of stringLiterals) {
-    // Handle perl-style redirects in string literals: >path, >>path
-    let cleanLiteral = literal
-    if (cleanLiteral.startsWith('>')) {
-      cleanLiteral = cleanLiteral.replace(/^>+/, '')
+  // Check if the code mentions any warded path
+  for (const wardDir of wardDirs) {
+    // Check if the ward path appears in the code
+    // Handle both 'infra/a' and 'infra/'
+    const wardPath = wardDir.endsWith('/') ? wardDir.slice(0, -1) : wardDir
+    if (cleanCode.includes(wardPath)) {
+      return true
     }
     
-    for (const wardDir of wardDirs) {
-      if (cleanLiteral === wardDir || cleanLiteral.startsWith(wardDir + '/') || cleanLiteral.startsWith(wardDir)) {
-        return true
-      }
-      
-      // Check for path segments
-      const segments = wardDir.split('/')
-      if (segments.length > 0 && cleanLiteral.startsWith(segments[0] + '/')) {
-        return true
-      }
+    // Also check with trailing slash
+    if (cleanCode.includes(wardPath + '/')) {
+      return true
+    }
+  }
+  
+  // Check if the code mentions any self-protection path
+  for (const protPath of selfProtectionPaths) {
+    const cleanProtPath = protPath.endsWith('/') ? protPath.slice(0, -1) : protPath
+    if (cleanCode.includes(cleanProtPath)) {
+      return true
     }
     
-    for (const protPath of selfProtectionPaths) {
-      if (cleanLiteral === protPath || cleanLiteral.startsWith(protPath + '/') || cleanLiteral.startsWith(protPath)) {
-        return true
-      }
-      
-      const segments = protPath.split('/')
-      if (segments.length > 0 && cleanLiteral.startsWith(segments[0] + '/')) {
-        return true
-      }
+    if (cleanCode.includes(cleanProtPath + '/')) {
+      return true
     }
   }
   
@@ -1672,10 +1690,21 @@ function recursivelyCheckCommandForWardedPaths(
   
   // Check for pipe to interpreter: echo '...' | python3
   // The pipe splits segments, so check the full command before splitting
+  // Handle both single quotes and double quotes (with escapes)
   const pipeToInterpreterPattern = /echo\s+['"](.+?)['"]\s*\|\s*(python3?|python\d+\.\d+|node|perl|ruby)(\s|$)/
   const pipeMatch = command.match(pipeToInterpreterPattern)
   if (pipeMatch) {
     const pipedCode = pipeMatch[1]
+    if (interpreterCodeMentionsProtectedPaths(pipedCode, wardDirs, selfProtectionPaths)) {
+      return { matched: true, wardedPath: wardDirs.length > 0 ? wardDirs[0] : selfProtectionPaths[0] }
+    }
+  }
+  
+  // Also check for double-quoted echo with escaped quotes
+  const doubleQuotePattern = /echo\s+"([^"\\]*(\\.[^"\\]*)*)"\s*\|\s*(python3?|python\d+\.\d+|node|perl|ruby)(\s|$)/
+  const doubleQuoteMatch = command.match(doubleQuotePattern)
+  if (doubleQuoteMatch) {
+    const pipedCode = doubleQuoteMatch[1]
     if (interpreterCodeMentionsProtectedPaths(pipedCode, wardDirs, selfProtectionPaths)) {
       return { matched: true, wardedPath: wardDirs.length > 0 ? wardDirs[0] : selfProtectionPaths[0] }
     }

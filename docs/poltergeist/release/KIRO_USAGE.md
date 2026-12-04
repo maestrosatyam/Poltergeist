@@ -1,10 +1,10 @@
 # Poltergeist: every Kiro session that built it
 
-Compiled 2026-12-04 (IST), after session ZZ, from:
-- `.poltergeist/acp/*.jsonl`: the ACP `stream-json` output of each headless run (85 files). Credits are the sum of `meteringUsage[].value` in each file; the model is the last `configOptions` value with id `model`; the mode is the one with id `mode`.
+Compiled 2026-12-04 (IST), after session AAA, from:
+- `.poltergeist/acp/*.jsonl`: the ACP `stream-json` output of each headless run (86 files). Credits are the sum of `meteringUsage[].value` in each file; the model is the last `configOptions` value with id `model`; the mode is the one with id `mode`.
 - `.poltergeist/runs/<letter>_*.log`: the first line is `tools/kiro-run.sh`'s summary (`exit=… status=… credits=…`), and the rest is the tail of Kiro's own final report. Every run-log credit figure matches its ACP stream.
 - `docs/poltergeist/prompts/`: the prompt for each run (index: `00_INDEX.md`).
-- `.poltergeist/events.jsonl` (the hook log, 13,718 lines) and `node packages/cli/dist/index.js sessions`.
+- `.poltergeist/events.jsonl` (the hook log, 13,823 lines) and `node packages/cli/dist/index.js sessions`.
 
 Surface for every row: Kiro CLI 3.8.1, V3 engine, headless, run through `tools/kiro-run.sh` (`kiro-cli chat --v3 --no-interactive --trust-all-tools --trust-workspace --output-format stream-json`) unless noted. No Kiro IDE, Web or Crew session appears in the logs.
 
@@ -114,8 +114,9 @@ Three independent reviews (a judge, a first-time user, an adversarial code revie
 | XX | 06:06 | `sess_96a57010…` | Review: `bash -c`/`eval`/variable/interpreter wrappers and pty self-approval got past the ward; `allow` under a Kiro ancestor (`XX_wrappers_ancestry.md`) | main model | 23.9868 | 106/106; called 2 ward-pass failures "expected inside Kiro" | 106/106 and ward-pass 0 failures outside Kiro (after a reviewer gate fix) |
 | YY | 06:50 | `sess_cc5d6d63…` | Phone legibility: room labels 4-6 px at 390 px (`YY_phone_labels.md`) | main model | 6.7420 | Done | `phone-first.mjs` ok: labels 14 px |
 | ZZ | 07:24 | `sess_fda2da32…` | Re-probe: interpreters reading their program from stdin (`python3 - <<EOF`, pipes) (`ZZ_stdin_interpreters.md`) | main model | 10.7067 | Done | `ward-acceptance.sh` 110/110 |
+| AAA | 08:02 | `sess_cc3f7a6a…` | Re-probe 2: stdin programs judged by the warded paths they mention (pathlib, shutil, escaped quotes); `sed -n` and `awk` read-only (`AAA_stdin_rule.md`) | main model | 7.0167 | Done | `ward-acceptance.sh` 116/116 |
 
-Subtotal: 288.6953 (288.3880 in this repo, 0.3073 for the unprompted recording in a demo copy).
+Subtotal: 295.7120 (295.4047 in this repo, 0.3073 for the unprompted recording in a demo copy).
 
 Not in the day total: four earlier live-haunting captures and one interrupted rerun (about 0.2 credits each). Their demo copies were in /tmp and were lost in a reboot; the fourth, `sess_828e864b…`, was the first observed mid-run block.
 
@@ -123,12 +124,12 @@ Not in the day total: four earlier live-haunting captures and one interrupted re
 
 | | Credits |
 |---|---|
-| Metered in this repo (85 ACP streams; equals `acp_credits_total` in `docs/poltergeist/evidence/ledger-summary.json`) | 848.7347 |
+| Metered in this repo (86 ACP streams; equals `acp_credits_total` in `docs/poltergeist/evidence/ledger-summary.json`) | 855.7514 |
 | Live-haunting capture (demo copy; stream kept in `docs/poltergeist/evidence/2026-12-03_live_haunting/`) | 0.2008 |
 | Spike (scratch folder) | 0.0996 |
 | Unprompted recording (demo copy; stream kept in `docs/poltergeist/evidence/2026-12-04_unprompted_block_allow/`) | 0.3073 |
-| **Metered total** | **849.3424** |
-| By model: main model (includes SP and UU in spec mode) | 809.6789 |
+| **Metered total** | **856.3591** |
+| By model: main model (includes SP and UU in spec mode) | 816.6956 |
 | By model: qwen3-coder-next (without the spike) | 22.5563 |
 | By model: auto (spec mode, day 1) | 10.9168 |
 | By model: minimax-m2.5 | 6.0905 |
@@ -136,8 +137,8 @@ Not in the day total: four earlier live-haunting captures and one interrupted re
 Not in the total: F1 and F5 (both killed before a metering event), the 3 hook-only probe sessions (no ACP stream kept), and a mistaken headless `/usage` on 2026-12-02 that `PLAN.md` estimates at about 0.5 credits.
 
 Counts:
-- Kiro sessions: 90. That is 84 with ACP streams in this repo (S1 and S2 share one session, so 85 streams), the kept live-haunting capture, the unprompted recording, 3 hook-only probes, and the spike in a scratch folder.
-- `node packages/cli/dist/index.js sessions | grep -c "^Session:"` gives 92: the 87 sessions in this repo plus 5 entries written by tests and acceptance scripts (`acceptance`, `test-session`, and two with no proper id, `test`).
+- Kiro sessions: 91. That is 85 with ACP streams in this repo (S1 and S2 share one session, so 86 streams), the kept live-haunting capture, the unprompted recording, 3 hook-only probes, and the spike in a scratch folder.
+- `node packages/cli/dist/index.js sessions | grep -c "^Session:"` gives 93: the 88 sessions in this repo plus 5 entries written by tests and acceptance scripts (`acceptance`, `test-session`, and two with no proper id, `test`).
 - Ward blocks: the hook log has 49 `ward_block` lines. 36 come from 14 real Kiro sessions (I 6, Q 4, F1b 3, P 3, Exorcist 2, M 1, T 1, Y 1, GG 1 on a shell command touching `deploy/`, HH 1 on a shell command touching `.poltergeist/wards.json`, QQ2 7 while hardening the ward, TT3 2, UU 2, XX 2); 13 come from test entries. The live-haunting capture's block is in its own demo copy's log, not this one.
 - Medium MCP: 16 calls in 5 sessions (MCP probe 2, K 1, I 2, Exorcist 7, T 4).
 - Parallel waves: W2a to W2d started within 9 s of each other. A, B, C, D, E, G, the MCP probe, F1 and H overlapped between 02:10 and 02:25 UTC on 2026-12-03; these 9 sessions are the bundled replay `parallel-build-wave3.jsonl` (821 events).
