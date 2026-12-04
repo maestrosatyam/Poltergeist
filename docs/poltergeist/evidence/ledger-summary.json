@@ -1,9 +1,9 @@
 {
  "generated_by": "tools/ledger-summary.py",
- "acp_streams": 97,
- "acp_credits_total": 1019.8753,
- "hook_log_lines": 16238,
- "hook_log_sessions": 87,
+ "acp_streams": 98,
+ "acp_credits_total": 1027.7087,
+ "hook_log_lines": 16347,
+ "hook_log_sessions": 88,
  "ward_blocks": 50,
  "streams": [
   {
@@ -775,6 +775,14 @@
    "status": "success"
   },
   {
+   "stream": "20261204T165556Z.jsonl",
+   "session": "sess_0c306bdc-4869-4bb4-9162-4a9649e1c9fd",
+   "model": "[redacted]",
+   "mode": "vibe",
+   "credits": 7.8334,
+   "status": "success"
+  },
+  {
    "stream": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2.jsonl",
    "session": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2",
    "model": "[redacted]",
@@ -864,6 +872,25 @@
     "read": 44,
     "shell": 72,
     "write": 33
+   }
+  },
+  "sess_0c306bdc-4869-4bb4-9162-4a9649e1c9fd": {
+   "first_ts": 1796403362022,
+   "last_ts": 1796404081814,
+   "kinds": {
+    "prompt": 1,
+    "session_start": 1,
+    "tool_pre": 31,
+    "tool_post": 31,
+    "ward_allow": 27,
+    "file_save": 12,
+    "file_create": 5,
+    "stop": 1
+   },
+   "ops": {
+    "read": 8,
+    "write": 36,
+    "shell": 45
    }
   },
   "sess_0fd2ea21-3f61-443b-9a7c-dca2bbc69796": {

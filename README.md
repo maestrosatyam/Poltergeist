@@ -106,11 +106,11 @@ Kiro session ──hooks──▶ collector ──▶ .poltergeist/events.jsonl 
 
 | Kiro feature | Used? | What and where |
 |---|---|---|
-| Kiro CLI (headless, V3) | Yes | 102 sessions (1,020 metered credits), run through `tools/kiro-run.sh`; several in parallel. Ledger: `docs/poltergeist/release/KIRO_USAGE.md` |
+| Kiro CLI (headless, V3) | Yes | 103 sessions (1,028 metered credits), run through `tools/kiro-run.sh`; several in parallel. Ledger: `docs/poltergeist/release/KIRO_USAGE.md` |
 | Kiro IDE, Web, Crew | No | Not used; everything ran in the CLI |
 | Spec-driven development | Yes | `.kiro/specs/poltergeist/` (requirements, design, tasks), written and extended by Kiro in CLI spec mode |
 | Steering | Yes | `.kiro/steering/` (event contract, privacy, honesty, visual language, conventions, thermal limits) |
-| Agent hooks | Yes, two ways | The product is built on them (collector + ward), and they recorded and guarded this build: 16,238 hook events, a ward on `deploy/` that blocked real Kiro edits, a hook that stops Kiro killing its own process |
+| Agent hooks | Yes, two ways | The product is built on them (collector + ward), and they recorded and guarded this build: 16,347 hook events, a ward on `deploy/` that blocked real Kiro edits, a hook that stops Kiro killing its own process |
 | MCP | Yes | `packages/medium-mcp` ("Medium": `who_touched`, `list_wards`, `add_ward`, …), registered in `.kiro/settings/mcp.json`; Kiro called it in real sessions |
 | Custom agent | Yes | `.kiro/agents/exorcist.json` reviews a session's blocks and proposes reverts |
 | Powers | Yes | `power/` packages Medium, steering and an `init` skill |

@@ -1,0 +1,177 @@
+{
+ "ok": true,
+ "checks": {
+  "header": {
+   "ok": true,
+   "detail": [
+    {
+     "w": 1280,
+     "tops": [
+      16,
+      12,
+      14,
+      14,
+      13
+     ]
+    },
+    {
+     "w": 1440,
+     "tops": [
+      15,
+      12,
+      14,
+      14,
+      13
+     ]
+    }
+   ]
+  },
+  "welcome": {
+   "ok": true,
+   "detail": {
+    "welcomeCardVisibleAfterWatch9": false
+   }
+  },
+  "garden": {
+   "ok": true,
+   "detail": {
+    "gardenSprites": 16
+   }
+  },
+  "labels": {
+   "ok": true,
+   "detail": [
+    {
+     "n": "apps",
+     "h": 19
+    },
+    {
+     "n": "docs",
+     "h": 19
+    },
+    {
+     "n": "packages",
+     "h": 19
+    },
+    {
+     "n": "tools",
+     "h": 19
+    },
+    {
+     "n": "Foyer (repo root)",
+     "h": 17
+    },
+    {
+     "n": "deploy",
+     "h": 16
+    },
+    {
+     "n": "power",
+     "h": 16
+    }
+   ]
+  },
+  "rooms": {
+   "ok": true,
+   "detail": {
+    "median": 106349,
+    "rooms": [
+     {
+      "n": "apps",
+      "a": 209431
+     },
+     {
+      "n": "docs",
+      "a": 167759
+     },
+     {
+      "n": "packages",
+      "a": 128858
+     },
+     {
+      "n": "tools",
+      "a": 106349
+     },
+     {
+      "n": "Foyer (repo root)",
+      "a": 48794
+     },
+     {
+      "n": "deploy",
+      "a": 45350
+     },
+     {
+      "n": "power",
+      "a": 45350
+     }
+    ]
+   }
+  },
+  "wardVisible": {
+   "ok": true,
+   "detail": {
+    "found": true,
+    "rings": 1
+   }
+  },
+  "block": {
+   "ok": true,
+   "detail": {
+    "paused": true,
+    "caption": true,
+    "atDeploy": true,
+    "ghostCentre": {
+     "x": 544.9999847412109,
+     "y": 481.76019287109375
+    },
+    "deploy": {
+     "name": "deploy",
+     "x": 404.6911315917969,
+     "y": 380.3277893066406,
+     "width": 280.6177062988281,
+     "height": 162.01950073242188
+    },
+    "sparks": 13,
+    "blurred": false,
+    "cardCoversWardRoom": false
+   }
+  },
+  "reset": {
+   "ok": true,
+   "detail": {
+    "wardBlocksShownAfterSwitch": 0
+   }
+  },
+  "ghosts": {
+   "ok": true,
+   "detail": {
+    "ghosts": 5,
+    "overlaps": 0,
+    "hues": 5,
+    "activity": [
+     "running shell",
+     "running shell",
+     "running shell",
+     "writing sceneMapper.ts",
+     "writing poltergeist.md"
+    ],
+    "newestInView": true,
+    "minTagHeight": 15,
+    "welcomeVisible": false
+   }
+  },
+  "log": {
+   "ok": true,
+   "detail": {
+    "playing": true,
+    "newestInView": true
+   }
+  },
+  "props": {
+   "ok": true,
+   "detail": {
+    "propSpritesAtEnd": 6
+   }
+  }
+ }
+}

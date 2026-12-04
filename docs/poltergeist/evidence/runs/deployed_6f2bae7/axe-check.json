@@ -1,0 +1,29 @@
+{
+ "ok": true,
+ "runs": [
+  {
+   "state": "390x844 first screen",
+   "violations": []
+  },
+  {
+   "state": "390x844 block moment",
+   "violations": []
+  },
+  {
+   "state": "390x844 ward dialog",
+   "violations": []
+  },
+  {
+   "state": "1600x900 first screen",
+   "violations": []
+  },
+  {
+   "state": "1600x900 block moment",
+   "violations": []
+  },
+  {
+   "state": "1600x900 ward dialog",
+   "violations": []
+  }
+ ]
+}

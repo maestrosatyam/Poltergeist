@@ -14,6 +14,7 @@ export interface CameraOptions {
   container: HTMLElement
   viewBox: { x: number; y: number; width: number; height: number }
   onStateChange?: (state: CameraState) => void
+  onFollowChange?: (following: boolean) => void
 }
 
 export class Camera {
@@ -22,6 +23,7 @@ export class Camera {
   private viewBox: { x: number; y: number; width: number; height: number }
   private baseViewBox: { x: number; y: number; width: number; height: number }
   private onStateChange?: (state: CameraState) => void
+  public onFollowChange?: (following: boolean) => void
   
   private scale = 1
   private panX = 0
@@ -53,6 +55,7 @@ export class Camera {
     this.viewBox = { ...options.viewBox }
     this.baseViewBox = { ...options.viewBox }
     this.onStateChange = options.onStateChange
+    this.onFollowChange = options.onFollowChange
     
     // Initialize pan from baseViewBox
     this.panX = this.baseViewBox.x
@@ -67,18 +70,19 @@ export class Camera {
   private attachListeners(): void {
     // Mouse wheel for zoom (Ctrl+wheel) and pan (wheel without Ctrl)
     this.container.addEventListener('wheel', (e) => {
-      // Only intercept if the target is inside the canvas container
       const target = e.target as HTMLElement
       if (!this.container.contains(target)) return
-      
-      if (e.ctrlKey) {
-        // Zoom with Ctrl+wheel (trackpad pinch)
-        e.preventDefault()
-        this.handleZoom(e.deltaY, e.clientX, e.clientY)
-      } else if (e.shiftKey === false) {
-        // Pan with wheel (trackpad two-finger scroll)
-        e.preventDefault()
-        this.handlePan(-e.deltaX, -e.deltaY)
+      if ((target as Element).closest?.('.seance, .possess, .event-log, button, input, select')) return
+      e.preventDefault()
+      // A mouse wheel moves in whole lines or big integer steps with no sideways part; a trackpad sends small
+      // fractional deltas. Pinch (ctrl+wheel) and the mouse wheel zoom about the cursor; two-finger scroll pans.
+      const lineMode = e.deltaMode === 1
+      const mouseWheel = lineMode || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY))
+      if (e.ctrlKey || mouseWheel) {
+        const dy = lineMode ? e.deltaY * 40 : e.deltaY
+        this.zoomAt(this.targetScale * Math.exp(-Math.max(-60, Math.min(60, dy)) * (e.ctrlKey ? 0.004 : 0.0015)), e.clientX, e.clientY)
+      } else {
+        this.panBy(-e.deltaX, -e.deltaY)
       }
     }, { passive: false })
     
@@ -105,110 +109,106 @@ export class Camera {
     })
   }
   
-  private handleZoom(delta: number, clientX: number, clientY: number): void {
+  // Screen pixels -> scene units. The SVG is letterboxed (preserveAspectRatio), so use its real screen matrix.
+  private userPerPx(): number {
+    const ctm = this.sceneWrapper.ownerSVGElement?.getScreenCTM()
+    return ctm && ctm.a ? 1 / ctm.a : this.baseViewBox.width / Math.max(1, this.container.clientWidth)
+  }
+
+  private clientToUser(cx: number, cy: number): { x: number; y: number } {
+    const svg = this.sceneWrapper.ownerSVGElement
+    const ctm = svg?.getScreenCTM()
+    if (!svg || !ctm) return { x: this.baseViewBox.width / 2, y: this.baseViewBox.height / 2 }
+    const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy
+    const u = pt.matrixTransform(ctm.inverse())
+    return { x: u.x, y: u.y }
+  }
+
+  // Zoom so the scene point under the cursor stays under the cursor
+  private zoomAt(newScale: number, clientX: number, clientY: number): void {
     this.pauseAutoFollow()
-    
-    // Calculate zoom factor
-    const zoomFactor = delta < 0 ? 1.1 : 0.9
-    const newScale = Math.max(0.5, Math.min(4, this.scale * zoomFactor))
-    
-    // Calculate zoom center in SVG coordinates using cached container rect
-    const rect = this.container.getBoundingClientRect()
-    const relX = (clientX - rect.left) / rect.width
-    const relY = (clientY - rect.top) / rect.height
-    
-    const svgX = this.viewBox.x + relX * this.viewBox.width
-    const svgY = this.viewBox.y + relY * this.viewBox.height
-    
-    // Adjust pan to zoom toward cursor
-    const scaleDiff = newScale / this.scale
-    this.targetPanX = svgX - (svgX - this.viewBox.x) / scaleDiff
-    this.targetPanY = svgY - (svgY - this.viewBox.y) / scaleDiff
-    
+    newScale = Math.max(0.5, Math.min(4, newScale))
+    const u = this.clientToUser(clientX, clientY)
+    const wx = u.x / this.targetScale + this.targetPanX
+    const wy = u.y / this.targetScale + this.targetPanY
     this.targetScale = newScale
+    this.targetPanX = wx - u.x / newScale
+    this.targetPanY = wy - u.y / newScale
   }
-  
-  private handlePan(deltaX: number, deltaY: number): void {
+
+  // Move the scene by a screen distance (drag right -> the house moves right with the pointer)
+  private panBy(dxPx: number, dyPx: number): void {
     this.pauseAutoFollow()
-    
-    // Convert screen delta to SVG delta (accounting for current zoom)
-    const svgDeltaX = deltaX / this.scale
-    const svgDeltaY = deltaY / this.scale
-    
-    this.targetPanX += svgDeltaX
-    this.targetPanY += svgDeltaY
+    const k = this.userPerPx() / this.targetScale
+    this.targetPanX -= dxPx * k
+    this.targetPanY -= dyPx * k
+    // keep the snappy feel of a drag: move the current view too
+    this.panX -= dxPx * k
+    this.panY -= dyPx * k
   }
-  
+
+  private handleZoom(delta: number, clientX: number, clientY: number): void {
+    this.zoomAt(this.targetScale * (delta < 0 ? 1.1 : 0.9), clientX, clientY)
+  }
+
+  private handlePan(deltaX: number, deltaY: number): void {
+    this.panBy(deltaX, deltaY)
+  }
+
+  private dragStart: { x: number; y: number } | null = null
+  private dragged = false
+
   private handlePointerDown(e: PointerEvent): void {
+    const target = e.target as Element
+    if (target.closest?.('button, input, select, .seance, .possess, .world-creature, [data-ghost-id]')) return
     this.activePointers.set(e.pointerId, e)
-    
-    if (this.activePointers.size === 1 && !e.shiftKey) {
-      // Single pointer: start panning (but only in empty space, not Shift+drag)
-      const target = e.target as SVGElement
-      const isEmptySpace = target.tagName === 'svg' || 
-                          target.tagName === 'rect' && target.id.startsWith('layer-')
-      
-      if (isEmptySpace) {
-        this.isPanning = true
-        this.lastPanX = e.clientX
-        this.lastPanY = e.clientY
-        this.container.style.cursor = 'grabbing'
-        this.pauseAutoFollow()
-      }
+
+    if (this.activePointers.size === 1 && !e.shiftKey && e.button === 0) {
+      // Becomes a pan once the pointer moves more than 4 px; a plain click still reaches rooms
+      this.isPanning = true
+      this.dragged = false
+      this.dragStart = { x: e.clientX, y: e.clientY }
+      this.lastPanX = e.clientX
+      this.lastPanY = e.clientY
     } else if (this.activePointers.size === 2) {
-      // Two pointers: pinch gesture
+      this.isPanning = false
       const pointers = Array.from(this.activePointers.values())
       this.initialPinchDistance = this.getDistance(pointers[0], pointers[1])
-      this.initialPinchScale = this.scale
+      this.initialPinchScale = this.targetScale
       this.pinchCenter = this.getMidpoint(pointers[0], pointers[1])
       this.pauseAutoFollow()
     }
   }
-  
+
   private handlePointerMove(e: PointerEvent): void {
+    if (!this.activePointers.has(e.pointerId)) return
     this.activePointers.set(e.pointerId, e)
-    
+
     if (this.activePointers.size === 2) {
-      // Pinch gesture
       const pointers = Array.from(this.activePointers.values())
-      const currentDistance = this.getDistance(pointers[0], pointers[1])
-      const currentMidpoint = this.getMidpoint(pointers[0], pointers[1])
-      
-      // Calculate new scale
-      const scaleFactor = currentDistance / this.initialPinchDistance
-      const newScale = Math.max(0.5, Math.min(4, this.initialPinchScale * scaleFactor))
-      
-      // Zoom toward pinch center
-      const rect = this.container.getBoundingClientRect()
-      const relX = (this.pinchCenter.x - rect.left) / rect.width
-      const relY = (this.pinchCenter.y - rect.top) / rect.height
-      
-      const svgX = this.viewBox.x + relX * this.viewBox.width
-      const svgY = this.viewBox.y + relY * this.viewBox.height
-      
-      const scaleDiff = newScale / this.scale
-      this.targetPanX = svgX - (svgX - this.viewBox.x) / scaleDiff
-      this.targetPanY = svgY - (svgY - this.viewBox.y) / scaleDiff
-      this.targetScale = newScale
-      
-      // Update pinch state for next frame
-      this.initialPinchDistance = currentDistance
-      this.initialPinchScale = newScale
-      this.pinchCenter = currentMidpoint
+      const d = this.getDistance(pointers[0], pointers[1])
+      const mid = this.getMidpoint(pointers[0], pointers[1])
+      if (this.initialPinchDistance > 0) this.zoomAt(this.initialPinchScale * d / this.initialPinchDistance, mid.x, mid.y)
+      this.panBy(mid.x - this.pinchCenter.x, mid.y - this.pinchCenter.y)
+      this.pinchCenter = mid
     } else if (this.isPanning && this.activePointers.size === 1) {
-      // Single pointer pan
-      const deltaX = e.clientX - this.lastPanX
-      const deltaY = e.clientY - this.lastPanY
-      
-      this.handlePan(deltaX, deltaY)
-      
+      if (!this.dragged && this.dragStart && Math.hypot(e.clientX - this.dragStart.x, e.clientY - this.dragStart.y) < 4) return
+      if (!this.dragged) { this.dragged = true; this.container.style.cursor = 'grabbing' }
+      this.panBy(e.clientX - this.lastPanX, e.clientY - this.lastPanY)
       this.lastPanX = e.clientX
       this.lastPanY = e.clientY
     }
   }
-  
+
   private handlePointerUp(e: PointerEvent): void {
+    if (!this.activePointers.has(e.pointerId)) return
     this.activePointers.delete(e.pointerId)
+    if (this.dragged) {
+      const swallow = (ev: Event) => { ev.stopPropagation(); ev.preventDefault() }
+      window.addEventListener('click', swallow, { capture: true, once: true })
+      setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 50)
+      this.dragged = false
+    }
     
     if (this.activePointers.size === 0) {
       this.isPanning = false
@@ -301,14 +301,24 @@ export class Camera {
     })
   }
   
+  // While following a ghost, + and - move closer to or further from that ghost (and keep following);
+  // otherwise they zoom about the middle of the view
   public zoomIn(): void {
-    this.pauseAutoFollow()
-    this.zoomAroundCentre(Math.min(4, this.targetScale * 1.3))
+    this.zoomStep(1.3)
   }
-  
+
   public zoomOut(): void {
-    this.pauseAutoFollow()
-    this.zoomAroundCentre(Math.max(0.5, this.targetScale / 1.3))
+    this.zoomStep(1 / 1.3)
+  }
+
+  private zoomStep(f: number): void {
+    const newScale = Math.max(0.5, Math.min(4, this.targetScale * f))
+    if (this.isAutoFollow) {
+      this.followScale = newScale
+      this.targetScale = newScale
+      return
+    }
+    this.zoomAroundCentre(newScale)
   }
 
   // Buttons zoom about the middle of the view (zooming about the origin pushed what you were looking at off screen)
@@ -333,7 +343,7 @@ export class Camera {
   public zoomToRoom(roomBounds: { x: number; y?: number; z?: number; width: number; height: number }): void {
     this.pauseAutoFollow()
     
-    // Handle both y and z coordinate systems
+    // Bounds are in scene units (the room's projected box from IsoRenderer)
     const y = roomBounds.y ?? roomBounds.z ?? 0
     
     // Calculate scale to fit room with padding
@@ -351,7 +361,9 @@ export class Camera {
   }
   
   public enableAutoFollow(defaultScale: number = 1.25): void {
+    const was = this.isAutoFollow
     this.isAutoFollow = true
+    if (!was) this.onFollowChange?.(true)
     const newScale = Math.max(1.15, defaultScale)
     this.scale = newScale
     this.targetScale = newScale
@@ -365,12 +377,21 @@ export class Camera {
   }
   
   public pauseAutoFollow(): void {
+    const was = this.isAutoFollow
     this.isAutoFollow = false
     this.followScale = null
+    if (was) this.onFollowChange?.(false)
+  }
+
+  public isFollowing(): boolean {
+    return this.isAutoFollow
   }
   
   public resumeAutoFollow(): void {
+    const was = this.isAutoFollow
     this.isAutoFollow = true
+    if (!was) this.onFollowChange?.(true)
+    if (this.followScale === null) this.followScale = Math.max(1.4, this.targetScale)
     // Resume with previously stored scale if available
     if (this.followScale !== null) {
       this.targetScale = this.followScale

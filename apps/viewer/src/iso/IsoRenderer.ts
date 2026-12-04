@@ -97,6 +97,7 @@ export class IsoRenderer {
   private onGhostEvent?: (kind: 'move' | 'write', ghostId: string, data?: any) => void
   private ghostRooms = new Map<string, string>()
   private roomsSignature = ''
+  private roomClickTimer: number | undefined
   private interactionCallback?: (type: string, data: any) => void
   
   private atmosphere: Atmosphere | null = null
@@ -780,19 +781,26 @@ export class IsoRenderer {
     floor.setAttribute('class', 'room-floor')
     floor.setAttribute('data-room', room.name)
     
+    // Click: séance for the room (after a short wait, so a double-click only zooms). Double-click: fly into the room.
     if (this.onRoomClick) {
       floor.style.cursor = 'pointer'
-      floor.addEventListener('click', () => this.onRoomClick!(room.name))
+      floor.addEventListener('click', (e) => {
+        if (e.detail > 1) return
+        clearTimeout(this.roomClickTimer)
+        this.roomClickTimer = window.setTimeout(() => this.onRoomClick!(room.name), 260)
+      })
     }
-    
-    // Double-click to zoom
     floor.addEventListener('dblclick', () => {
+      clearTimeout(this.roomClickTimer)
       if (this.camera) {
-        this.camera.zoomToRoom(room.bounds)
+        // the room's projected box, in the scene units the camera pans in
+        const { x, z, width, height } = room.bounds
+        const pts = [[x, z], [x + width, z], [x, z + height], [x + width, z + height]].map(([wx, wz]) => this.worldToIso(wx, wz))
+        const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x))
+        const minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y))
+        this.camera.zoomToRoom({ x: minX, y: minY, width: maxX - minX, height: maxY - minY })
       }
-      if (this.onRoomDoubleClick) {
-        this.onRoomDoubleClick(room.name, room.bounds)
-      }
+      this.onRoomDoubleClick?.(room.name, room.bounds)
     })
 
     this.floorLayer.appendChild(floor)

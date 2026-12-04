@@ -27,7 +27,7 @@ The costume does the job: room = folder, ghost = agent, coffin or gravestone = a
 
 ## How we built it
 
-TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 102 headless sessions (1,020 metered credits); several ran in parallel, and the hooks it was building recorded the whole build. we () coordinated: it wrote the prompts and the acceptance gates, checked every session against them, and made the fixes listed in the commit history (packaging, config and test fixes, one CSS colour, and bug and performance fixes in 10 viewer source files after the last visual session, found by probing the built viewer).
+TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 103 headless sessions (1,028 metered credits); several ran in parallel, and the hooks it was building recorded the whole build. we () coordinated: it wrote the prompts and the acceptance gates, checked every session against them, and made the fixes listed in the commit history (packaging, config and test fixes, one CSS colour, and bug and performance fixes in 10 viewer source files after the last visual session, found by probing the built viewer).
 
 | Kiro feature | Used? | How |
 |---|---|---|
@@ -35,7 +35,7 @@ TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler
 | Kiro IDE / Web / Crew | No | Everything ran in the CLI |
 | Spec-driven development | Yes | Requirements, design and tasks written and extended in CLI spec mode (`.kiro/specs/poltergeist/`) |
 | Steering | Yes | Event contract, privacy, honesty, visual language, conventions, thermal limits (`.kiro/steering/`) |
-| Agent hooks | Yes | The product is built on them; they also recorded this build (16,238 events), and a ward plus a guard hook protected it while Kiro worked |
+| Agent hooks | Yes | The product is built on them; they also recorded this build (16,347 events), and a ward plus a guard hook protected it while Kiro worked |
 | MCP | Yes | Medium server, registered for the workspace; Kiro called it in real sessions |
 | Custom agent | Yes | Exorcist (`.kiro/agents/exorcist.json`) |
 | Powers | Yes | `power/`: Medium + steering + an init skill |

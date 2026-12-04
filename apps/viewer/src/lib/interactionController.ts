@@ -13,6 +13,8 @@ export interface InteractionControllerOptions {
   events: NormalisedEvent[]
   rooms: Room[]
   onSeek?: (timestamp: number) => void
+  // Where the ghost to follow is now (seeds the camera when following starts, also while the replay is paused)
+  getFollowPosition?: (ghostId: string | null) => { x: number; y: number } | null
 }
 
 export class InteractionController {
@@ -23,14 +25,18 @@ export class InteractionController {
   private rooms: Room[]
   private onSeek?: (timestamp: number) => void
   private isAutoFollowEnabled = false
+  private getFollowPosition?: (ghostId: string | null) => { x: number; y: number } | null
   
   constructor(options: InteractionControllerOptions) {
     this.events = options.events
     this.rooms = options.rooms
     this.onSeek = options.onSeek
+    this.getFollowPosition = options.getFollowPosition
     
     // Use provided camera from IsoRenderer
     this.camera = options.camera
+    // The Follow button always shows what the camera is really doing (dragging or zooming stops following)
+    this.camera.onFollowChange = (following) => this.syncFollowButton(following)
     
     // Initialize panels
     this.seancePanel = new SeancePanel({
@@ -78,37 +84,36 @@ export class InteractionController {
         this.disableAutoFollow()
       } else {
         this.camera.resumeAutoFollow()
-        this.isAutoFollowEnabled = true
-        follow.textContent = '⏸'
-        follow.setAttribute('aria-pressed', 'true')
-        follow.setAttribute('aria-label', 'Following (click to pause)')
+        this.syncFollowButton(true)
       }
     })
   }
   
-  public enableAutoFollow(ghostId?: string): void {
-    this.isAutoFollowEnabled = true
-    this.camera.enableAutoFollow(1.25)  // Start at 1.25 so the whole house is mostly visible
-    
-    const followBtn = document.getElementById('camera-follow')
-    if (followBtn) {
-      followBtn.style.display = 'flex'
-      followBtn.textContent = '⏸'
-      followBtn.setAttribute('aria-pressed', 'true')
-      followBtn.setAttribute('aria-label', 'Following (click to pause)')
+  private syncFollowButton(following: boolean): void {
+    this.isAutoFollowEnabled = following
+    if (following) {
+      const pos = this.getFollowPosition?.(this.followGhostId)
+      if (pos) this.camera.setFollowTarget(pos.x, pos.y)
     }
+    const btn = document.getElementById('camera-follow')
+    if (!btn) return
+    btn.style.display = 'flex'
+    btn.textContent = following ? '◉ Following' : '◎ Follow'
+    btn.classList.toggle('following', following)
+    btn.setAttribute('aria-pressed', String(following))
+    btn.setAttribute('aria-label', following ? 'Following the ghost (click to stop)' : 'Follow the ghost')
+    btn.setAttribute('title', following ? 'Following the ghost: click to stop (or just drag or zoom)' : 'Follow the active ghost')
+  }
+
+  public enableAutoFollow(ghostId?: string): void {
+    if (ghostId) this.followGhostId = ghostId
+    this.camera.enableAutoFollow(1.25)  // Start at 1.25 so the whole house is mostly visible
+    this.syncFollowButton(true)
   }
   
   public disableAutoFollow(): void {
-    this.isAutoFollowEnabled = false
     this.camera.pauseAutoFollow()
-    
-    const followBtn = document.getElementById('camera-follow')
-    if (followBtn) {
-      followBtn.textContent = '👁'
-      followBtn.setAttribute('aria-pressed', 'false')
-      followBtn.setAttribute('aria-label', 'Follow')
-    }
+    this.syncFollowButton(false)
   }
   
   public updateFollowTarget(x: number, y: number): void {
@@ -131,6 +136,7 @@ export class InteractionController {
     this.possessionPanel.open(ghostId, ghostData)
     this.followGhostId = ghostId
     if (!this.isAutoFollowEnabled) this.enableAutoFollow(ghostId)
+    else this.syncFollowButton(true)  // switch the camera to this ghost
   }
   
   public zoomToRoom(bounds: { x: number; y: number; width: number; height: number }): void {

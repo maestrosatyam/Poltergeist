@@ -609,8 +609,8 @@ class PoltergeistViewer {
           <div class="map-controls">
             <button id="camera-zoom-in" class="btn-map-control" aria-label="Zoom in" title="Zoom in">+</button>
             <button id="camera-zoom-out" class="btn-map-control" aria-label="Zoom out" title="Zoom out">−</button>
-            <button id="camera-reset" class="btn-map-control" aria-label="Reset view" title="Reset view">⌂</button>
-            <button id="camera-follow" class="btn-map-control" aria-pressed="false" aria-label="Follow" title="Follow" style="display:none; font-size: 16px;">👁</button>
+            <button id="camera-reset" class="btn-map-control" aria-label="Reset view" title="Show the whole house">⌂</button>
+            <button id="camera-follow" class="btn-map-control btn-follow" aria-pressed="false" aria-label="Follow the ghost" title="Follow the active ghost">◎ Follow</button>
           </div>
           <div id="onboarding-card" class="onboarding-card" style="display: none;">
             <div class="onboarding-content">
@@ -1177,12 +1177,8 @@ class PoltergeistViewer {
           events: data.events,
           onRoomClick: (roomName) => this.handleRoomClick(roomName),
           onRoomDoubleClick: (roomName, bounds) => {
-            console.log('Double-clicked room:', roomName)
-            // Zoom to room
-            if (this.interactionController) {
-              // Convert z to y for camera
-              this.interactionController.zoomToRoom({ ...bounds, y: bounds.z })
-            }
+            // IsoRenderer already flies the camera into the room (in scene units)
+            void roomName; void bounds
           },
           onGhostEvent: (kind, ghostId, data) => {
             if (kind === 'move') {
@@ -1232,6 +1228,10 @@ class PoltergeistViewer {
           camera: this.isoRenderer.getCamera()!,
           events: data.events,
           rooms: this.roomLayout,
+          getFollowPosition: (ghostId) => {
+            const id = ghostId ?? this.lastActiveSession
+            return (id && this.isoRenderer?.getGhostPosition(id)) || this.isoRenderer?.getActiveGhostPosition() || null
+          },
           onSeek: (ts) => {
             if (this.minTs && this.maxTs) {
               const percentage = ((ts - this.minTs) / (this.maxTs - this.minTs)) * 100
@@ -1885,7 +1885,7 @@ class PoltergeistViewer {
     for (let i = this.lastLoggedEventIndex + 1; i <= lastVisibleIndex; i++) {
       const ev = events[i]
       if (ev.session) this.lastActiveSession = ev.session
-      if (this.audio && freshCount <= 8) {
+      if (this.audio && freshCount <= 8 && ev.kind !== 'tool_post') {  // a tool call is heard once (its tool_pre)
         const place = this.isoRenderer?.getGhostAudioPlacement(ev.session) ?? { pan: 0, gain: 1 }
         this.audio.onEvent({ kind: ev.kind, tool: ev.tool, op: ev.op, session: ev.session, hue: this.isoRenderer?.getGhostHue(ev.session) ?? 200, pan: place.pan, gain: place.gain })
       }

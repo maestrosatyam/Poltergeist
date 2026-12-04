@@ -1965,3 +1965,7 @@ body.fx-lite #ghost-trails {
 .world-creature { cursor: pointer; }
 .world-creature, .world-creature .creature-body, .world-creature .bubble, .world-creature .steam-puff { transform-box: fill-box; transform-origin: 50% 100%; }
 .world-creature:hover .creature-body { opacity: 0.85; }
+
+/* Follow is a labelled toggle, not an icon puzzle */
+.btn-map-control.btn-follow { width: auto; min-width: 44px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.btn-map-control.btn-follow.following { background: #7cff9b; color: #0a0a1a; border-color: #7cff9b; }
