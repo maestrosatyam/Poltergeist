@@ -9,3 +9,4 @@ Kiroween_Handoff.zip
 packages/*/.poltergeist/
 apps/*/.poltergeist/
 packages/*/.test-*/
+tools/heavy-ledger.log

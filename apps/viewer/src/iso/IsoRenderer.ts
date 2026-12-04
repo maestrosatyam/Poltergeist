@@ -1138,7 +1138,7 @@ export class IsoRenderer {
           ward.circle.setAttribute('stroke-width', '3.5')
           
           // Trigger lightning flash (once per block, rate-limited)
-          if (this.lightning && block.ts !== this.lastBlockFlash) {
+          if (this.lightning && this.effectsEnabled && block.ts !== this.lastBlockFlash) {
             this.lastBlockFlash = block.ts
             this.lightning.flash()
           }

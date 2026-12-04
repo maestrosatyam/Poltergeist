@@ -25,6 +25,8 @@ export class Lightning {
    * Rate-limited to max 3 flashes per second for photosensitivity
    */
   public flash() {
+    // No flash for people who asked for reduced motion
+    if (this.reducedMotion) return
     const now = Date.now()
 
     // Reset flash count if outside window

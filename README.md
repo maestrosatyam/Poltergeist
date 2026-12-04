@@ -25,6 +25,8 @@ Look around while it plays: pinch or Ctrl+scroll zooms, two-finger scroll or dra
 
 Every bundled replay is a real Kiro session from building Poltergeist; the replay picker says which.
 
+Photosensitivity: a block brings one lightning flash of about 0.1 s (about 120 ms measured in the film's capture; the gate allows under 0.2 s and at most 3 flashes a second, WCAG 2.3.1). There is no flash or shake with reduced motion, and ✨ turns it off.
+
 ## Run it next to your own Kiro agent
 
 Linux, Node 22, git, and Kiro CLI 3.8.1 on your PATH. From a clone:
