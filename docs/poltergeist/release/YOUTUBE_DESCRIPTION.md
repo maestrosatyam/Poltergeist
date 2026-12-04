@@ -1,0 +1,32 @@
+# YouTube upload (for the owner)
+
+**File:** `~/film/poltergeist-film.mp4` (2:32, 1920x1080, H.264/AAC, English captions burned in). Captions as a separate
+track: `docs/poltergeist/release/video/narration/narration-timed.srt` (upload as English subtitles).
+**Visibility:** Public (the rules require a public video). **Not made for kids.**
+
+**Title:** Poltergeist: see where your AI agents went, and ward them off (Kiroween 2026)
+
+**Description:**
+
+Poltergeist turns your repo into a haunted house: each folder is a room, each Kiro agent session is a ghost, recorded
+through Kiro's own hooks. Draw a chalk loop around a room and it becomes a real Kiro PreToolUse hook that stops the
+agent's next write there, before the file changes. The agent is told why and asks you; you approve exactly one write.
+
+Everything in this video is real: a real Kiro CLI session working in a copy of the Poltergeist repo,
+the real viewer, the real block and Kiro's own replies, quoted. The approval click in this recording was scripted on
+the owner's behalf. The narration is text-to-speech.
+
+Try it (no install): https://poltergeist-kiroween26.web.app
+Code (MIT): https://github.com/maestrosatyam/Devpost-Kiroween-2026
+Built with Kiro for #Kiroween 2026 (Costume Contest).
+
+Chapters:
+0:00 The problem
+0:10 Poltergeist
+0:20 A Kiro agent gets a task; I draw a ward
+0:40 Its ghost arrives
+0:55 Blocked, and Kiro asks
+1:15 One approval
+1:30 Nine agents in parallel
+1:45 How a ward works
+2:05 Built with Kiro
