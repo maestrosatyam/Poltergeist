@@ -30,3 +30,8 @@ About 230 words of narration. Generate with `tools/video/narrate.py` after editi
 - `narration-timed.srt` (committed): captions with the same timing; upload it to YouTube as the subtitle track.
 - Regenerate with `tools/video/narrate.py docs/poltergeist/release/video/narration`, then re-run the timing step
   (see our session notes) if lines change.
+
+## Filming notes (review, 2026-12-04)
+
+- The owner draws the ward and clicks "Allow this write once" on camera (1:15). The bundled replay's approval was given by us as a stand-in; the film should show a real person approving.
+- The 9-agent shot (1:30): in some frames two ghosts in neighbouring rooms overlap; pick a take where they don't.

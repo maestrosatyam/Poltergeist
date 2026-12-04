@@ -50,7 +50,7 @@ Ask the user to approve this one write; they can run: npx poltergeist allow depl
 
 ### Approving one write
 
-`poltergeist allow <path>` (or **Allow this write once** in the live viewer) records a one-time pass for that exact path. The next matching write goes through and is logged; the one after is blocked again; passes expire after 15 minutes. The agent can't approve itself: `allow` refuses without a terminal, the ward blocks shell commands that run `poltergeist allow` or call the viewer's `/api/allow`, and `.poltergeist/` is write-protected.
+`poltergeist allow <path>` (or **Allow this write once** in the live viewer) records a one-time pass for that exact path. The next matching write goes through and is logged; the one after is blocked again; passes expire after 15 minutes. The agent can't approve itself through its tools: the ward blocks shell commands that run `poltergeist allow` or call the viewer's `/api/allow`, including inside wrappers such as `bash -c`, `script`, `expect` or a Python pty; `allow` refuses without a terminal and when any parent process is Kiro; and `.poltergeist/` is write-protected. `tools/acceptance/ward-pass.sh` tests each of these.
 
 ### Other commands
 
@@ -93,7 +93,7 @@ Kiro session ──hooks──▶ collector ──▶ .poltergeist/events.jsonl 
 ```
 
 - **Collector** (`packages/collector`): one normalised line per hook event: tool, kind of operation, repo-relative paths, session. No file contents, prompts or commands. Never blocks the agent.
-- **Ward** (`packages/ward`): blocks writes under warded paths by path segment (`infra2/` is not inside `infra/`), and judges shell commands segment by segment (`;`, `&&`, `|`, every redirect, `dd of=`, `git checkout -- .` and more). It always protects its own files (`.poltergeist/`, `.kiro/hooks/`, `node_modules/@poltergeist/`), and it fails closed: bad input, a corrupt or missing `wards.json`, or a missing ward package block rather than allow.
+- **Ward** (`packages/ward`): blocks writes under warded paths by path segment (`infra2/` is not inside `infra/`), and judges shell commands segment by segment (`;`, `&&`, `|`, every redirect, `dd of=`, `git checkout -- .`, `bash -c` and `eval` wrappers, simple variables, interpreter one-liners and more; 106 cases in `tools/ward-acceptance.sh`). It always protects its own files (`.poltergeist/`, `.kiro/hooks/`, `node_modules/@poltergeist/`), and it fails closed: bad input, a corrupt or missing `wards.json`, or a missing ward package block rather than allow.
 - **Compiler** (`packages/compiler`): wards to a Kiro hook file (`"version": "v1"`), shared by the CLI, the live server, the MCP server and the hosted viewer; every new ward is self-tested before it is saved, and a failed save restores the previous wards.
 - **Reducer** (`packages/reducer`): a pure fold from events to "house at time t"; joins hook events with Kiro's ACP stream, which tags sub-agents.
 - **Viewer** (`apps/viewer`): Vite + TypeScript, an isometric SVG mansion with sprites baked from the Kenney Graveyard Kit (CC0); a Three.js 3D view is a beta option.
@@ -102,11 +102,11 @@ Kiro session ──hooks──▶ collector ──▶ .poltergeist/events.jsonl 
 
 | Kiro feature | Used? | What and where |
 |---|---|---|
-| Kiro CLI (headless, V3) | Yes, for all product code | 86 sessions (791 metered credits), run through `tools/kiro-run.sh`; several in parallel. Ledger: `docs/poltergeist/release/KIRO_USAGE.md` |
+| Kiro CLI (headless, V3) | Yes, for all product code | 89 sessions (839 metered credits), run through `tools/kiro-run.sh`; several in parallel. Ledger: `docs/poltergeist/release/KIRO_USAGE.md` |
 | Kiro IDE, Web, Crew | No | Not used; everything ran in the CLI |
 | Spec-driven development | Yes | `.kiro/specs/poltergeist/` (requirements, design, tasks), written and extended by Kiro in CLI spec mode |
 | Steering | Yes | `.kiro/steering/` (event contract, privacy, honesty, visual language, conventions, thermal limits) |
-| Agent hooks | Yes, two ways | The product is built on them (collector + ward), and they recorded and guarded this build: 12,816 hook events, a ward on `deploy/` that blocked real Kiro edits, a hook that stops Kiro killing its own process |
+| Agent hooks | Yes, two ways | The product is built on them (collector + ward), and they recorded and guarded this build: 13,578 hook events, a ward on `deploy/` that blocked real Kiro edits, a hook that stops Kiro killing its own process |
 | MCP | Yes | `packages/medium-mcp` ("Medium": `who_touched`, `list_wards`, `add_ward`, …), registered in `.kiro/settings/mcp.json`; Kiro called it in real sessions |
 | Custom agent | Yes | `.kiro/agents/exorcist.json` reviews a session's blocks and proposes reverts |
 | Powers | Yes | `power/` packages Medium, steering and an `init` skill |
@@ -116,7 +116,7 @@ Every Kiro session, its prompt and its metered credits are listed in `docs/polte
 
 ## Limits
 
-- **A guardrail, not a sandbox.** The shell ward tokenises commands; it does not expand globs or variables, follow `bash -c` / `python -c` / `node -e` code, or see what an arbitrary program writes. An agent that runs its own code can still write files; the ward stops the agent's ordinary tools and the obvious shell routes.
+- **A guardrail, not a sandbox.** The shell ward splits commands into segments, follows `bash -c` / `eval` and simple variables, and blocks interpreter one-liners (`python -c`, `node -e`, …) that mention a warded path. It does not expand globs or see what a program writes when the program is a file the agent wrote first. An agent running as your user that is determined to get around it can (by writing and running its own script, or by detaching from its Kiro parent before calling `allow`); the ward stops the agent's normal tools and the common shell routes, and every attempt it sees is logged.
 - **One Node process per hook call**, about 0.2 s each on our laptop (`packages/collector/LATENCY.md`).
 - **Tested on Linux with Kiro CLI 3.8.1, headless.** Kiro IDE hook payloads have not been observed.
 - **Kiro's spec-task hooks never fired** in the CLI, so the viewer has no spec-task symbol.

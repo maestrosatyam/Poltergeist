@@ -107,6 +107,11 @@ export class IsoRenderer {
 
     this.container.appendChild(this.svg)
 
+    // Listen for resize to update label sizes on phone
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', () => this.updateLabelSizes())
+    }
+
     // Load sprites async, then draw background and start animation
     this.init()
   }
@@ -462,6 +467,70 @@ export class IsoRenderer {
   }
 
   /**
+   * Calculate the current screen scale factor (SVG viewBox units to screen pixels)
+   */
+  private getScreenScale(): number {
+    const svgRect = this.svg.getBoundingClientRect()
+    // SVG viewBox width is 1600, calculate how many screen pixels per viewBox unit
+    return svgRect.width / this.viewBox.width
+  }
+
+  /**
+   * Calculate font size in viewBox units to achieve minimum screen pixels
+   */
+  private getFontSizeForMinScreenPx(minScreenPx: number): number {
+    const screenScale = this.getScreenScale()
+    // Convert minimum screen pixels to viewBox units
+    return minScreenPx / screenScale
+  }
+
+  /**
+   * Update all label sizes based on current screen dimensions
+   */
+  private updateLabelSizes() {
+    // Update room labels
+    const roomLabels = this.floorLayer.querySelectorAll('text')
+    for (const label of roomLabels) {
+      const fontSize = this.getFontSizeForMinScreenPx(12) // Min 12px on screen
+      label.setAttribute('font-size', String(Math.max(15, fontSize))) // Never smaller than base 15
+      
+      // Also update the background plaque
+      const prevSibling = label.previousElementSibling
+      if (prevSibling && prevSibling.tagName === 'rect') {
+        const displayName = label.textContent || ''
+        const plaquePadding = { x: 8, y: 4 }
+        const plaqueWidth = displayName.length * parseFloat(label.getAttribute('font-size') || '15') * 0.6 + plaquePadding.x * 2
+        const plaqueHeight = parseFloat(label.getAttribute('font-size') || '15') + plaquePadding.y * 2
+        const x = parseFloat(label.getAttribute('x') || '0')
+        const y = parseFloat(label.getAttribute('y') || '0')
+        
+        prevSibling.setAttribute('width', String(plaqueWidth))
+        prevSibling.setAttribute('height', String(plaqueHeight))
+        prevSibling.setAttribute('x', String(x - plaqueWidth / 2))
+        prevSibling.setAttribute('y', String(y - plaqueHeight / 2))
+      }
+    }
+
+    // Update ghost labels
+    const ghostLabels = this.ghostLayer.querySelectorAll('text')
+    for (const label of ghostLabels) {
+      const fontSize = this.getFontSizeForMinScreenPx(11) // Min 11px on screen
+      label.setAttribute('font-size', String(Math.max(12, fontSize))) // Never smaller than base 12
+      
+      // Also update the background pill
+      const prevSibling = label.previousElementSibling
+      if (prevSibling && prevSibling.tagName === 'rect') {
+        const displayName = label.textContent || ''
+        const labelWidth = Math.max(70, displayName.length * parseFloat(label.getAttribute('font-size') || '12') * 0.6 + 12)
+        const x = parseFloat(label.getAttribute('x') || '0')
+        
+        prevSibling.setAttribute('width', String(labelWidth))
+        prevSibling.setAttribute('x', String(x - labelWidth / 2))
+      }
+    }
+  }
+
+  /**
    * Update the scene with new state
    */
   public async updateState(state: SceneState) {
@@ -604,9 +673,11 @@ export class IsoRenderer {
     const screenHeight = Math.abs(bottomRight.y - roomTopLeft.y)
     const screenArea = screenWidth * screenHeight
     
-    // Calculate font size with absolute minimum of 15px for readability (gate requires >= 11px on screen)
+    // Calculate font size with responsive minimum based on screen scale
+    const minFontSizeOnScreen = 12 // Gate requirement: >= 12px on screen (originally 11, using 12 for margin)
+    const baseFontSizeInViewBox = this.getFontSizeForMinScreenPx(minFontSizeOnScreen)
     const baseSize = Math.sqrt(screenArea) * 0.12
-    let fontSize = Math.max(15, Math.min(20, baseSize))
+    let fontSize = Math.max(baseFontSizeInViewBox, Math.min(20, baseSize))
     
     // Always place small room labels outside if the room is narrow
     let plaqueCenterX = plaqueCenter.x
@@ -1458,10 +1529,11 @@ export class IsoRenderer {
       ghostGroup.appendChild(img)
     }
 
-    // Label below ghost (dark pill with formatted ghost label, minimum 12px)
+    // Label below ghost (dark pill with formatted ghost label, minimum 11px on screen)
     const ghostLabel = formatGhostLabel({ id: ghost.id, name: ghost.id })
     
-    const labelFontSize = 12
+    const minGhostLabelScreenPx = 11 // Gate requirement
+    const labelFontSize = Math.max(12, this.getFontSizeForMinScreenPx(minGhostLabelScreenPx))
     const labelWidth = Math.max(70, ghostLabel.length * labelFontSize * 0.6 + 12)
     
     const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect')

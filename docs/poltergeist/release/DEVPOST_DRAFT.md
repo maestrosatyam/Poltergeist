@@ -16,7 +16,7 @@ We built Poltergeist with dozens of headless Kiro sessions running in parallel a
 
 - **Watch.** Every tool call a Kiro agent makes, captured by Kiro's own hooks, becomes a ghost moving through a haunted mansion: each top-level folder is a room, each Kiro session a ghost with its own colour and a caption saying what it is doing; files it wrote are left behind in their rooms. Live next to a running session, or as a replay afterwards.
 - **Ward.** Drag a chalk loop around a room. Poltergeist compiles it into a real Kiro `PreToolUse` hook, tests that it blocks, and saves it. The agent's next write there is stopped before the file changes, and the agent is told why. It works on an agent that is already running.
-- **Ask, approve once.** The block message tells the agent how to ask: "they can run: npx poltergeist allow deploy/deploy_firebase.py". You approve that one write (CLI, or a button in the live viewer); the agent retries and succeeds; the ward stays up. The agent can't approve itself.
+- **Ask, approve once.** The block message tells the agent how to ask: "they can run: npx poltergeist allow deploy/deploy_firebase.py". You approve that one write (CLI, or a button in the live viewer); the agent retries and succeeds; the ward stays up. The agent can't approve itself through its tools or common shell tricks (tested); it's a guardrail, not a sandbox.
 - **Replay and ask the house.** Export any session as a replay; the hosted site plays real sessions from our build. An MCP server ("Medium") answers "who touched this file?" and "which wards exist?", and a custom agent ("Exorcist") reviews a session's blocks and proposes reverts.
 
 The costume does the job: room = folder, ghost = agent, coffin or gravestone = a file it wrote, salt circle = a real hook, sparks = that hook blocking a real tool call.
@@ -25,7 +25,7 @@ The costume does the job: room = folder, ghost = agent, coffin or gravestone = a
 
 ## How we built it
 
-TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 86 headless sessions (791 metered credits); several ran in parallel, and the hooks it was building recorded the whole build.
+TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler, reducer, CLI, MCP server) and a Vite viewer that draws an isometric SVG mansion with Kenney's CC0 graveyard art. Built with Kiro CLI across 89 headless sessions (839 metered credits); several ran in parallel, and the hooks it was building recorded the whole build.
 
 | Kiro feature | Used? | How |
 |---|---|---|
@@ -33,7 +33,7 @@ TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler
 | Kiro IDE / Web / Crew | No | Everything ran in the CLI |
 | Spec-driven development | Yes | Requirements, design and tasks written and extended in CLI spec mode (`.kiro/specs/poltergeist/`) |
 | Steering | Yes | Event contract, privacy, honesty, visual language, conventions, thermal limits (`.kiro/steering/`) |
-| Agent hooks | Yes | The product is built on them; they also recorded this build (12,816 events), and a ward plus a guard hook protected it while Kiro worked |
+| Agent hooks | Yes | The product is built on them; they also recorded this build (13,578 events), and a ward plus a guard hook protected it while Kiro worked |
 | MCP | Yes | Medium server, registered for the workspace; Kiro called it in real sessions |
 | Custom agent | Yes | Exorcist (`.kiro/agents/exorcist.json`) |
 | Powers | Yes | `power/`: Medium + steering + an init skill |
@@ -41,7 +41,7 @@ TypeScript monorepo (Node 22): seven packages (schema, collector, ward, compiler
 
 Every session, its prompt and its credits are listed in the repo (`docs/poltergeist/release/KIRO_USAGE.md`).
 
-**How we kept it honest.** Kiro's reports were claims until a gate it could not edit agreed. `tools/acceptance/release-check.sh` copies the repo to a fresh folder and runs 22 checks: the unit and property tests, 92 adversarial ward cases (command chains, pipes, redirects, attempts to disarm the ward), install from packed tarballs into a fresh project, a crafted replay that tries to inject script, axe-core accessibility in a real browser, layout at phone to desktop sizes, and a "what a judge sees" check of the art and the block moment.
+**How we kept it honest.** Kiro's reports were claims until a gate it could not edit agreed. `tools/acceptance/release-check.sh` copies the repo to a fresh folder and runs 22 checks: the unit and property tests, 106 adversarial ward cases (command chains, pipes, redirects, `bash -c` and interpreter wrappers, attempts to disarm the ward or approve itself), install from packed tarballs into a fresh project, a crafted replay that tries to inject script, axe-core accessibility in a real browser, layout at phone to desktop sizes, and a "what a judge sees" check of the art and the block moment.
 
 ## Challenges
 

@@ -56,6 +56,9 @@ Every headless Kiro session that built Poltergeist was started by we with a narr
 | SS viewer correctness, XSS, CSP, approval in the replay | 12-04 | SS_viewer_correctness.md | main model |
 | TT-TT5 haunting visuals and the block-moment climax | 12-04 | TT_haunting_visuals.md, TT2_visuals_finish.md, TT3_block_moment.md, TT4_ghost_slots_sparks.md, TT5_climax_visible.md | main model |
 | UU spec, steering and power docs aligned with the shipped code | 12-04 | UU_spec_alignment.md | main model (spec mode) |
+| WW whole test suite green; live approval banner stays until used | 12-04 | WW_tests_green.md | main model |
+| XX wrappers, variables and pty self-approval (review) | 12-04 | XX_wrappers_ancestry.md | main model |
+| YY phone legibility | 12-04 | YY_phone_labels.md | main model |
 | Probes (MCP use, vision, hook firing, Exorcist, self-kill guard) | 12-03 | inline one-liners; see evidence/ | various |
 
 Credits per session: first line of `.poltergeist/runs/<name>.log` and the `metadata` events of each ACP stream in `.poltergeist/acp/` (git-ignored; summarised in docs/poltergeist/release/KIRO_USAGE.md).
