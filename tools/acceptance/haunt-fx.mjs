@@ -60,6 +60,13 @@ try {
     flash = flash || r.flash; shake = shake || r.shake; await page.waitForTimeout(150);
   }
   set('lightning', flash && shake, { flash, shake });
+  const audio = await page.evaluate(() => ({ state: window.__POLTERGEIST__?.audio?.state?.() ?? null, log: window.__POLTERGEIST__?.audio?.log?.() ?? [] }));
+  const kinds = new Set((audio.log || []).map(x => (typeof x === 'string' ? x : x.kind)));
+  let muted = null, persisted = null;
+  if (hasToggle) { await toggle.click(); await page.waitForTimeout(300); muted = await page.evaluate(() => window.__POLTERGEIST__?.audio?.state?.() ?? null);
+    await toggle.click(); await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1500); persisted = await page.locator('button[aria-pressed][aria-label*="ound" i], button[aria-pressed][title*="ound" i], button[aria-pressed]:has-text("Sound")').first().getAttribute('aria-pressed'); }
+  // read the sound state BEFORE the photosensitivity step reloads the page (a reload resets audio to off)
+  set('sound', hasToggle && before !== 'running' && audio.state === 'running' && kinds.has('ambient') && (kinds.has('thunder') || kinds.has('stinger')) && kinds.has('whoosh') && muted === 'muted' && persisted === 'true', { hasToggle, before, state: audio.state, kinds: [...kinds], afterToggleOff: muted, persistedOnAfterReload: persisted });
   // photosensitivity (WCAG 2.3.1): sample the flash element every 25 ms for 2 s from now and from a fresh block
   await page.evaluate(() => { try { localStorage.removeItem('poltergeist-onboarding-seen'); } catch {} });  // the welcome card shows once per profile
   await page.goto(url, { waitUntil: 'networkidle' }); await page.waitForTimeout(1500);
@@ -72,12 +79,6 @@ try {
   });
   set('photosafe', flashes.onsets >= 1 && flashes.onsets <= 3 && flashes.longestMs <= 200, flashes);
   if (!checks.lightning.ok) set('lightning', flashes.onsets >= 1 && flashes.shake, { measuredFromBlock: flashes });
-  const audio = await page.evaluate(() => ({ state: window.__POLTERGEIST__?.audio?.state?.() ?? null, log: window.__POLTERGEIST__?.audio?.log?.() ?? [] }));
-  const kinds = new Set((audio.log || []).map(x => (typeof x === 'string' ? x : x.kind)));
-  let muted = null, persisted = null;
-  if (hasToggle) { await toggle.click(); await page.waitForTimeout(300); muted = await page.evaluate(() => window.__POLTERGEIST__?.audio?.state?.() ?? null);
-    await toggle.click(); await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1500); persisted = await page.locator('button[aria-pressed][aria-label*="ound" i], button[aria-pressed][title*="ound" i], button[aria-pressed]:has-text("Sound")').first().getAttribute('aria-pressed'); }
-  set('sound', hasToggle && before !== 'running' && audio.state === 'running' && kinds.has('ambient') && (kinds.has('thunder') || kinds.has('stinger')) && kinds.has('whoosh') && muted === 'muted' && persisted === 'true', { hasToggle, before, state: audio.state, kinds: [...kinds], afterToggleOff: muted, persistedOnAfterReload: persisted });
   set('fps', ((await page.evaluate(() => window.__POLTERGEIST__?.state?.()?.fps ?? 0)) >= 24), { fps: await page.evaluate(() => window.__POLTERGEIST__?.state?.()?.fps ?? 0) });
   await page.screenshot({ path: '/tmp/haunt-fx.png' });
   // p90 frame interval: 2 s warm-up, then 3 runs of 120 frames; report the median of the three p90s (single reads are noisy)

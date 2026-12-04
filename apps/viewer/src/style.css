@@ -1751,3 +1751,36 @@ body.fx-lite #ghost-trails {
   }
 }
 
+/* HTML Atmosphere layer animations */
+@keyframes fog-drift-0 {
+  from { transform: translate(0, 0); }
+  to { transform: translate(100px, -20px); }
+}
+
+@keyframes fog-drift-1 {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-120px, 15px); }
+}
+
+@keyframes creature-fly {
+  from { left: var(--start-left, -5%); }
+  to { left: var(--end-left, 105%); }
+}
+
+@keyframes creature-flap {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(1.2); }
+}
+
+/* Reduced motion overrides for atmosphere */
+@media (prefers-reduced-motion: reduce) {
+  .fog,
+  .creature-silhouette,
+  .light-pool {
+    animation: none !important;
+  }
+  .shake {
+    animation: none !important;
+  }
+}
+

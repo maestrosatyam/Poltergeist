@@ -335,7 +335,7 @@ export class Camera {
     this.targetPanY = centerY - (this.baseViewBox.height / this.targetScale) / 2
   }
   
-  public enableAutoFollow(defaultScale: number = 1.5): void {
+  public enableAutoFollow(defaultScale: number = 1.25): void {
     this.isAutoFollow = true
     const newScale = Math.max(1.15, defaultScale)
     this.scale = newScale

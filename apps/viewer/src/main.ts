@@ -598,7 +598,6 @@ class PoltergeistViewer {
         <button id="sound-toggle" class="btn btn-compact" aria-pressed="false" aria-label="Sound">🔇</button>
         <button id="effects-toggle" class="btn btn-compact" aria-pressed="${this.effectsEnabled}" aria-label="Effects">✨</button>
         <button id="legend-toggle" class="btn">Legend</button>
-        <button id="camera-follow" class="btn" aria-pressed="false" style="display:none">Follow</button>
       </div>
       
       <div class="main-content">
@@ -609,6 +608,7 @@ class PoltergeistViewer {
             <button id="camera-zoom-in" class="btn-map-control" aria-label="Zoom in" title="Zoom in">+</button>
             <button id="camera-zoom-out" class="btn-map-control" aria-label="Zoom out" title="Zoom out">−</button>
             <button id="camera-reset" class="btn-map-control" aria-label="Reset view" title="Reset view">⌂</button>
+            <button id="camera-follow" class="btn-map-control" aria-pressed="false" aria-label="Follow" title="Follow" style="display:none; font-size: 16px;">👁</button>
           </div>
           <div id="onboarding-card" class="onboarding-card" style="display: none;">
             <div class="onboarding-content">
@@ -828,17 +828,32 @@ class PoltergeistViewer {
         await this.audio.start()
         soundToggle.setAttribute('aria-pressed', 'true')
         soundToggle.textContent = '🔊'
+        localStorage.setItem('poltergeist-sound-enabled', 'true')
       } else if (currentState === 'running') {
         this.audio.mute()
         soundToggle.setAttribute('aria-pressed', 'false')
         soundToggle.textContent = '🔇'
+        localStorage.setItem('poltergeist-sound-enabled', 'false')
       } else if (currentState === 'muted') {
         this.audio.unmute()
         soundToggle.setAttribute('aria-pressed', 'true')
         soundToggle.textContent = '🔊'
+        localStorage.setItem('poltergeist-sound-enabled', 'true')
       }
     }
     soundToggle.addEventListener('click', handleSoundToggle)
+    
+    // Restore sound state from localStorage
+    const savedSoundEnabled = localStorage.getItem('poltergeist-sound-enabled')
+    if (savedSoundEnabled === 'true' && this.audio) {
+      // Auto-start sound if previously enabled
+      this.audio.start().then(() => {
+        soundToggle.setAttribute('aria-pressed', 'true')
+        soundToggle.textContent = '🔊'
+      }).catch(err => {
+        console.warn('Failed to auto-start audio:', err)
+      })
+    }
 
     // Effects toggle
     const effectsToggle = document.getElementById('effects-toggle')!

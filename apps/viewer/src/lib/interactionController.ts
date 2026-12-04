@@ -79,21 +79,23 @@ export class InteractionController {
       } else {
         this.camera.resumeAutoFollow()
         this.isAutoFollowEnabled = true
-        follow.textContent = '⏸ Following'
+        follow.textContent = '⏸'
         follow.setAttribute('aria-pressed', 'true')
+        follow.setAttribute('aria-label', 'Following (click to pause)')
       }
     })
   }
   
   public enableAutoFollow(ghostId?: string): void {
     this.isAutoFollowEnabled = true
-    this.camera.enableAutoFollow(1.6)  // Use higher scale (> 1.15) to keep ghosts visible during replay
+    this.camera.enableAutoFollow(1.25)  // Start at 1.25 so the whole house is mostly visible
     
     const followBtn = document.getElementById('camera-follow')
     if (followBtn) {
-      followBtn.style.display = 'inline-block'
-      followBtn.textContent = '⏸ Following'
+      followBtn.style.display = 'flex'
+      followBtn.textContent = '⏸'
       followBtn.setAttribute('aria-pressed', 'true')
+      followBtn.setAttribute('aria-label', 'Following (click to pause)')
     }
   }
   
@@ -103,8 +105,9 @@ export class InteractionController {
     
     const followBtn = document.getElementById('camera-follow')
     if (followBtn) {
-      followBtn.textContent = 'Follow'
+      followBtn.textContent = '👁'
       followBtn.setAttribute('aria-pressed', 'false')
+      followBtn.setAttribute('aria-label', 'Follow')
     }
   }
   
