@@ -203,13 +203,29 @@ export async function exportSession(sessionQuery: string, args: string[]): Promi
   
   console.log(`Found ${sessionEvents.length} events for session ${fullSessionId}`)
 
-  // Ensure output directory exists
-  if (!existsSync(outDir)) {
-    await fs.mkdir(outDir, { recursive: true })
+  // Determine if outDir is a file path (ends with .jsonl) or a directory
+  // Only treat as file path if it explicitly ends with .jsonl
+  const isFilePath = outDir.endsWith('.jsonl')
+  
+  let eventsFile: string
+  let actualOutDir: string
+  
+  if (isFilePath) {
+    // User specified an exact file path
+    eventsFile = outDir
+    actualOutDir = path.dirname(outDir)
+  } else {
+    // User specified a directory
+    actualOutDir = outDir
+    eventsFile = path.join(actualOutDir, `${fullSessionId}.jsonl`)
   }
 
-  // Write session events
-  const eventsFile = path.join(outDir, `${sessionQuery}.jsonl`)
+  // Ensure output directory exists
+  if (!existsSync(actualOutDir)) {
+    await fs.mkdir(actualOutDir, { recursive: true })
+  }
+
+  // Write session events using the FULL session ID (not the query)
   const eventsContent = sessionEvents.map(e => JSON.stringify(e)).join('\n') + '\n'
   await fs.writeFile(eventsFile, eventsContent, 'utf-8')
   console.log(`✓ Wrote ${eventsFile}`)
@@ -217,7 +233,7 @@ export async function exportSession(sessionQuery: string, args: string[]): Promi
   // Compute and write tree metadata
   console.log('Computing tree metadata...')
   const tree = await computeTreeMetadata()
-  const treeFile = path.join(outDir, `${sessionQuery}.tree.json`)
+  const treeFile = path.join(actualOutDir, `${fullSessionId}.tree.json`)
   await fs.writeFile(treeFile, JSON.stringify(tree, null, 2) + '\n', 'utf-8')
   console.log(`✓ Wrote ${treeFile}`)
 
@@ -236,7 +252,7 @@ export async function exportSession(sessionQuery: string, args: string[]): Promi
     const date = new Date(firstEvent.ts).toISOString().split('T')[0]
     
     await updateManifest(manifestPath, {
-      file: `${sessionQuery}.jsonl`,
+      file: `${fullSessionId}.jsonl`,
       session: fullSessionId,
       date,
       description,
@@ -491,6 +507,12 @@ async function updateManifest(
   } else {
     // Append new entry
     manifestData.replays.push(entry)
+  }
+  
+  // Ensure manifest directory exists
+  const manifestDir = path.dirname(manifestPath)
+  if (!existsSync(manifestDir)) {
+    await fs.mkdir(manifestDir, { recursive: true })
   }
   
   // Write updated manifest

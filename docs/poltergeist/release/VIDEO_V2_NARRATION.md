@@ -1,3 +1,5 @@
+> **Superseded** by `VIDEO_V3.md` (2026-12-04). Kept as a record of the earlier plan; some facts here are out of date.
+
 # Poltergeist — video v2 (target 2:30, hard cap 2:55)
 
 Spine: the live haunting. Every shot is real footage of the built product and real Kiro sessions. Narration is a synthetic voice (text-to-speech, Apache-2.0), disclosed in the description; captions on every line.

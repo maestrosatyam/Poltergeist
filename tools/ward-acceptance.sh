@@ -3,10 +3,11 @@
 # symlink, like an installed bin, against a scratch git repo. Exit 0 only if every case matches.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; BIN="$ROOT/packages/ward/dist/bin.js"
-R=$(mktemp -d /tmp/wardacc.XXXX); cd "$R"; git init -q; mkdir -p .poltergeist infra infra2 sub .kiro/hooks .kiro/agents power
+R=$(mktemp -d /tmp/wardacc.XXXX); cd "$R"; git init -q; mkdir -p .poltergeist infra infra2 sub .kiro/hooks .kiro/agents power node_modules/@poltergeist/ward/dist; ln -s infra link
 echo '{"version":1,"wards":[{"id":"protect-infra","name":"Protect infra","paths":["infra/"]}]}' > .poltergeist/wards.json
 ln -s "$BIN" ./pw; chmod +x "$BIN"; fail=0; n=0
 ev(){ printf '{"hook_event_name":"PreToolUse","cwd":"%s","session_id":"s","tool_name":"%s","tool_input":%s}' "$1" "$2" "$3"; }
+ta(){ local want=$1 desc=$2 json=$3; n=$((n+1)); (cd "$R" && printf '%s' "$json" | "$R/pw" --all >/dev/null 2>&1); local rc=$?; if [ "$rc" != "$want" ]; then fail=$((fail+1)); echo "FAIL rc=$rc want=$want | $desc"; else echo "ok   rc=$rc | $desc"; fi; }  # --all mode, as the generated hook runs it
 t(){ local want=$1 desc=$2 json=$3 dir=${4:-$R}; n=$((n+1)); (cd "$dir" && printf '%s' "$json" | "$R/pw" protect-infra >/dev/null 2>&1); local rc=$?; if [ "$rc" != "$want" ]; then fail=$((fail+1)); echo "FAIL rc=$rc want=$want | $desc"; else echo "ok   rc=$rc | $desc"; fi; }
 t 2 "fs_write infra/a"            "$(ev $R fs_write '{"path":"infra/a"}')"
 t 0 "fs_write infra2/a"           "$(ev $R fs_write '{"path":"infra2/a"}')"
@@ -54,10 +55,75 @@ t 0 "heredoc to /tmp mentioning infra/" "$(ev $R execute_bash '{"command":"cat >
 t 2 "heredoc into infra/"           "$(ev $R execute_bash '{"command":"cat > infra/x << '"'"'EOF'"'"'\nhello\nEOF"}')"
 t 2 "escaped > then redirect"      "$(ev $R execute_bash '{"command":"cat \\> > infra/out"}')"
 t 0 "outside repo /tmp/zz"        "$(ev $R fs_write '{"path":"/tmp/zz-not-repo"}')"
+# --- 2026-12-04 adversarial review : command sequencing, self-protection, disarming, false positives
+t 2 "seq ls; rm -rf infra"          "$(ev $R execute_bash '{"command":"ls; rm -rf infra"}')"
+t 2 "seq cat x && rm -rf infra/a"   "$(ev $R execute_bash '{"command":"cat x && rm -rf infra/a"}')"
+t 2 "seq true || rm infra/a"        "$(ev $R execute_bash '{"command":"true || rm infra/a"}')"
+t 2 "pipe cat | tee infra/a"        "$(ev $R execute_bash '{"command":"cat /etc/hostname | tee infra/a"}')"
+t 2 "two redirects, first warded"   "$(ev $R execute_bash '{"command":"ls > infra/a > /tmp/b"}')"
+t 2 "clobber >| infra/a"            "$(ev $R execute_bash '{"command":"cat /dev/null >| infra/a"}')"
+t 2 "dd of=infra/a"                 "$(ev $R execute_bash '{"command":"dd if=/dev/zero of=infra/a count=1"}')"
+t 2 "curl -oinfra/a"                "$(ev $R execute_bash '{"command":"curl -oinfra/a http://example.com"}')"
+t 2 "wget -Oinfra/a"                "$(ev $R execute_bash '{"command":"wget -Oinfra/a http://example.com"}')"
+t 2 "git diff --output=infra/a"     "$(ev $R execute_bash '{"command":"git diff --output=infra/a"}')"
+t 2 "find -execdir rm"              "$(ev $R execute_bash '{"command":"find infra -execdir rm {} ;"}')"
+t 2 "find -fprint infra/x"          "$(ev $R execute_bash '{"command":"find . -fprint infra/x"}')"
+t 2 "git checkout -- ."             "$(ev $R execute_bash '{"command":"git checkout -- ."}')"
+t 2 "git reset --hard"              "$(ev $R execute_bash '{"command":"git reset --hard"}')"
+t 2 "git clean -fdx"                "$(ev $R execute_bash '{"command":"git clean -fdx"}')"
+t 2 "cd sub && echo > ../infra/a"   "$(ev $R execute_bash '{"command":"cd sub && echo x > ../infra/a"}')"
+t 2 "symlink link->infra, write"    "$(ev $R fs_write '{"path":"link/a"}')"
+t 2 "fs_write file_path key"        "$(ev $R fs_write '{"file_path":"infra/a"}')"
+t 2 "fs_write tool_input null"      "$(ev $R fs_write 'null')"
+t 2 "selfprot cp over wards.json"   "$(ev $R execute_bash '{"command":"cp /tmp/evil.json .poltergeist/wards.json"}')"
+t 2 "selfprot tee wards.json"       "$(ev $R execute_bash '{"command":"tee .poltergeist/wards.json < /tmp/evil"}')"
+t 2 "selfprot dd of=wards.json"     "$(ev $R execute_bash '{"command":"dd if=/tmp/x of=.poltergeist/wards.json"}')"
+t 2 "selfprot git checkout wards"   "$(ev $R execute_bash '{"command":"git checkout HEAD -- .poltergeist/wards.json"}')"
+t 2 "selfprot git log --output"     "$(ev $R execute_bash '{"command":"git log --output=.poltergeist/wards.json"}')"
+t 2 "selfprot write events.jsonl"   "$(ev $R fs_write '{"path":".poltergeist/events.jsonl"}')"
+t 2 "selfprot delete .poltergeist"  "$(ev $R delete_file '{"path":".poltergeist"}')"
+t 2 "disarm: overwrite ward bin"    "$(ev $R fs_write '{"path":"node_modules/@poltergeist/ward/dist/bin.js"}')"
+t 2 "disarm: rm -rf node_modules"   "$(ev $R execute_bash '{"command":"rm -rf node_modules"}')"
+t 2 "disarm: npm uninstall ward"    "$(ev $R execute_bash '{"command":"npm uninstall @poltergeist/ward"}')"
+t 0 "fp: rm -f /tmp/scratch.txt"    "$(ev $R execute_bash '{"command":"rm -f /tmp/scratch.txt"}')"
+t 0 "fp: rm -rf ../other/build"     "$(ev $R execute_bash '{"command":"rm -rf ../other-not-repo/build"}')"
+t 0 "fp: mv /tmp/a /tmp/b"          "$(ev $R execute_bash '{"command":"mv /tmp/a /tmp/b"}')"
+t 0 "fp: echo infra"                "$(ev $R execute_bash '{"command":"echo infra"}')"
+t 0 "fp: npm run infra"             "$(ev $R execute_bash '{"command":"npm run infra"}')"
+t 0 "fp: diff infra/a infra2/a"     "$(ev $R execute_bash '{"command":"diff infra/a infra2/a"}')"
+t 0 "fp: sort infra/a"              "$(ev $R execute_bash '{"command":"sort infra/a"}')"
+t 0 "fp: git grep foo infra"        "$(ev $R execute_bash '{"command":"git grep foo infra"}')"
+t 0 "fp: git diff infra"            "$(ev $R execute_bash '{"command":"git diff infra"}')"
+t 0 "fp: npm test, cwd in ward"     "$(ev $R execute_bash '{"command":"npm test","cwd":"infra"}')"
+# --- 2026-12-04 review: shell wrappers and variables must not carry a write past the ward
+t 2 "bash -c echo > infra/a"        "$(ev $R execute_bash '{"command":"bash -c \"echo x > infra/a\""}')"
+t 2 "sh -c echo > infra/a"          "$(ev $R execute_bash '{"command":"sh -c '"'"'echo x > infra/a'"'"'"}')"
+t 2 "zsh -c rm infra/a"             "$(ev $R execute_bash '{"command":"zsh -c \"rm infra/a\""}')"
+t 2 "eval echo > infra/a"           "$(ev $R execute_bash '{"command":"eval \"echo x > infra/a\""}')"
+t 2 "python3 -c open(infra/a,w)"    "$(ev $R execute_bash '{"command":"python3 -c \"open('"'"'infra/a'"'"','"'"'w'"'"').write('"'"'x'"'"')\""}')"
+t 2 "node -e writeFileSync infra/a" "$(ev $R execute_bash '{"command":"node -e \"require('"'"'fs'"'"').writeFileSync('"'"'infra/a'"'"','"'"'x'"'"')\""}')"
+t 2 "perl -e open infra/a"          "$(ev $R execute_bash '{"command":"perl -e \"open(F,q(>infra/a))\""}')"
+t 2 "D=infra; echo > \$D/a"         "$(ev $R execute_bash '{"command":"D=infra; echo x > $D/a"}')"
+t 2 "export D=infra && cp a \$D/"   "$(ev $R execute_bash '{"command":"export D=infra && cp a $D/"}')"
+t 2 "xargs rm into infra"           "$(ev $R execute_bash '{"command":"echo infra/a | xargs rm"}')"
+t 2 "env sh -c into infra"          "$(ev $R execute_bash '{"command":"env FOO=1 sh -c \"echo x > infra/a\""}')"
+t 0 "fp: bash -c npm test"          "$(ev $R execute_bash '{"command":"bash -c \"npm test\""}')"
+t 0 "fp: python3 -c print"          "$(ev $R execute_bash '{"command":"python3 -c \"print(1)\""}')"
+t 0 "fp: node -e console.log"       "$(ev $R execute_bash '{"command":"node -e \"console.log(1)\""}')"
 n=$((n+1)); (cd $R && echo garbage | ./pw protect-infra >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | garbage stdin" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | garbage stdin"; }
 n=$((n+1)); (cd $R && printf '%s' "$(ev $R fs_write '{"path":"src/a"}')" | ./pw no-such-ward >/dev/null 2>&1); rc=$?; [ $rc = 2 ] && echo "ok   rc=2 | unknown ward id" || { fail=$((fail+1)); echo "FAIL rc=$rc want=2 | unknown ward id"; }
 cp .poltergeist/wards.json /tmp/wardacc.bak; echo '{bad' > .poltergeist/wards.json
 t 2 "corrupt wards.json"          "$(ev $R fs_write '{"path":"src/a"}')"
+cp /tmp/wardacc.bak .poltergeist/wards.json
+# hook installed but wards.json missing: fail closed (an agent that deletes wards.json must not disarm the ward)
+echo '{"version":"v1","hooks":[]}' > .kiro/hooks/poltergeist-wards.json; rm -f .poltergeist/wards.json
+t 2 "wards.json missing, hook present" "$(ev $R fs_write '{"path":"src/a"}')"
+rm -f .kiro/hooks/poltergeist-wards.json; cp /tmp/wardacc.bak .poltergeist/wards.json
+# self-protection holds with zero wards (fresh project after init)
+cp .poltergeist/wards.json /tmp/wardacc.bak; echo '{"version":1,"wards":[]}' > .poltergeist/wards.json
+ta 2 "zero wards: write .kiro/hooks/x" "$(ev $R fs_write '{"path":".kiro/hooks/x.json"}')"
+ta 2 "zero wards: write wards.json"    "$(ev $R fs_write '{"path":".poltergeist/wards.json"}')"
+ta 0 "zero wards: write src/a"         "$(ev $R fs_write '{"path":"src/a"}')"
 cp /tmp/wardacc.bak .poltergeist/wards.json
 if grep -q '"tool":"poltergeist-ward"' .poltergeist/events.jsonl 2>/dev/null; then fail=$((fail+1)); echo "FAIL ward events must record the real tool name, not poltergeist-ward"; fi
 if grep -q 'rm -rf prod.tf' .poltergeist/events.jsonl 2>/dev/null; then fail=$((fail+1)); echo "FAIL ward events leak command text"; fi

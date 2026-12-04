@@ -233,7 +233,7 @@ describe("Medium MCP Server", () => {
       
       const ward = result.wards[0]
       expect(ward.name).toBe("Protect infra")
-      expect(ward.paths).toEqual(["infra/", ".kiro/"])
+      expect(ward.paths).toEqual(["infra", ".kiro"])
       expect(ward.id).toMatch(/^[a-z0-9-]{1,40}$/)
     })
 
@@ -420,11 +420,13 @@ describe("End-to-end MCP server test", () => {
     
     expect(hook.version).toBe("v1")
     expect(hook.hooks.length).toBe(1)
-    expect(hook.hooks[0].action.command).toMatch(/^node node_modules\/@poltergeist\/ward\/dist\/bin\.js [a-z0-9-]+$/)
+    // The command now uses the fail-closed wrapper
+    const cmd = hook.hooks[0].action.command
+    expect(cmd).toContain("node_modules/@poltergeist/ward/dist/bin.js --all")
+    expect(cmd).toContain("test $s -eq 0 -o $s -eq 2")
     
-    // Extract the command and test it
+    // Extract the command and test it (now it's a shell script)
     const command = hook.hooks[0].action.command
-    const argv = command.split(/\s+/)
     
     // Create synthetic PreToolUse fs_write event for infra/
     const syntheticEvent = JSON.stringify({
@@ -435,8 +437,8 @@ describe("End-to-end MCP server test", () => {
       cwd: E2E_ROOT
     })
     
-    // Run the ward command
-    const wardProc = spawn(argv[0], argv.slice(1), {
+    // Run the ward command through bash (it's now a shell script)
+    const wardProc = spawn("bash", ["-c", command], {
       cwd: E2E_ROOT,
       stdio: ["pipe", "pipe", "pipe"]
     })

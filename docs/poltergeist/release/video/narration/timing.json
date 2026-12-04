@@ -1,60 +1,66 @@
 {
  "voice": "am_michael",
- "total_s": 68.74,
+ "total_s": 75.5,
  "lines": [
   {
    "i": 1,
    "start": 0.0,
-   "end": 4.032,
-   "text": "This ghost is a Kiro agent, working in my repo right now."
+   "end": 6.336,
+   "text": "You left an AI agent working in your repo for an hour. Here is everything you get back: a diff."
   },
   {
    "i": 2,
-   "start": 4.632,
-   "end": 8.749,
-   "text": "I don't want it touching my deploy scripts. So I draw a ward."
+   "start": 6.936,
+   "end": 12.568,
+   "text": "Poltergeist turns your repo into a haunted house, so you can see your agents, and stop them."
   },
   {
    "i": 3,
-   "start": 9.349,
-   "end": 14.491,
-   "text": "Its next write is stopped. Kiro is told why, and stops to ask me instead."
+   "start": 13.168,
+   "end": 21.701,
+   "text": "Each room is a folder. Each ghost is a Kiro session, live, through Kiro hooks. This one is reading my deploy script."
   },
   {
    "i": 4,
-   "start": 15.091,
-   "end": 22.536,
-   "text": "Agents now run for an hour, in parallel, unattended. Afterwards you get a diff. You can't see where they went."
+   "start": 22.301,
+   "end": 25.907,
+   "text": "I don't want it touching deploys. So I draw a ward."
   },
   {
    "i": 5,
-   "start": 23.136,
-   "end": 34.037,
-   "text": "Poltergeist records every agent action through Kiro hooks, and replays it. These are the nine Kiro sessions that built Poltergeist, working at the same time."
+   "start": 26.507,
+   "end": 32.245,
+   "text": "Its next edit is stopped before the file changes. Kiro is told why, and asks me."
   },
   {
    "i": 6,
-   "start": 34.637,
-   "end": 42.872,
-   "text": "A ward is not a picture. It compiles to a real Kiro pre-tool-use hook, and it is tested to block before it is saved."
+   "start": 32.845,
+   "end": 36.813,
+   "text": "I approve that one write. Only that one. The ward stays up."
   },
   {
    "i": 7,
-   "start": 43.472,
-   "end": 56.72,
-   "text": "Built with Kiro: a spec in spec mode, steering, hooks that recorded the whole build, an MCP server Kiro used to check wards before editing, a custom agent, and property-based tests."
+   "start": 37.413,
+   "end": 43.749,
+   "text": "Afterwards, replay any run. These are nine Kiro sessions that built this app at the same time."
   },
   {
    "i": 8,
-   "start": 57.32,
-   "end": 64.296,
-   "text": "When Kiro's work needed checking, we wrote gates it could not edit, and hooks that stop it from hurting itself."
+   "start": 44.349,
+   "end": 56.509,
+   "text": "A ward is not a drawing. It compiles to a real Kiro pre-tool-use hook, tested to block before it is saved. It also judges shell commands, and protects its own files."
   },
   {
    "i": 9,
-   "start": 64.896,
-   "end": 68.139,
-   "text": "Poltergeist. Open source. Try the live demo."
+   "start": 57.109,
+   "end": 68.331,
+   "text": "Built with Kiro: a spec written in spec mode, steering, hooks that recorded the whole build, an MCP server, a custom agent, a power, and property-based tests."
+  },
+  {
+   "i": 10,
+   "start": 68.931,
+   "end": 74.904,
+   "text": "Poltergeist. Open source. Replay it in your browser, or run it next to your own agents."
   }
  ]
 }

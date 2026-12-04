@@ -166,7 +166,7 @@ process.exit(2);`,
       
       expect(wards.wards).toHaveLength(1)
       expect(wards.wards[0].name).toBe('Test Ward')
-      expect(wards.wards[0].paths).toEqual(['src/'])
+      expect(wards.wards[0].paths).toEqual(['src']) // Normalized: trailing slash removed
     } finally {
       stop()
     }
@@ -190,11 +190,18 @@ process.exit(0);`,
       expect(response.body).toContain('Ward self-test failed')
       
       // Check that files were rolled back
-      // After rollback, wards.json is deleted (can't restore without backup)
+      // Since the test fixture creates an empty wards.json at startup,
+      // the rollback restores that empty file instead of deleting
       const wardsPath = path.join(testDir, '.poltergeist/wards.json')
       const hookPath = path.join(testDir, '.kiro/hooks/poltergeist-wards.json')
       
-      expect(existsSync(wardsPath)).toBe(false)
+      // wards.json restored to empty state
+      expect(existsSync(wardsPath)).toBe(true)
+      const wardsContent = await fs.readFile(wardsPath, 'utf-8')
+      const wards = JSON.parse(wardsContent)
+      expect(wards.wards).toEqual([])
+      
+      // hook file should be deleted (temp file cleaned up)
       expect(existsSync(hookPath)).toBe(false)
     } finally {
       stop()
@@ -254,7 +261,9 @@ process.exit(2);`,
       
       expect(wards.wards).toHaveLength(2)
       expect(wards.wards[0].name).toBe('Ward 1')
+      expect(wards.wards[0].paths).toEqual(['src']) // Normalized
       expect(wards.wards[1].name).toBe('Ward 2')
+      expect(wards.wards[1].paths).toEqual(['dist']) // Normalized
     } finally {
       stop()
     }
@@ -277,17 +286,17 @@ process.exit(2);`,
       // Try to ward repo root with "."
       const response1 = await postWard(port, token, 'Repo Root Ward', ['.'])
       expect(response1.status).toBe(400)
-      expect(response1.body).toContain('Warding the whole repo would block every write')
+      expect(response1.body).toContain('Path resolves to repository root')
       
-      // Try with empty string
+      // Try with empty string (not valid input)
       const response2 = await postWard(port, token, 'Repo Root Ward', ['.'])
       expect(response2.status).toBe(400)
-      expect(response2.body).toContain('Warding the whole repo would block every write')
+      expect(response2.body).toContain('Path resolves to repository root')
       
       // Try with "./"
       const response3 = await postWard(port, token, 'Repo Root Ward', ['./'])
       expect(response3.status).toBe(400)
-      expect(response3.body).toContain('Warding the whole repo would block every write')
+      expect(response3.body).toContain('Path resolves to repository root')
       
       // Verify no wards were created
       const wardsPath = path.join(testDir, '.poltergeist/wards.json')

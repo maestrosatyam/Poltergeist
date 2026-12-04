@@ -1,0 +1,10 @@
+Finish the ward security fixes from session QQ (packages/ward, packages/cli doctor). Thermal rule: heavy commands via `bash tools/heavy.sh <cmd>`; never nest tools/heavy.sh inside another tools/heavy.sh call (it takes a lock; pack-install.sh calls it itself, so run that one directly).
+We re-ran the gates after QQ. Still failing in `bash tools/ward-acceptance.sh` (85/92):
+- `cat /dev/null >| infra/a` allowed (the `>|` clobber redirect is not parsed)
+- self-protection, all allowed: `cp /tmp/evil.json .poltergeist/wards.json`, `tee .poltergeist/wards.json < /tmp/evil`, `git checkout HEAD -- .poltergeist/wards.json`, `git log --output=.poltergeist/wards.json`
+- `npm uninstall @poltergeist/ward` allowed
+- over-blocking: with `{"version":1,"wards":[]}`, `fs_write src/a` is BLOCKED (exit 2); with zero user wards only self-protected paths may be blocked.
+`bash tools/acceptance/hook-fail-closed.sh`: `doctor` fails right after `init` with "✗ FAIL wards self-test" when there are zero wards; with zero wards the self-test should verify self-protection (a write to .poltergeist/wards.json is blocked) and pass.
+Rule to apply: every token of every non-read-only segment (including every redirect target and every glued option value) is checked against the self-protected paths (.poltergeist/, .kiro/hooks/, node_modules/@poltergeist/) exactly as it is against user wards; `npm|pnpm|yarn (uninstall|remove|rm|un) @poltergeist/*` is a write to node_modules/@poltergeist/. Add unit tests for each case.
+Gates (fixed, do not edit): `bash tools/ward-acceptance.sh` must end "failures: 0"; `bash tools/acceptance/hook-fail-closed.sh` "failures: 0"; `bash tools/acceptance/hooks-block.sh` and `bash tools/acceptance/pack-install.sh` (run directly, it uses heavy.sh internally) must pass.
+Done check: bash tools/heavy.sh npm run build && bash tools/heavy.sh npm test --silent && bash tools/ward-acceptance.sh && bash tools/acceptance/hook-fail-closed.sh && bash tools/acceptance/hooks-block.sh && bash tools/acceptance/pack-install.sh. Paste outputs. Do not run npm install. Do not edit tools/. Never use pkill -f or pattern kills.

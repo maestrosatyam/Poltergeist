@@ -1,6 +1,34 @@
 {
   "replays": [
     {
+      "file": "sess_3a52c826-88da-4733-9c1a-10158f36669a.jsonl",
+      "session": "sess_3a52c826-88da-4733-9c1a-10158f36669a",
+      "date": "2026-12-04",
+      "description": "Real Kiro CLI session, no mention of wards in its context: it tries to edit deploy/, the 'Protect deploy scripts' ward blocks it, Kiro asks for approval; after one 'poltergeist allow', the resumed session makes the change",
+      "tree": {
+        "root": "Devpost-Kiroween-2026 (demo copy)",
+        "folders": {
+          ".": 9,
+          "apps": 170,
+          "deploy": 1,
+          "docs": 97,
+          "packages": 62,
+          "power": 5,
+          "tools": 37
+        },
+        "files": 381
+      },
+      "wards": [
+        {
+          "id": "ward-c44851ba834cb267",
+          "name": "Protect deploy scripts",
+          "paths": [
+            "deploy/"
+          ]
+        }
+      ]
+    },
+    {
       "file": "sess_e83bdf3d.jsonl",
       "session": "sess_e83bdf3d-2e84-4d79-b855-7b10fe5977e2",
       "date": "2026-12-03",
@@ -43,7 +71,7 @@
         "sess_fa427786-a602-4700-b4ae-ca4f2ba8cce7"
       ],
       "date": "2026-12-03",
-      "description": "9 Kiro CLI sessions building Poltergeist in parallel (CLI, Medium MCP, viewer, power, fixes), 02:10-02:25 UTC",
+      "description": "9 Kiro CLI sessions running in parallel while building Poltergeist (CLI, Medium MCP, viewer, power, fixes), 2026-12-03 02:10-02:25 UTC. Includes a short MCP probe and one session that was stopped early.",
       "tree": {
         "root": "Devpost-Kiroween-2026",
         "folders": {
@@ -95,16 +123,12 @@
       "date": "2026-12-02",
       "description": "Hook spike verification run",
       "tree": {
-        "root": "/tmp/polt-hooktest",
+        "root": "polt-hooktest (scratch folder)",
         "folders": {
           "notes": 2,
           "infra": 1
         },
-        "files": [
-          "notes/readme.txt",
-          "notes/hello.txt",
-          "infra/prod.tf"
-        ]
+        "files": 3
       }
     }
   ]

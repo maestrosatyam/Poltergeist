@@ -36,6 +36,7 @@ export interface LogEntry {
   action: string
   event: NormalisedEvent
   isWardBlock: boolean
+  isWardAllow: boolean
   wardName?: string
   isInternal: boolean
 }
@@ -64,6 +65,7 @@ export function formatEvent(event: NormalisedEvent, wardManifest?: Map<string, s
   
   let action = ''
   let isWardBlock = false
+  let isWardAllow = false
   let wardName: string | undefined
   let isInternal = false
   
@@ -116,13 +118,51 @@ export function formatEvent(event: NormalisedEvent, wardManifest?: Map<string, s
         action = `used ${event.tool || 'a tool'}`
       }
       break
+    case 'ward_allow':
+      // Check if this is a one-time pass approval
+      if (event.detail && event.detail.endsWith('_allowed_by_pass')) {
+        isWardAllow = true
+        
+        // Parse ward name from detail
+        let wardId: string | undefined
+        if (event.detail) {
+          const match = event.detail.match(/ward:\s*([^\s]+)/)
+          wardId = match ? match[1].trim() : undefined
+        }
+        
+        // Look up ward name from manifest if available
+        if (wardId && wardManifest && wardManifest.has(wardId)) {
+          wardName = wardManifest.get(wardId)
+        } else if (wardId) {
+          wardName = wardId
+        } else {
+          wardName = 'unknown ward'
+        }
+        
+        // Extract tool and path from detail
+        const toolMatch = event.detail.match(/(\w+)_allowed_by_pass/)
+        const tool = toolMatch ? toolMatch[1] : event.tool || 'action'
+        const path = event.paths.length > 0 ? event.paths[0] : ''
+        
+        action = `✅ You approved one write: ${tool} ${path} (pass used)`
+      } else {
+        // Regular ward allow (not a pass) - hide unless showing internal
+        isInternal = true
+        action = ''
+      }
+      break
     case 'ward_block':
       isWardBlock = true
-      // Parse ward name from detail: "ward: ward-id, action: tool"
+      // Parse ward name from detail: "ward: ward-id Name" or "ward:ward-id Name"
       let wardId: string | undefined
+      let wardNameFromDetail: string | undefined
       if (event.detail) {
-        const match = event.detail.match(/ward:\s*([^,]+)/)
-        wardId = match ? match[1].trim() : undefined
+        // Format: "ward:ward-c44851ba834cb267 Protect deploy scripts"
+        const match = event.detail.match(/ward:\s*([^\s]+)\s+(.+)/)
+        if (match) {
+          wardId = match[1].trim()
+          wardNameFromDetail = match[2].trim()
+        }
       }
       
       // Check if this is a self-protection block (paths under .kiro/ or .poltergeist/)
@@ -139,8 +179,10 @@ export function formatEvent(event: NormalisedEvent, wardManifest?: Map<string, s
         wardName = 'self-protection'
       } else {
         // User ward block: show ward name
-        // Look up ward name from manifest if available
-        if (wardId && wardManifest && wardManifest.has(wardId)) {
+        // Prefer name from detail, then manifest lookup, then ID, then unknown
+        if (wardNameFromDetail) {
+          wardName = wardNameFromDetail
+        } else if (wardId && wardManifest && wardManifest.has(wardId)) {
           wardName = wardManifest.get(wardId)
         } else if (wardId) {
           wardName = wardId
@@ -161,7 +203,7 @@ export function formatEvent(event: NormalisedEvent, wardManifest?: Map<string, s
       action = ''
   }
 
-  return { time, ghost, ghostColor, action, event, isWardBlock, wardName, isInternal }
+  return { time, ghost, ghostColor, action, event, isWardBlock, isWardAllow, wardName, isInternal }
 }
 
 /**

@@ -13,9 +13,9 @@ Running `npx poltergeist init` performs the following:
 
 1. Creates the `.poltergeist/` directory if it doesn't exist
 2. Installs the collector hook at `.kiro/hooks/poltergeist-collector.json`
-3. Creates an empty `wards.json` file for ward definitions
-4. Creates `events.jsonl` to store normalised events
-5. Sets up the directory structure for ACP stream logs
+3. Installs the ward hook at `.kiro/hooks/poltergeist-wards.json` (with stable `--all` wrapper)
+4. Creates `wards.json` if it doesn't exist (empty wards list)
+5. Adds `.poltergeist/` to `.gitignore` if not present
 
 ## Steps
 
@@ -26,9 +26,10 @@ Running `npx poltergeist init` performs the following:
    ```
 3. Confirm that the following files and directories were created:
    - `.poltergeist/` directory
-   - `.poltergeist/events.jsonl`
+   - `.poltergeist/events.jsonl` (created on first hook fire)
    - `.poltergeist/wards.json`
    - `.kiro/hooks/poltergeist-collector.json`
+   - `.kiro/hooks/poltergeist-wards.json`
 
 ## What gets installed
 
@@ -57,19 +58,19 @@ To protect specific paths from accidental modification, define wards in `.polter
 
 ```json
 {
+  "version": 1,
   "wards": [
     {
-      "name": "production-config",
+      "id": "prod-protection",
+      "name": "Production config",
       "paths": ["infra/prod"]
     }
   ]
 }
 ```
 
-Then compile the wards to a hook:
+Then run `npx poltergeist init` again to regenerate the hooks, or use the MCP `add_ward` tool which does this automatically.
 
-```bash
-npx poltergeist compile
-```
+The ward hook will block any write to files under `infra/prod/` unless explicitly approved by the user via `npx poltergeist allow <path>`.
 
-The ward hook will block any write to files under `infra/prod/` unless explicitly approved by the user.
+There is no `npx poltergeist compile` command. Ward hooks are regenerated automatically by `init` and `add_ward`.

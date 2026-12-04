@@ -50,7 +50,19 @@ const WardsFileSchema = z.object({
  * Get the workspace root from POLTERGEIST_ROOT env var or process.cwd()
  */
 function getWorkspaceRoot(): string {
-  return process.env.POLTERGEIST_ROOT || process.cwd()
+  const root = process.env.POLTERGEIST_ROOT || process.cwd()
+  
+  // Validate root exists and has .poltergeist/
+  if (!existsSync(root)) {
+    throw new Error(`POLTERGEIST_ROOT does not exist: ${root}`)
+  }
+  
+  const poltergeistDir = resolve(root, ".poltergeist")
+  if (!existsSync(poltergeistDir)) {
+    throw new Error(`No .poltergeist/ directory found in: ${root}. Run: npx poltergeist init`)
+  }
+  
+  return root
 }
 
 /**
@@ -117,7 +129,7 @@ function whitelistEvent(event: NormalisedEvent): NormalisedEvent {
 
 /**
  * Read the wards.json file
- * Returns empty wards list on error or throws for corrupted file (finding #5)
+ * Throws for corrupted or missing version field (finding #5)
  */
 function readWards(): Ward[] {
   const root = getWorkspaceRoot()
@@ -133,10 +145,8 @@ function readWards(): Ward[] {
     const validated = WardsFileSchema.parse(parsed)
     return validated.wards
   } catch (err) {
-    // For MCP, return empty on parse errors to avoid breaking the tool
-    // But log the error
-    console.error(`Warning: Failed to read wards.json: ${err}`)
-    return []
+    // For corrupted wards.json, throw instead of returning []
+    throw new Error(`Cannot read wards.json: ${err instanceof Error ? err.message : String(err)}. The file exists but is not valid. Fix it manually or restore from backup.`)
   }
 }
 
@@ -151,6 +161,7 @@ function withWardsMutex<T>(fn: () => T | Promise<T>): Promise<T> {
 
 /**
  * Write the wards.json file atomically (finding #5)
+ * On failure, restores the previous wards.json byte-for-byte
  */
 async function writeWards(wards: Ward[]): Promise<void> {
   const root = getWorkspaceRoot()
@@ -165,13 +176,26 @@ async function writeWards(wards: Ward[]): Promise<void> {
     mkdirSync(hooksDir, { recursive: true })
   }
   
-  // Compile hook file first (may throw)
-  const hookFile = compileAllWards(wards)
-  
   const wardsPath = resolve(root, ".poltergeist", "wards.json")
   const wardsTempPath = resolve(root, ".poltergeist", "wards.json.tmp")
+  const wardsBackupPath = resolve(root, ".poltergeist", "wards.json.backup")
   const hookPath = resolve(root, ".kiro", "hooks", "poltergeist-wards.json")
   const hookTempPath = resolve(root, ".kiro", "hooks", "poltergeist-wards.json.tmp")
+  
+  // Back up the existing wards.json if it exists
+  let hadBackup = false
+  if (existsSync(wardsPath)) {
+    try {
+      const existingContent = readFileSync(wardsPath)
+      writeFileSync(wardsBackupPath, existingContent)
+      hadBackup = true
+    } catch {
+      // If we can't back up, proceed anyway
+    }
+  }
+  
+  // Compile hook file first (may throw)
+  const hookFile = compileAllWards(wards)
   
   const data = {
     version: 1,
@@ -189,21 +213,53 @@ async function writeWards(wards: Ward[]): Promise<void> {
     // Self-test the hook before committing
     const testResult = await selfTestWardHook(hookTempPath, root, wards)
     if (!testResult.ok) {
-      // Roll back wards.json and clean up temp hook file
-      try {
-        unlinkSync(wardsPath)
-        unlinkSync(hookTempPath)
-      } catch {
-        // Ignore cleanup errors
+      // Roll back: restore the previous wards.json from backup
+      if (hadBackup && existsSync(wardsBackupPath)) {
+        try {
+          const backupContent = readFileSync(wardsBackupPath)
+          writeFileSync(wardsPath, backupContent)
+        } catch {
+          // If we can't restore, at least try to delete the bad one
+          try {
+            unlinkSync(wardsPath)
+          } catch {}
+        }
+      } else {
+        // No backup, just delete the bad wards.json
+        try {
+          unlinkSync(wardsPath)
+        } catch {}
       }
       
+      // Clean up temp hook file
+      try {
+        unlinkSync(hookTempPath)
+      } catch {}
+      
       const failedWards = testResult.results.filter(r => !r.ok).map(r => r.wardId).join(", ")
-      throw new Error(`Ward self-test failed for: ${failedWards}. Generated hook does not block.`)
+      throw new Error(`Ward self-test failed for: ${failedWards}. Generated hook does not block. Previous wards.json restored.`)
     }
     
     // Atomic rename of hook file
     renameSync(hookTempPath, hookPath)
+    
+    // Clean up backup
+    if (hadBackup && existsSync(wardsBackupPath)) {
+      try {
+        unlinkSync(wardsBackupPath)
+      } catch {}
+    }
   } catch (err) {
+    // On any error, restore the backup if we have one
+    if (hadBackup && existsSync(wardsBackupPath)) {
+      try {
+        const backupContent = readFileSync(wardsBackupPath)
+        writeFileSync(wardsPath, backupContent)
+      } catch {
+        // Restore failed
+      }
+    }
+    
     // Clean up temp files on error
     try {
       if (existsSync(wardsTempPath)) {
@@ -286,26 +342,30 @@ function validateWardInput(name: string, paths: string[]): { valid: boolean; err
       return { valid: false, error: `Globs are not supported in ward paths: ${p}` }
     }
 
-    // Normalize
-    const normalized = p.replace(/\\/g, '/')
-
-    // Check for .. segments that escape the repo
-    const segments = normalized.split('/')
-    let depth = 0
+    // Normalize to POSIX with posix rules
+    let normalized = p.replace(/\\/g, '/')
+    
+    // Split into segments and check for .. escaping
+    const segments = normalized.split('/').filter(s => s && s !== '.')
+    const resolvedSegments: string[] = []
+    
     for (const seg of segments) {
       if (seg === '..') {
-        depth--
-        if (depth < 0) {
+        if (resolvedSegments.length === 0) {
           return { valid: false, error: `Path escapes repository root: ${p}` }
         }
-      } else if (seg !== '.' && seg !== '') {
-        depth++
+        resolvedSegments.pop()
+      } else {
+        resolvedSegments.push(seg)
       }
     }
-
-    // Reject repo root (bug fix: display names leaked)
-    if (normalized === '.' || normalized === '' || normalized === './') {
-      return { valid: false, error: 'Warding the whole repo would block every write; ward specific folders instead' }
+    
+    // Join back
+    normalized = resolvedSegments.join('/')
+    
+    // Reject empty path (resolves to repo root)
+    if (normalized === '' || normalized === '.') {
+      return { valid: false, error: `Path resolves to repository root: ${p}. Ward specific folders instead.` }
     }
 
     // Dedupe

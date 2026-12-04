@@ -348,7 +348,7 @@ async function checkWardsSelfTest(): Promise<CheckResult> {
   }
 
   try {
-    // Check if hook command ends with --all
+    // Check if hook command ends with --all (may have fail-closed wrapper after)
     const hookContent = readFileSync(hookPath, 'utf-8')
     const hookFile = JSON.parse(hookContent)
     
@@ -362,11 +362,12 @@ async function checkWardsSelfTest(): Promise<CheckResult> {
     }
     
     const command = hookFile.hooks[0].action?.command || ''
-    if (!command.trim().endsWith('--all')) {
+    // Check if --all appears in the command (not just at the end, since there may be a fail-closed wrapper)
+    if (!command.includes('--all')) {
       return {
         name: 'wards self-test',
         pass: false,
-        message: `Ward hook command does not end with --all (found: "${command}")`,
+        message: `Ward hook command does not contain --all (found: "${command}")`,
         fix: 'Run: poltergeist init to upgrade to stable --all hook'
       }
     }
@@ -490,12 +491,34 @@ async function checkWardsGitignore(): Promise<CheckResult> {
         fix: 'Run: poltergeist init (will update .gitignore to track wards.json)'
       }
     } catch (error: any) {
-      // Exit code 1 means file is NOT ignored (good)
+      // Exit code 1 means file is NOT ignored - check if it's tracked
       if (error.status === 1) {
-        return {
-          name: 'wards git-tracking',
-          pass: true,
-          message: '.poltergeist/wards.json is tracked by git'
+        // Check if file is tracked in git
+        try {
+          const lsOutput = execSync(`git ls-files ${wardsPath}`, {
+            stdio: ['pipe', 'pipe', 'pipe'],
+            encoding: 'utf-8'
+          }).trim()
+          
+          if (lsOutput) {
+            return {
+              name: 'wards git-tracking',
+              pass: true,
+              message: '.poltergeist/wards.json is tracked by git'
+            }
+          } else {
+            return {
+              name: 'wards git-tracking',
+              pass: true,
+              message: '.poltergeist/wards.json is not ignored; commit it'
+            }
+          }
+        } catch {
+          return {
+            name: 'wards git-tracking',
+            pass: true,
+            message: '.poltergeist/wards.json is not ignored; commit it'
+          }
         }
       }
       

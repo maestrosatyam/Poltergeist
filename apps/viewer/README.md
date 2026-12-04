@@ -1,53 +1,22 @@
 # Poltergeist Viewer
 
-A haunted mansion Three.js visualization for Kiro agent replay sessions.
+An isometric SVG visualization of Kiro agent replay sessions, styled as a haunted mansion.
 
 ## Features
 
-- **Squarified treemap room layout**: Each top-level folder becomes a walled room, sized by file count
-- **Ghost agents**: Semi-transparent, color-coded by agent ID, glide between rooms
-- **Ectoplasm glow**: Written files emit green particles
-- **Ward salt circles**: Protected paths show white rings on the floor
-- **Ward blocks**: Red sparks and captions when agents hit wards
-- **Gravestones**: Deleted files appear in the garden
-- **Candles**: Spec tasks appear as candles in the great hall (unlit → lit)
-- **Rattling**: Failed shell commands shake room props
-- **Timeline scrubber**: Play/pause, speed control (1×/4×/16×), keyboard navigation
-- **Event log**: Human-readable text log with timestamps
-- **Accessibility**: Reduced motion support, keyboard navigation, mobile-friendly
+- **Isometric SVG renderer** (default): 2D projection, accessible, works on all devices. A Three.js 3D view is available as a beta under View; it is heavy on machines without a GPU.
+- **Squarified treemap room layout**: Each top-level folder becomes a room, sized by file count
+- **Ghost agents**: Color-coded by agent ID, move between rooms
+- **Ward blocks**: Red flash, screen shake, sparks at salt circle, caption with ward name
+- **Timeline scrubber**: Play/pause, speed control (0.5x, 1x, 2x, 4x), keyboard navigation
+- **Event log**: Human-readable text log with timestamps, auto-scrolls
+- **Accessibility**: Reduced motion support, keyboard navigation, screen readers
 
 ## Usage
 
-```bash
-# Development
-npm run dev
+npm run dev / npm run build / npm test / npm run a11y
 
-# Production build
-npm run build
+## Notes
 
-# Preview production build
-npm run preview
-
-# Tests
-npm test
-```
-
-## Loading Replays
-
-1. **Bundled replays**: Select from dropdown (includes hook spike verification run)
-2. **Drop a file**: Drag & drop any `.jsonl` file onto the page
-3. **File picker**: Click "Drop a log" button (keyboard accessible)
-
-## Architecture
-
-- `src/lib/treemap.ts`: Squarified treemap layout algorithm
-- `src/lib/replayLoader.ts`: Parse and load `.jsonl` replays
-- `src/lib/sceneMapper.ts`: Map `HouseState` to 3D scene state
-- `src/lib/sceneManager.ts`: Three.js scene setup and rendering
-- `src/lib/eventLogger.ts`: Human-readable event formatting
-- `src/main.ts`: Application entry point and UI
-
-## Credits
-
-- 3D assets: [Kenney Graveyard Kit](https://kenney.nl/assets/graveyard-kit) (CC0)
-- Three.js: [MIT License](https://github.com/mrdoob/three.js)
+- Spec task candles are not implemented (PreTaskExec/PostTaskExec hooks never fired in Kiro CLI 3.8.1)
+- The default view is SVG; the Three.js 3D view is a beta option (View → 3D view)

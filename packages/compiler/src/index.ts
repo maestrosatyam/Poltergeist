@@ -112,6 +112,8 @@ export function compileWard(ward: Ward, options?: CompileOptions): HookFile {
  * The resulting file registers ONE PreToolUse hook that checks all wards on every call.
  * This enables live haunting: a ward added mid-session will be evaluated immediately
  * because the ward reads wards.json on every invocation.
+ * 
+ * The command is wrapped to fail closed (exit 2) if the ward package is missing.
  */
 export function compileAllWards(_wards: Ward[], options?: CompileOptions): HookFile {
   // No validation needed for ward IDs in --all mode since we don't encode them in the hook
@@ -120,6 +122,11 @@ export function compileAllWards(_wards: Ward[], options?: CompileOptions): HookF
   if (options?.wardEntry) {
     validateWardEntry(wardEntry)
   }
+  
+  // Wrap command to fail closed if ward is missing or exits abnormally
+  // Only show the hint when exit code is neither 0 (allow) nor 2 (block)
+  // When node itself is missing, $? will be 127 (command not found)
+  const command = `node ${wardEntry} --all; s=$?; test $s -eq 0 -o $s -eq 2 || { echo "Poltergeist ward not installed: run npm ci && npm run build" >&2; exit 2; }; exit $s`
   
   // Single hook with --all flag
   return {
@@ -130,7 +137,7 @@ export function compileAllWards(_wards: Ward[], options?: CompileOptions): HookF
       matcher: "^(fs_write|fs_append|str_replace|delete_file|execute_bash)$",
       action: {
         type: "command",
-        command: `node ${wardEntry} --all`,
+        command,
       },
       timeout: 10000,
     }]
@@ -157,16 +164,65 @@ export async function selfTestWardHook(
     
     const results: Array<{ wardId: string; exitCode: number | null; ok: boolean; error?: string }> = []
     
-    // Check if this is an --all hook (command ends with --all)
-    const isAllHook = parsed.hooks.length === 1 && parsed.hooks[0].action.command.trim().endsWith('--all')
+    // Check if this is an --all hook by looking for --all flag in the command
+    // The command may have a wrapper so we check if --all appears with whitespace or semicolon
+    const isAllHook = parsed.hooks.length === 1 && /\s--all(\s|$|;)/.test(parsed.hooks[0].action.command)
     
     if (isAllHook) {
-      // --all mode: test each ward by writing to its first path
+      // --all mode: test the full hook command exactly as Kiro runs it (bash -c with the full command string)
       const command = parsed.hooks[0].action.command
-      const argv = command.split(/\s+/)
       
-      if (argv.length < 3) {
-        return { ok: false, results: [{ wardId: 'all', exitCode: null, ok: false, error: 'Invalid command format' }] }
+      // If there are zero user wards, test self-protection by trying to write to .poltergeist/wards.json
+      if (wards.length === 0) {
+        const syntheticEvent = JSON.stringify({
+          hook_event_name: "PreToolUse",
+          tool_name: "fs_write",
+          tool_input: { path: ".poltergeist/wards.json", text: "test" },
+          session_id: "test-session",
+          cwd: repoRoot
+        })
+        
+        try {
+          const result = await new Promise<{ exitCode: number | null; stderr: string }>((resolve) => {
+            let stderr = ''
+            const proc = spawn('bash', ['-c', command], {
+              cwd: repoRoot,
+              stdio: ['pipe', 'pipe', 'pipe'],
+              env: { ...process.env, POLTERGEIST_SELFTEST: '1' }
+            })
+            
+            proc.stderr.on('data', (chunk) => {
+              stderr += chunk.toString()
+            })
+            
+            proc.stdin.write(syntheticEvent)
+            proc.stdin.end()
+            
+            proc.on('close', (code) => {
+              resolve({ exitCode: code, stderr })
+            })
+            
+            proc.on('error', () => {
+              resolve({ exitCode: null, stderr })
+            })
+            
+            // Timeout after 5 seconds
+            setTimeout(() => {
+              proc.kill()
+              resolve({ exitCode: null, stderr })
+            }, 5000)
+          })
+          
+          // If exit code is 2 but stderr contains the fail-closed hint, treat it as a failure
+          const isFailClosed = result.exitCode === 2 && result.stderr.includes('Poltergeist ward not installed')
+          const exitCode = isFailClosed ? null : result.exitCode
+          const ok = exitCode === 2
+          results.push({ wardId: 'self-protection', exitCode, ok })
+        } catch (err) {
+          results.push({ wardId: 'self-protection', exitCode: null, ok: false, error: String(err) })
+        }
+        
+        return { ok: results.every(r => r.ok), results }
       }
       
       for (const ward of wards) {
@@ -185,31 +241,39 @@ export async function selfTestWardHook(
         })
         
         try {
-          const exitCode = await new Promise<number | null>((resolve) => {
-            const proc = spawn(argv[0], argv.slice(1), {
+          const result = await new Promise<{ exitCode: number | null; stderr: string }>((resolve) => {
+            let stderr = ''
+            const proc = spawn('bash', ['-c', command], {
               cwd: repoRoot,
               stdio: ['pipe', 'pipe', 'pipe'],
               env: { ...process.env, POLTERGEIST_SELFTEST: '1' }
+            })
+            
+            proc.stderr.on('data', (chunk) => {
+              stderr += chunk.toString()
             })
             
             proc.stdin.write(syntheticEvent)
             proc.stdin.end()
             
             proc.on('close', (code) => {
-              resolve(code)
+              resolve({ exitCode: code, stderr })
             })
             
             proc.on('error', () => {
-              resolve(null)
+              resolve({ exitCode: null, stderr })
             })
             
             // Timeout after 5 seconds
             setTimeout(() => {
               proc.kill()
-              resolve(null)
+              resolve({ exitCode: null, stderr })
             }, 5000)
           })
           
+          // If exit code is 2 but stderr contains the fail-closed hint, treat it as a failure
+          const isFailClosed = result.exitCode === 2 && result.stderr.includes('Poltergeist ward not installed')
+          const exitCode = isFailClosed ? null : result.exitCode
           const ok = exitCode === 2
           results.push({ wardId: ward.id, exitCode, ok })
         } catch (err) {

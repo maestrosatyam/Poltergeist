@@ -57,6 +57,8 @@ export interface SceneState {
   blocks: { roomName: string, wardName: string, tool: string, path: string, ts: number }[]
   rattles: { roomName: string, ts: number }[]
   candles: { lit: boolean, ts: number }[]
+  wardManifest?: { id: string; name: string; paths: string[] }[]  // Initial wards from metadata
+  currentTime: number  // Current replay timestamp for recency checks
 }
 
 export interface ReplayData {

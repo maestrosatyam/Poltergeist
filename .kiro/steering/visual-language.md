@@ -7,24 +7,28 @@ fileMatch: "apps/viewer/**"
 
 This file governs every visual and interaction decision in `apps/viewer`. When in doubt, ask: does this make the agent activity *legible* without reading raw logs? Does it fit the haunted mansion metaphor? Is it accessible?
 
-## Assets
+## Renderer
 
-- **3D assets**: Kenney Graveyard Kit (CC0) and Kenney Furniture Kit (CC0). Low-poly only. No custom meshes unless a required element has no Kenney equivalent.
-- **Lighting**: single moonlight directional light (blue-white, low angle), ambient fill at 10–15% intensity.
-- **Post-processing**: fog (exponential, grey-blue), bloom (threshold 0.8, strength 0.4). No other post-processing effects.
-- **Camera**: slow, smooth orbit — no instant cuts or rapid pans. Camera motion is disabled when `prefers-reduced-motion` is active.
+- **Default renderer**: Isometric SVG (2D projection, no WebGL). Clean, accessible, works on all devices, small bundle size.
+- **Beta/experimental**: Three.js WebGL renderer available via flag for future 3D exploration.
+- All visual specifications below apply to the SVG renderer.
+
+## Assets and Style
+
+- **Visual style**: Low-poly geometric shapes. Rooms as rectangles, ghosts as simple sprites, wards as circle overlays.
+- **Colors**: Muted palette. Moonlight blue-grey for background, distinct hues for ghosts (avoid red and pure white), green for ectoplasm, red for block sparks, grey for tombstones.
+- **No external 3D models required**: All visuals are code-generated SVG or simple geometries.
 
 ## Scene Layout
 
 - **Rooms** = top-level repository folders, laid out as a floor plan using a squarified treemap sized by file count. Each room is a named space in the mansion.
-- **Furniture clusters** = deeper sub-folders, placed as grouped objects within their parent room.
-- **Great hall** = a fixed scene element used for spec task candles.
+- **Great hall** = a fixed scene element used for spec task candles (not implemented; PreTaskExec/PostTaskExec hooks never fired in Kiro CLI 3.8.1).
 - **Garden** = a fixed scene element outside the mansion walls used for deleted file tombstones.
 - **Salt circles** = ward overlays drawn on the floor of a room at the warded path's location.
 
 ## Agent Representation
 
-- One **Ghost** per agent (main agent or sub-agent). Each ghost has a unique colour assigned on first appearance and displays a name label above it.
+- One **Ghost** per agent (main agent or sub-agent). Each ghost has a unique colour assigned on first appearance and displays a name label.
 - Ghost colour palette: use distinct hues spaced evenly around the colour wheel; avoid red (reserved for block sparks) and pure white.
 - Sub-agents whose identity is `unknown` receive a grey ghost with a `?` label.
 
@@ -35,10 +39,10 @@ This file governs every visual and interaction decision in `apps/viewer`. When i
 | `op: "read"` (tool_pre or tool_post) | Faint glow trail from ghost to target room, fades over 2 s |
 | `op: "write"` (tool_post, ok: true) | Green ectoplasm applied to the file object in the room |
 | Write object clicked | Panel listing edit events for that file (paths and timestamps only — no file contents) |
-| `execute_bash` with `ok: false` | Rattle animation on furniture in the affected room |
-| `task_pre` / `task_post` | Candle placed or illuminated in the great hall |
-| `ward_block` | Sparks at the salt circle on the blocked path's room + caption: "Blocked: \<tool\> → \<path\> (ward: \<name\>)" |
-| `ward_allow` | No visual (logged in text panel only) |
+| `execute_bash` with `ok: false` | Rattle animation or indicator in the affected room |
+| `task_pre` / `task_post` | (Not implemented — Kiro CLI 3.8.1 does not fire these hooks) |
+| `ward_block` | **Climax moment**: red flash, screen shake, sparks at the salt circle, caption: "Blocked: \<tool\> → \<path\> (ward: \<name\>)" |
+| `ward_allow` | Log entry only (no visual flash) |
 | `file_delete` | File object replaced by a tombstone in the garden |
 | `subagent_stop` | Ghost fades out |
 | `session_start` | Ghost fades in |
@@ -46,7 +50,8 @@ This file governs every visual and interaction decision in `apps/viewer`. When i
 ## Timeline
 
 - Scrubber at the bottom of the screen: horizontal track, draggable thumb.
-- Controls: play/pause button, speed selector (1×, 4×, 16×).
+- Controls: play/pause button, speed selector.
+- **Real speed controls**: 0.5×, 1×, 2×, 4× (not fixed 1×/4×/16× — adapt to replay length).
 - Current timestamp displayed as elapsed time from session start.
 - All timeline controls MUST be fully keyboard-operable (tab, arrow keys, space for play/pause).
 
@@ -58,12 +63,12 @@ This file governs every visual and interaction decision in `apps/viewer`. When i
 
 ## Accessibility
 
-- A **text event log panel** runs alongside the Three.js scene. Every visual event MUST also appear as a text entry in this panel (screen-reader-friendly, keyboard-navigable with arrow keys).
+- A **text event log panel** runs alongside the visual scene. Every visual event MUST also appear as a text entry in this panel (screen-reader-friendly, keyboard-navigable with arrow keys).
 - The timeline scrubber MUST be fully keyboard-operable.
 - `prefers-reduced-motion`: replace animated ghosts with static position markers; disable camera motion; keep all text panel updates.
 - No visual flashing above **3 Hz** at any time.
 - All audio events (if any) MUST have text captions.
-- At **360 px viewport width** or narrower, the text event log panel becomes the primary view and the Three.js canvas is hidden or collapsed.
+- At **360 px viewport width** or narrower, the text event log panel becomes the primary view and the visual scene is hidden or collapsed.
 
 ## Non-Goals for the Viewer
 

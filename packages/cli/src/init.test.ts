@@ -159,7 +159,7 @@ process.exit(2);`,
     const result = runCli(testDir, ['init'])
     
     expect(result.exitCode).toBe(0)
-    expect(result.stdout).toContain('1 wards verified')
+    expect(result.stdout).toContain('1 ward verified blocking')
   })
 
   it('should exit with error if ward self-test fails', async () => {

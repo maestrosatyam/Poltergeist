@@ -330,13 +330,28 @@ export class WardUI {
       }
 
       // Success!
-      const pathsList = paths.map(p => `<code>${p}</code>`).join(', ')
-      resultDiv.innerHTML = `
-        <div class="ghost-voice success">
-          <p>✨ Ward drawn! Agents can no longer write to ${pathsList}.</p>
-          <p>The salt circles have been cast, and the spirits obey.</p>
-        </div>
-      `
+      resultDiv.innerHTML = '' // Clear first
+      const container = document.createElement('div')
+      container.className = 'ghost-voice success'
+      
+      const p1 = document.createElement('p')
+      p1.textContent = '✨ Ward drawn! Agents can no longer write to '
+      paths.forEach((p, idx) => {
+        const code = document.createElement('code')
+        code.textContent = p
+        p1.appendChild(code)
+        if (idx < paths.length - 1) {
+          p1.appendChild(document.createTextNode(', '))
+        }
+      })
+      p1.appendChild(document.createTextNode('.'))
+      container.appendChild(p1)
+      
+      const p2 = document.createElement('p')
+      p2.textContent = 'The salt circles have been cast, and the spirits obey.'
+      container.appendChild(p2)
+      
+      resultDiv.appendChild(container)
       resultDiv.style.display = 'block'
 
       // Hide form
@@ -363,12 +378,22 @@ export class WardUI {
       }, 3000)
 
     } catch (err: any) {
-      resultDiv.innerHTML = `
-        <div class="ghost-voice error">
-          <p>❌ Failed to cast ward: ${err.message}</p>
-          <p>Ensure the watch server is running: <code>poltergeist watch</code></p>
-        </div>
-      `
+      resultDiv.innerHTML = '' // Clear first
+      const container = document.createElement('div')
+      container.className = 'ghost-voice error'
+      
+      const p1 = document.createElement('p')
+      p1.textContent = `❌ Failed to cast ward: ${err.message}`
+      container.appendChild(p1)
+      
+      const p2 = document.createElement('p')
+      p2.textContent = 'Ensure the watch server is running: '
+      const code = document.createElement('code')
+      code.textContent = 'poltergeist watch'
+      p2.appendChild(code)
+      container.appendChild(p2)
+      
+      resultDiv.appendChild(container)
       resultDiv.style.display = 'block'
     }
   }
@@ -400,62 +425,149 @@ export class WardUI {
       hookUrl = URL.createObjectURL(hookBlob)
     }
 
-    // Create downloadable content
-    const pathsList = paths.map(p => `<code>${p}</code>`).join(', ')
+    // Create downloadable content - using createElement for safety
+    resultDiv.innerHTML = '' // Clear first
     
-    const downloadLinks = wardsUrl && hookUrl ? `
-      <div class="ward-download">
-        <a href="${wardsUrl}" download="wards.json" class="download-link">⬇️ Download wards.json</a>
-        <button class="copy-btn" data-copy="wards-json">📋 Copy</button>
-      </div>
-    ` : `<button class="copy-btn" data-copy="wards-json">📋 Copy wards.json</button>`
+    const container = document.createElement('div')
+    container.className = 'ghost-voice success'
     
-    const hookDownloadLinks = wardsUrl && hookUrl ? `
-      <div class="ward-download">
-        <a href="${hookUrl}" download="poltergeist-wards.json" class="download-link">⬇️ Download poltergeist-wards.json</a>
-        <button class="copy-btn" data-copy="hook-json">📋 Copy</button>
-      </div>
-    ` : `<button class="copy-btn" data-copy="hook-json">📋 Copy hook JSON</button>`
+    const intro = document.createElement('p')
+    intro.textContent = 'Wa rd configuration ready! To activate protection for '
+    const pathsList = paths.map(p => {
+      const code = document.createElement('code')
+      code.textContent = p
+      return code.outerHTML
+    }).join(', ')
+    intro.innerHTML += pathsList + ':'
+    container.appendChild(intro)
     
-    resultDiv.innerHTML = `
-      <div class="ghost-voice success">
-        <p>✨ Ward configuration ready! To activate protection for ${pathsList}:</p>
-        
-        <div class="ward-install-steps">
-          <h3>Installation Steps</h3>
-          <ol>
-            <li>
-              <strong>Download ward configuration:</strong>
-              ${downloadLinks}
-              <details>
-                <summary>Show content</summary>
-                <pre id="wards-json-content">${this.escapeHtml(wardsJson)}</pre>
-              </details>
-              <p>Save to <code>.poltergeist/wards.json</code></p>
-            </li>
-            <li>
-              <strong>Download hook file:</strong>
-              ${hookDownloadLinks}
-              <details>
-                <summary>Show content</summary>
-                <pre id="hook-json-content">${this.escapeHtml(hookJson)}</pre>
-              </details>
-              <p>Save to <code>.kiro/hooks/poltergeist-wards.json</code></p>
-            </li>
-            <li>
-              <strong>Test your ward:</strong>
-              <div class="code-block">
-                <button class="copy-btn" data-copy="doctor-cmd">📋 Copy command</button>
-                <pre id="doctor-cmd-content">node node_modules/@poltergeist/cli/dist/index.js doctor</pre>
-              </div>
-              <p>Run this command to verify the ward is correctly installed.</p>
-            </li>
-          </ol>
-        </div>
-        
-        <p class="ward-next-steps">The ward will block agent writes on the next Kiro run.</p>
-      </div>
-    `
+    const stepsDiv = document.createElement('div')
+    stepsDiv.className = 'ward-install-steps'
+    
+    const stepsTitle = document.createElement('h3')
+    stepsTitle.textContent = 'Installation Steps'
+    stepsDiv.appendChild(stepsTitle)
+    
+    const stepsList = document.createElement('ol')
+    
+    // Step 1: Download ward configuration
+    const step1 = document.createElement('li')
+    const step1Title = document.createElement('strong')
+    step1Title.textContent = 'Download ward configuration:'
+    step1.appendChild(step1Title)
+    
+    const downloadDiv1 = document.createElement('div')
+    downloadDiv1.className = 'ward-download'
+    if (wardsUrl && hookUrl) {
+      const link1 = document.createElement('a')
+      link1.href = wardsUrl
+      link1.download = 'wards.json'
+      link1.className = 'download-link'
+      link1.textContent = '⬇️ Download wards.json'
+      downloadDiv1.appendChild(link1)
+    }
+    const copyBtn1 = document.createElement('button')
+    copyBtn1.className = 'copy-btn'
+    copyBtn1.dataset.copy = 'wards-json'
+    copyBtn1.textContent = '📋 Copy'
+    downloadDiv1.appendChild(copyBtn1)
+    step1.appendChild(downloadDiv1)
+    
+    const details1 = document.createElement('details')
+    const summary1 = document.createElement('summary')
+    summary1.textContent = 'Show content'
+    details1.appendChild(summary1)
+    const pre1 = document.createElement('pre')
+    pre1.id = 'wards-json-content'
+    pre1.textContent = wardsJson
+    details1.appendChild(pre1)
+    step1.appendChild(details1)
+    
+    const pathNote1 = document.createElement('p')
+    const pathCode1 = document.createElement('code')
+    pathCode1.textContent = '.poltergeist/wards.json'
+    pathNote1.textContent = 'Save to '
+    pathNote1.appendChild(pathCode1)
+    step1.appendChild(pathNote1)
+    
+    stepsList.appendChild(step1)
+    
+    // Step 2: Download hook file
+    const step2 = document.createElement('li')
+    const step2Title = document.createElement('strong')
+    step2Title.textContent = 'Download hook file:'
+    step2.appendChild(step2Title)
+    
+    const downloadDiv2 = document.createElement('div')
+    downloadDiv2.className = 'ward-download'
+    if (wardsUrl && hookUrl) {
+      const link2 = document.createElement('a')
+      link2.href = hookUrl
+      link2.download = 'poltergeist-wards.json'
+      link2.className = 'download-link'
+      link2.textContent = '⬇️ Download poltergeist-wards.json'
+      downloadDiv2.appendChild(link2)
+    }
+    const copyBtn2 = document.createElement('button')
+    copyBtn2.className = 'copy-btn'
+    copyBtn2.dataset.copy = 'hook-json'
+    copyBtn2.textContent = '📋 Copy'
+    downloadDiv2.appendChild(copyBtn2)
+    step2.appendChild(downloadDiv2)
+    
+    const details2 = document.createElement('details')
+    const summary2 = document.createElement('summary')
+    summary2.textContent = 'Show content'
+    details2.appendChild(summary2)
+    const pre2 = document.createElement('pre')
+    pre2.id = 'hook-json-content'
+    pre2.textContent = hookJson
+    details2.appendChild(pre2)
+    step2.appendChild(details2)
+    
+    const pathNote2 = document.createElement('p')
+    const pathCode2 = document.createElement('code')
+    pathCode2.textContent = '.kiro/hooks/poltergeist-wards.json'
+    pathNote2.textContent = 'Save to '
+    pathNote2.appendChild(pathCode2)
+    step2.appendChild(pathNote2)
+    
+    stepsList.appendChild(step2)
+    
+    // Step 3: Test your ward
+    const step3 = document.createElement('li')
+    const step3Title = document.createElement('strong')
+    step3Title.textContent = 'Test your ward:'
+    step3.appendChild(step3Title)
+    
+    const codeBlock = document.createElement('div')
+    codeBlock.className = 'code-block'
+    const copyBtn3 = document.createElement('button')
+    copyBtn3.className = 'copy-btn'
+    copyBtn3.dataset.copy = 'doctor-cmd'
+    copyBtn3.textContent = '📋 Copy command'
+    codeBlock.appendChild(copyBtn3)
+    const pre3 = document.createElement('pre')
+    pre3.id = 'doctor-cmd-content'
+    pre3.textContent = 'node node_modules/@poltergeist/cli/dist/index.js doctor'
+    codeBlock.appendChild(pre3)
+    step3.appendChild(codeBlock)
+    
+    const verifyNote = document.createElement('p')
+    verifyNote.textContent = 'Run this command to verify the ward is correctly installed.'
+    step3.appendChild(verifyNote)
+    
+    stepsList.appendChild(step3)
+    
+    stepsDiv.appendChild(stepsList)
+    container.appendChild(stepsDiv)
+    
+    const nextSteps = document.createElement('p')
+    nextSteps.className = 'ward-next-steps'
+    nextSteps.textContent = 'The ward will block agent writes on the next Kiro run.'
+    container.appendChild(nextSteps)
+    
+    resultDiv.appendChild(container)
     resultDiv.style.display = 'block'
 
     // Hide form
@@ -559,13 +671,27 @@ export class WardUI {
 
     const nudge = document.createElement('div')
     nudge.className = 'ward-nudge'
-    nudge.innerHTML = `
-      <div class="ghost-tooltip">
-        <span class="ghost-icon">👻</span>
-        <span class="ghost-message">${message}</span>
-        <button class="dismiss-nudge" aria-label="Dismiss">×</button>
-      </div>
-    `
+    
+    const tooltip = document.createElement('div')
+    tooltip.className = 'ghost-tooltip'
+    
+    const icon = document.createElement('span')
+    icon.className = 'ghost-icon'
+    icon.textContent = '👻'
+    tooltip.appendChild(icon)
+    
+    const messageSpan = document.createElement('span')
+    messageSpan.className = 'ghost-message'
+    messageSpan.textContent = message
+    tooltip.appendChild(messageSpan)
+    
+    const dismissBtn = document.createElement('button')
+    dismissBtn.className = 'dismiss-nudge'
+    dismissBtn.setAttribute('aria-label', 'Dismiss')
+    dismissBtn.textContent = '×'
+    tooltip.appendChild(dismissBtn)
+    
+    nudge.appendChild(tooltip)
 
     // Position above the draw button without covering other controls
     const rect = drawButton.getBoundingClientRect()
@@ -591,7 +717,6 @@ export class WardUI {
     document.body.appendChild(nudge)
 
     // Dismiss handler
-    const dismissBtn = nudge.querySelector('.dismiss-nudge') as HTMLButtonElement
     dismissBtn.addEventListener('click', () => {
       nudge.remove()
       localStorage.setItem('poltergeist-ward-nudge-seen', 'true')

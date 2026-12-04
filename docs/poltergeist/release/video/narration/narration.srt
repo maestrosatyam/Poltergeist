@@ -1,35 +1,39 @@
 1
-00:00:00,000 --> 00:00:04,032
-This ghost is a Kiro agent, working in my repo right now.
+00:00:00,000 --> 00:00:06,336
+You left an AI agent working in your repo for an hour. Here is everything you get back: a diff.
 
 2
-00:00:04,632 --> 00:00:08,749
-I don't want it touching my deploy scripts. So I draw a ward.
+00:00:06,936 --> 00:00:12,568
+Poltergeist turns your repo into a haunted house, so you can see your agents, and stop them.
 
 3
-00:00:09,349 --> 00:00:14,491
-Its next write is stopped. Kiro is told why, and stops to ask me instead.
+00:00:13,168 --> 00:00:21,701
+Each room is a folder. Each ghost is a Kiro session, live, through Kiro hooks. This one is reading my deploy script.
 
 4
-00:00:15,091 --> 00:00:22,536
-Agents now run for an hour, in parallel, unattended. Afterwards you get a diff. You can't see where they went.
+00:00:22,301 --> 00:00:25,907
+I don't want it touching deploys. So I draw a ward.
 
 5
-00:00:23,136 --> 00:00:34,037
-Poltergeist records every agent action through Kiro hooks, and replays it. These are the nine Kiro sessions that built Poltergeist, working at the same time.
+00:00:26,507 --> 00:00:32,245
+Its next edit is stopped before the file changes. Kiro is told why, and asks me.
 
 6
-00:00:34,637 --> 00:00:42,872
-A ward is not a picture. It compiles to a real Kiro pre-tool-use hook, and it is tested to block before it is saved.
+00:00:32,845 --> 00:00:36,813
+I approve that one write. Only that one. The ward stays up.
 
 7
-00:00:43,472 --> 00:00:56,720
-Built with Kiro: a spec in spec mode, steering, hooks that recorded the whole build, an MCP server Kiro used to check wards before editing, a custom agent, and property-based tests.
+00:00:37,413 --> 00:00:43,749
+Afterwards, replay any run. These are nine Kiro sessions that built this app at the same time.
 
 8
-00:00:57,320 --> 00:01:04,296
-When Kiro's work needed checking, we wrote gates it could not edit, and hooks that stop it from hurting itself.
+00:00:44,349 --> 00:00:56,509
+A ward is not a drawing. It compiles to a real Kiro pre-tool-use hook, tested to block before it is saved. It also judges shell commands, and protects its own files.
 
 9
-00:01:04,896 --> 00:01:08,139
-Poltergeist. Open source. Try the live demo.
+00:00:57,109 --> 00:01:08,331
+Built with Kiro: a spec written in spec mode, steering, hooks that recorded the whole build, an MCP server, a custom agent, a power, and property-based tests.
+
+10
+00:01:08,931 --> 00:01:14,904
+Poltergeist. Open source. Replay it in your browser, or run it next to your own agents.

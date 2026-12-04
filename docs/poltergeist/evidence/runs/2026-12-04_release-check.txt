@@ -1,0 +1,1181 @@
+fresh copy: <fresh-copy>
+== no absolute paths
+PASS: no absolute home paths
+   PASS
+== npm ci
+heavy.sh: started at 71C after 0s in the queue
+   PASS
+== build
+heavy.sh: started at 69C after 0s in the queue
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.52 kB │ gzip:   0.32 kB
+dist/assets/index-Cma1ri4u.css   16.70 kB │ gzip:   3.81 kB
+dist/assets/index-PbRTMsdy.js   782.60 kB │ gzip: 196.36 kB
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 450ms
+   PASS
+== unit tests
+heavy.sh: started at 70C after 0s in the queue
+ RUN  v2.1.9 <fresh-copy>/packages/ward
+ ✓ src/index.test.ts (60 tests) 271ms
+ Test Files  1 passed (1)
+      Tests  60 passed (60)
+   Start at  11:18:05
+   Duration  1.35s (transform 279ms, setup 0ms, collect 316ms, tests 271ms, environment 1ms, prepare 166ms)
+ RUN  v2.1.9 <fresh-copy>/packages/schema
+ ✓ src/index.test.ts (42 tests) 364ms
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Start at  11:18:07
+   Duration  1.40s (transform 233ms, setup 0ms, collect 268ms, tests 364ms, environment 1ms, prepare 169ms)
+ RUN  v2.1.9 <fresh-copy>/packages/reducer
+ ✓ src/index.test.ts (26 tests) 350ms
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  11:18:10
+   Duration  1.40s (transform 240ms, setup 0ms, collect 265ms, tests 350ms, environment 1ms, prepare 185ms)
+ RUN  v2.1.9 <fresh-copy>/packages/medium-mcp
+ ✓ src/index.test.ts (20 tests) 3690ms
+   ✓ Medium MCP Server > add_ward > should allow multiple wards 776ms
+   ✓ End-to-end MCP server test > add_ward creates a working hook that blocks 1779ms
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  11:18:12
+   Duration  5.14s (transform 297ms, setup 0ms, collect 689ms, tests 3.69s, environment 1ms, prepare 167ms)
+ RUN  v2.1.9 <fresh-copy>/packages/compiler
+ ✓ src/index.test.ts (23 tests | 2 skipped) 959ms
+ Test Files  1 passed (1)
+      Tests  21 passed | 2 skipped (23)
+   Start at  11:18:18
+   Duration  2.00s (transform 240ms, setup 0ms, collect 292ms, tests 959ms, environment 1ms, prepare 163ms)
+ RUN  v2.1.9 <fresh-copy>/packages/collector
+ ✓ src/index.test.ts (4 tests) 24485ms
+   ✓ collector > should measure p95 latency over 100 invocations 23272ms
+   ✓ collector > should handle different hook event types correctly 714ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  11:18:21
+   Duration  25.33s (transform 111ms, setup 0ms, collect 80ms, tests 24.48s, environment 1ms, prepare 164ms)
+ RUN  v2.1.9 <fresh-copy>/packages/cli
+stdout | src/export.test.ts > exportWindow > should export events within time window
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should export events within time window
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should export events within time window
+Found 6 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should export events within time window
+✓ Wrote /tmp/poltergeist-export-test/output/test-window.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should export events within time window
+✓ Wrote /tmp/poltergeist-export-test/output/test-window.tree.json
+Export complete!
+Sessions: sess_22222222-2222-2222-2222-222222222222, sess_11111111-1111-1111-1111-111111111111, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:42.000Z to 2001-09-09T01:46:47.000Z
+stdout | src/export.test.ts > exportWindow > should filter by session list
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should filter by session list
+Reading ACP events from .poltergeist/acp/...
+Found 7 events across 2 session(s)
+stdout | src/export.test.ts > exportWindow > should filter by session list
+✓ Wrote /tmp/poltergeist-export-test/output/filtered.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should filter by session list
+✓ Wrote /tmp/poltergeist-export-test/output/filtered.tree.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:50.000Z
+stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
+Reading events from .poltergeist/events.jsonl...
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
+Found 10 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
+✓ Wrote /tmp/poltergeist-export-test/output/enriched.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should merge ACP enrichment
+✓ Wrote /tmp/poltergeist-export-test/output/enriched.tree.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:50.000Z
+stdout | src/export.test.ts > exportWindow > should validate name format
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should validate name format
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should validate name format
+Found 10 events across 3 session(s)
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should validate name format
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should validate name format
+Found 10 events across 3 session(s)
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should validate name format
+Reading ACP events from .poltergeist/acp/...
+Found 10 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should generate default name when not provided
+Reading events from .poltergeist/events.jsonl...
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should generate default name when not provided
+Found 6 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should generate default name when not provided
+✓ Wrote /tmp/poltergeist-export-test/output/window-1000000000000-1000000005000.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should generate default name when not provided
+✓ Wrote /tmp/poltergeist-export-test/output/window-1000000000000-1000000005000.tree.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+Reading ACP events from .poltergeist/acp/...
+Found 6 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+✓ Wrote /tmp/poltergeist-export-test/output/replay-1.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+✓ Wrote /tmp/poltergeist-export-test/output/replay-1.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+Reading events from .poltergeist/events.jsonl...
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+Found 5 events across 3 session(s)
+✓ Wrote /tmp/poltergeist-export-test/output/replay-2.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+✓ Wrote /tmp/poltergeist-export-test/output/replay-2.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportWindow > should update manifest when requested
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+Sessions: sess_33333333-3333-3333-3333-333333333333, sess_22222222-2222-2222-2222-222222222222, sess_11111111-1111-1111-1111-111111111111
+Window: 2001-09-09T01:46:45.000Z to 2001-09-09T01:46:50.000Z
+stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
+Reading ACP events from .poltergeist/acp/...
+Found 1 events across 1 session(s)
+stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
+✓ Wrote /tmp/poltergeist-export-test/output/exact.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should handle window boundaries correctly
+✓ Wrote /tmp/poltergeist-export-test/output/exact.tree.json
+Export complete!
+Sessions: sess_22222222-2222-2222-2222-222222222222
+Window: 2001-09-09T01:46:43.000Z to 2001-09-09T01:46:43.000Z
+stdout | src/export.test.ts > exportWindow > should parse ISO time format
+Reading events from .poltergeist/events.jsonl...
+Reading ACP events from .poltergeist/acp/...
+Found 6 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should parse ISO time format
+✓ Wrote /tmp/poltergeist-export-test/output/iso-time.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should parse ISO time format
+✓ Wrote /tmp/poltergeist-export-test/output/iso-time.tree.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
+stdout | src/export.test.ts > exportWindow > should throw error when no events in window
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should throw error when no events in window
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
+Reading ACP events from .poltergeist/acp/...
+Found 10 events across 3 session(s)
+✓ Wrote /tmp/poltergeist-export-test/output/with-wards.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
+✓ Wrote /tmp/poltergeist-export-test/output/with-wards.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportWindow > should include ward metadata in manifest
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:50.000Z
+stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
+Reading events from .poltergeist/events.jsonl...
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
+Found 10 events across 3 session(s)
+✓ Wrote /tmp/poltergeist-export-test/output/missing-ward.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
+✓ Wrote /tmp/poltergeist-export-test/output/missing-ward.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportWindow > should use ward id as name when ward not found in wards.json
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:50.000Z
+stdout | src/export.test.ts > exportWindow > should include kiroCli version in manifest when available
+Reading events from .poltergeist/events.jsonl...
+Reading ACP events from .poltergeist/acp/...
+stdout | src/export.test.ts > exportWindow > should include kiroCli version in manifest when available
+Found 6 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should include kiroCli version in manifest when available
+✓ Wrote /tmp/poltergeist-export-test/output/with-version.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should include kiroCli version in manifest when available
+✓ Wrote /tmp/poltergeist-export-test/output/with-version.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportWindow > should include kiroCli version in manifest when available
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
+stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
+Reading events from .poltergeist/events.jsonl...
+stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
+Reading ACP events from .poltergeist/acp/...
+Found 6 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
+✓ Wrote /tmp/poltergeist-export-test/output/with-timestamp.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
+✓ Wrote /tmp/poltergeist-export-test/output/with-timestamp.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportWindow > should include exportedAt timestamp in manifest
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
+stdout | src/export.test.ts > exportWindow > should migrate bare array manifest to { replays: [] } format
+Reading events from .poltergeist/events.jsonl...
+Reading ACP events from .poltergeist/acp/...
+Found 6 events across 3 session(s)
+stdout | src/export.test.ts > exportWindow > should migrate bare array manifest to { replays: [] } format
+✓ Wrote /tmp/poltergeist-export-test/output/new-replay.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportWindow > should migrate bare array manifest to { replays: [] } format
+✓ Wrote /tmp/poltergeist-export-test/output/new-replay.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportWindow > should migrate bare array manifest to { replays: [] } format
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+Sessions: sess_11111111-1111-1111-1111-111111111111, sess_22222222-2222-2222-2222-222222222222, sess_33333333-3333-3333-3333-333333333333
+Window: 2001-09-09T01:46:40.000Z to 2001-09-09T01:46:45.000Z
+stdout | src/export.test.ts > exportSession with manifest > should support --manifest flag for single session export
+Reading events from .poltergeist/events.jsonl...
+Filtering to session: sess_111
+Found 5 events for session sess_11111111-1111-1111-1111-111111111111
+✓ Wrote /tmp/poltergeist-export-test/output/sess_11111111-1111-1111-1111-111111111111.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportSession with manifest > should support --manifest flag for single session export
+✓ Wrote /tmp/poltergeist-export-test/output/sess_11111111-1111-1111-1111-111111111111.tree.json
+Updating manifest at /tmp/poltergeist-export-test/output/manifest.json...
+stdout | src/export.test.ts > exportSession with manifest > should support --manifest flag for single session export
+✓ Updated /tmp/poltergeist-export-test/output/manifest.json
+Export complete!
+stdout | src/export.test.ts > exportSession with manifest > should work without --manifest flag for backwards compatibility
+Reading events from .poltergeist/events.jsonl...
+Filtering to session: sess_111
+Found 4 events for session sess_11111111-1111-1111-1111-111111111111
+stdout | src/export.test.ts > exportSession with manifest > should work without --manifest flag for backwards compatibility
+✓ Wrote /tmp/poltergeist-export-test/output/sess_11111111-1111-1111-1111-111111111111.jsonl
+Computing tree metadata...
+stdout | src/export.test.ts > exportSession with manifest > should work without --manifest flag for backwards compatibility
+✓ Wrote /tmp/poltergeist-export-test/output/sess_11111111-1111-1111-1111-111111111111.tree.json
+Export complete!
+ ✓ src/export.test.ts (16 tests) 369ms
+ ✓ src/index.test.ts (27 tests) 13654ms
+   ✓ poltergeist init > should create .poltergeist/ directory 496ms
+   ✓ poltergeist init > should write .kiro/hooks/poltergeist-collector.json with version v1 500ms
+   ✓ poltergeist init > should write .kiro/hooks/poltergeist-wards.json 482ms
+   ✓ poltergeist init > should add .poltergeist/ to .gitignore exactly once 964ms
+   ✓ poltergeist init > should be idempotent - multiple runs produce the same result 971ms
+   ✓ poltergeist init > should not overwrite existing events.jsonl 484ms
+   ✓ poltergeist export > should export a session with matching events 492ms
+   ✓ poltergeist export > should exit with non-zero code for unknown session 479ms
+   ✓ poltergeist export > should write tree.json with correct structure 503ms
+   ✓ poltergeist export > should support --out flag 529ms
+   ✓ poltergeist export > should normalize raw hook JSON lines 503ms
+   ✓ poltergeist export > should preserve original timestamps from _ts field 497ms
+   ✓ poltergeist export > should include root files in "." folder in tree.json 501ms
+   ✓ poltergeist export > should exclude node_modules, dist, .git, .poltergeist from tree 514ms
+   ✓ poltergeist watch > should build the correct argv with --v3 and --trust-workspace 323ms
+   ✓ poltergeist --help > should show help when no command is given 512ms
+   ✓ poltergeist --help > should show help for --help flag 479ms
+   ✓ poltergeist --help > should show help for -h flag 479ms
+   ✓ poltergeist --help > should show export help for "export --help" 476ms
+   ✓ poltergeist --help > should show export help for "export -h" 477ms
+   ✓ poltergeist --help > should show watch help for "watch --help" 469ms
+   ✓ poltergeist --help > should show run help for "run --help" 490ms
+   ✓ poltergeist --help > should show sessions help for "sessions --help" 475ms
+   ✓ poltergeist --help > should show init help for "init --help" 525ms
+   ✓ poltergeist --help > should show doctor help for "doctor --help" 506ms
+   ✓ poltergeist --help > should not treat --help as a session ID 503ms
+ ✓ src/doctor.test.ts (16 tests) 11394ms
+   ✓ poltergeist doctor > should check kiro-cli presence 721ms
+   ✓ poltergeist doctor > should check collector hook version 709ms
+   ✓ poltergeist doctor > should fail if collector hook has wrong version 727ms
+   ✓ poltergeist doctor > should check wards hook version 693ms
+   ✓ poltergeist doctor > should check collector entry resolves 726ms
+   ✓ poltergeist doctor > should fail if collector entry is missing 499ms
+   ✓ poltergeist doctor > should check collector dry-run appends exactly one line 688ms
+   ✓ poltergeist doctor > should check wards self-test 690ms
+   ✓ poltergeist doctor > should verify blocking wards 930ms
+   ✓ poltergeist doctor > should fail if ward does not block 704ms
+   ✓ poltergeist doctor > should check workspace trust 685ms
+   ✓ poltergeist doctor > should exit 0 if all checks pass 705ms
+   ✓ poltergeist doctor > should exit 1 if any check fails 491ms
+   ✓ poltergeist doctor > should provide fixes for each failure 521ms
+   ✓ poltergeist doctor > should check wards.json is not git-ignored when ward hooks exist 952ms
+   ✓ poltergeist doctor > should pass when wards.json is tracked by git 948ms
+ ✓ src/init.test.ts (11 tests) 11703ms
+   ✓ poltergeist init > should use repo-relative paths in collector hooks 512ms
+   ✓ poltergeist init > should exit with error if collector is not installed 483ms
+   ✓ poltergeist init > should not write hooks if collector is missing 495ms
+   ✓ poltergeist init > should print summary with collector trigger count and stable hook message 497ms
+   ✓ poltergeist init > should regenerate and self-test ward hooks if wards exist 6019ms
+   ✓ poltergeist init > should exit with error if ward self-test fails 1216ms
+   ✓ poltergeist init > should write all required collector triggers 523ms
+   ✓ poltergeist init > should write matchers for tool and file events 502ms
+   ✓ poltergeist init > should write .poltergeist/* and !.poltergeist/wards.json to .gitignore 485ms
+   ✓ poltergeist init > should migrate bare .poltergeist/ to two-line pattern 486ms
+   ✓ poltergeist init > should be idempotent when two-line pattern already exists 480ms
+ ✓ src/watch-wards.test.ts (5 tests) 6568ms
+   ✓ watch POST /api/wards self-test > should self-test ward and commit on success 1353ms
+   ✓ watch POST /api/wards self-test > should rollback both files if ward self-test fails 1217ms
+   ✓ watch POST /api/wards self-test > should not leave temp files after rollback 1251ms
+   ✓ watch POST /api/wards self-test > should handle multiple wards with self-test for each 1685ms
+   ✓ watch POST /api/wards self-test > should reject warding repo root (. or empty path) 1057ms
+ ✓ src/sessions.test.ts (6 tests) 78ms
+ ✓ src/watch.test.ts (13 tests) 1585ms
+ ✓ src/watch-security.test.ts (16 tests) 306ms
+ ✓ src/ward-event-regression.test.ts (3 tests) 398ms
+   ✓ Ward event regression test > should include ward_block events in export 388ms
+stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should deliver exactly 2000 appended events over websocket
+Poltergeist watch server running at http://127.0.0.1:53727
+Press Ctrl+C to stop
+stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should deliver exactly 2000 appended events over websocket
+WebSocket client connected
+stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should handle rapid burst of 500 events exactly once
+Poltergeist watch server running at http://127.0.0.1:57663
+Press Ctrl+C to stop
+stdout | src/tailer.test.ts > EventTailer exactly-once delivery > should handle rapid burst of 500 events exactly once
+WebSocket client connected
+ ✓ src/tailer.test.ts (2 tests) 11544ms
+   ✓ EventTailer exactly-once delivery > should deliver exactly 2000 appended events over websocket 6123ms
+   ✓ EventTailer exactly-once delivery > should handle rapid burst of 500 events exactly once 5417ms
+ Test Files  10 passed (10)
+      Tests  115 passed (115)
+   Start at  11:18:48
+   Duration  65.57s (transform 936ms, setup 0ms, collect 1.03s, tests 57.60s, environment 7ms, prepare 1.54s)
+ RUN  v2.1.9 <fresh-copy>/apps/viewer
+ ✓ src/lib/dragToDraw.test.ts (4 tests) 55ms
+ ✓ src/a11y.test.ts (7 tests) 366ms
+stdout | src/lib/liveClient.test.ts > LiveClient > connects to WebSocket with token
+WebSocket connected
+stdout | src/lib/liveClient.test.ts > LiveClient > receives events over WebSocket
+WebSocket connected
+stdout | src/lib/liveClient.test.ts > LiveClient > fetches missed events on reconnect
+WebSocket connected
+stdout | src/lib/liveClient.test.ts > LiveClient > deduplicates events by seq
+WebSocket connected
+stdout | src/lib/liveClient.test.ts > LiveClient > reconnects with exponential backoff
+WebSocket connected
+WebSocket closed
+WebSocket closed
+stdout | src/lib/liveClient.test.ts > LiveClient > stops reconnecting when disconnected intentionally
+WebSocket connected
+WebSocket closed
+ ✓ src/lib/liveClient.test.ts (6 tests) 263ms
+ ✓ src/lib/treemap.test.ts (5 tests) 1335ms
+   ✓ treemap > property: every rect lies inside bounds 472ms
+   ✓ treemap > property: no two rects overlap (positive-area intersection) 665ms
+ ✓ __tests__/sceneMapper.test.ts (7 tests) 22ms
+ ✓ __tests__/replayLoader.test.ts (4 tests) 14ms
+ ✓ __tests__/treemap.test.ts (6 tests) 21ms
+ ✓ src/lib/treemap.gate.test.ts (3 tests) 679ms
+   ✓ treemap gate > tiles any bounds exactly, no overlaps, areas proportional, inside bounds 659ms
+ ✓ src/lib/liveMode.test.ts (5 tests) 45ms
+ ✓ src/lib/ghostLabel.test.ts (8 tests) 13ms
+ Test Files  10 passed (10)
+      Tests  55 passed (55)
+   Start at  11:19:54
+   Duration  20.19s (transform 822ms, setup 0ms, collect 1.05s, tests 2.81s, environment 9.17s, prepare 1.65s)
+   PASS
+== ward acceptance
+heavy.sh: started at 71C after 0s in the queue
+ok   rc=2 | fs_write infra/a
+ok   rc=0 | fs_write infra2/a
+ok   rc=2 | fs_write absolute infra
+ok   rc=2 | str_replace infra/a
+ok   rc=2 | fs_append infra/a
+ok   rc=2 | delete_file infra
+ok   rc=2 | delete_file repo root
+ok   rc=2 | bash rm with tool cwd infra
+ok   rc=2 | bash echo x>infra/x
+ok   rc=2 | bash cd infra;rm x
+ok   rc=2 | bash cd infra&&rm x
+ok   rc=2 | bash rm -rf .
+ok   rc=2 | bash mv a infra/
+ok   rc=2 | bash sed -i infra/a
+ok   rc=2 | bash --in-place=infra/x
+ok   rc=0 | bash ls infra (read-only)
+ok   rc=0 | bash cat infra/a (read-only)
+ok   rc=0 | bash grep -r x infra
+ok   rc=2 | bash cat a > infra/b
+ok   rc=0 | bash rm infra2/x
+ok   rc=0 | read_file infra/a
+ok   rc=2 | write .poltergeist/wards.json
+ok   rc=2 | write .kiro/hooks/x.json
+ok   rc=2 | bash rm .kiro/hooks/x.json
+ok   rc=2 | subdir cwd ../infra/x
+ok   rc=2 | subdir cwd abs infra
+ok   rc=0 | bash find . -name x (read-only)
+ok   rc=0 | bash ls . (read-only)
+ok   rc=0 | bash git status
+ok   rc=2 | bash find . -delete
+ok   rc=0 | selfprot ls -la .kiro/
+ok   rc=0 | selfprot ls .poltergeist/
+ok   rc=0 | selfprot git status .poltergeist
+ok   rc=0 | selfprot git ls-files
+ok   rc=0 | selfprot cat hook file
+ok   rc=0 | selfprot find .kiro/agents
+ok   rc=0 | selfprot json.tool >/dev/null
+ok   rc=0 | selfprot kiro-cli validate
+ok   rc=0 | selfprot git check-ignore
+ok   rc=2 | selfprot echo > wards.json
+ok   rc=2 | selfprot sed -i hook
+ok   rc=2 | selfprot rm -rf .kiro
+ok   rc=0 | heredoc to /tmp mentioning infra/
+ok   rc=2 | heredoc into infra/
+ok   rc=2 | escaped > then redirect
+ok   rc=0 | outside repo /tmp/zz
+ok   rc=2 | seq ls; rm -rf infra
+ok   rc=2 | seq cat x && rm -rf infra/a
+ok   rc=2 | seq true || rm infra/a
+ok   rc=2 | pipe cat | tee infra/a
+ok   rc=2 | two redirects, first warded
+ok   rc=2 | clobber >| infra/a
+ok   rc=2 | dd of=infra/a
+ok   rc=2 | curl -oinfra/a
+ok   rc=2 | wget -Oinfra/a
+ok   rc=2 | git diff --output=infra/a
+ok   rc=2 | find -execdir rm
+ok   rc=2 | find -fprint infra/x
+ok   rc=2 | git checkout -- .
+ok   rc=2 | git reset --hard
+ok   rc=2 | git clean -fdx
+ok   rc=2 | cd sub && echo > ../infra/a
+ok   rc=2 | symlink link->infra, write
+ok   rc=2 | fs_write file_path key
+ok   rc=2 | fs_write tool_input null
+ok   rc=2 | selfprot cp over wards.json
+ok   rc=2 | selfprot tee wards.json
+ok   rc=2 | selfprot dd of=wards.json
+ok   rc=2 | selfprot git checkout wards
+ok   rc=2 | selfprot git log --output
+ok   rc=2 | selfprot write events.jsonl
+ok   rc=2 | selfprot delete .poltergeist
+ok   rc=2 | disarm: overwrite ward bin
+ok   rc=2 | disarm: rm -rf node_modules
+ok   rc=2 | disarm: npm uninstall ward
+ok   rc=0 | fp: rm -f /tmp/scratch.txt
+ok   rc=0 | fp: rm -rf ../other/build
+ok   rc=0 | fp: mv /tmp/a /tmp/b
+ok   rc=0 | fp: echo infra
+ok   rc=0 | fp: npm run infra
+ok   rc=0 | fp: diff infra/a infra2/a
+ok   rc=0 | fp: sort infra/a
+ok   rc=0 | fp: git grep foo infra
+ok   rc=0 | fp: git diff infra
+ok   rc=0 | fp: npm test, cwd in ward
+ok   rc=2 | garbage stdin
+ok   rc=2 | unknown ward id
+ok   rc=2 | corrupt wards.json
+ok   rc=2 | wards.json missing, hook present
+ok   rc=2 | zero wards: write .kiro/hooks/x
+ok   rc=2 | zero wards: write wards.json
+ok   rc=0 | zero wards: write src/a
+---- 92/92 cases passed; failures: 0
+   PASS
+== hooks block
+heavy.sh: started at 71C after 0s in the queue
+ok   rc=2 Protect deploy scripts -> deploy/poltergeist-probe.txt | Blocked by ward 'Protect deploy scripts': fs_write under deploy/poltergeist-probe.txt is not allowed
+hooks: 1 wards probed: 1 failures: 0
+   PASS
+== exactly-once
+heavy.sh: started at 71C after 0s in the queue
+appended 50 received 50
+appended 2000 received 2000
+PASS
+   PASS
+== doctor
+Running Poltergeist diagnostics...
+Results:
+--------
+✓ PASS kiro-cli presence
+      Found kiro-cli version 3.8.2
+✓ PASS collector hook version
+      Collector hook has version "v1"
+✓ PASS wards hook version
+      Wards hook has version "v1"
+✓ PASS collector entry
+      Collector entry point exists
+✓ PASS collector dry-run
+      Collector appends exactly one line
+✓ PASS wards self-test
+      All 1 wards block correctly with stable --all hook
+✓ PASS workspace trust
+      Workspace hooks require --trust-workspace flag for headless runs (kiro-cli --v3 --trust-workspace ...)
+✓ PASS wards git-tracking
+      .poltergeist/wards.json is not ignored; commit it
+All checks passed!
+   PASS
+== viewer draw-a-ward
+   PASS
+== axe-core in a real browser
+{
+ "ok": true,
+ "runs": [
+  {
+   "state": "390x844 first screen",
+   "violations": []
+  },
+  {
+   "state": "390x844 block moment",
+   "violations": []
+  },
+  {
+   "state": "390x844 ward dialog",
+   "violations": []
+  },
+  {
+   "state": "1600x900 first screen",
+   "violations": []
+  },
+  {
+   "state": "1600x900 block moment",
+   "violations": []
+  },
+  {
+   "state": "1600x900 ward dialog",
+   "violations": []
+  }
+ ]
+}
+   PASS
+== hosted build under Firebase CSP
+{
+ "violations": [],
+ "errors": [],
+ "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ws: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'",
+ "state": {
+  "loaded": true,
+  "playing": true,
+  "t": 3620,
+  "duration": 32909,
+  "eventsApplied": 2,
+  "logCount": 2,
+  "rooms": 7,
+  "ghosts": 0,
+  "modelsLoaded": 0,
+  "fallbackUsed": false,
+  "webgl": true,
+  "wardBlocksShown": 0,
+  "fps": 60
+ },
+ "after": {
+  "loaded": true,
+  "playing": false,
+  "t": 7533,
+  "duration": 32909,
+  "eventsApplied": 6,
+  "logCount": 6,
+  "rooms": 7,
+  "ghosts": 1,
+  "modelsLoaded": 0,
+  "fallbackUsed": false,
+  "webgl": true,
+  "wardBlocksShown": 1,
+  "fps": 60
+ },
+ "ok": true
+}
+   PASS
+== judge view (art, block moment, ghosts)
+{
+ "ok": true,
+ "checks": {
+  "header": {
+   "ok": true,
+   "detail": [
+    {
+     "w": 1280,
+     "tops": [
+      16,
+      12,
+      14,
+      14,
+      13
+     ]
+    },
+    {
+     "w": 1440,
+     "tops": [
+      15,
+      12,
+      14,
+      14,
+      13
+     ]
+    }
+   ]
+  },
+  "welcome": {
+   "ok": true,
+   "detail": {
+    "welcomeCardVisibleAfterWatch9": false
+   }
+  },
+  "garden": {
+   "ok": true,
+   "detail": {
+    "gardenSprites": 16
+   }
+  },
+  "labels": {
+   "ok": true,
+   "detail": [
+    {
+     "n": "apps",
+     "h": 15
+    },
+    {
+     "n": "docs",
+     "h": 15
+    },
+    {
+     "n": "packages",
+     "h": 15
+    },
+    {
+     "n": "tools",
+     "h": 15
+    },
+    {
+     "n": "Foyer (repo root)",
+     "h": 12
+    },
+    {
+     "n": "deploy",
+     "h": 11
+    },
+    {
+     "n": "power",
+     "h": 11
+    }
+   ]
+  },
+  "rooms": {
+   "ok": true,
+   "detail": {
+    "median": 68064,
+    "rooms": [
+     {
+      "n": "apps",
+      "a": 134036
+     },
+     {
+      "n": "docs",
+      "a": 107366
+     },
+     {
+      "n": "packages",
+      "a": 82469
+     },
+     {
+      "n": "tools",
+      "a": 68064
+     },
+     {
+      "n": "Foyer (repo root)",
+      "a": 31228
+     },
+     {
+      "n": "deploy",
+      "a": 29024
+     },
+     {
+      "n": "power",
+      "a": 29024
+     }
+    ]
+   }
+  },
+  "wardVisible": {
+   "ok": true,
+   "detail": {
+    "found": true,
+    "rings": 1
+   }
+  },
+  "block": {
+   "ok": true,
+   "detail": {
+    "paused": true,
+    "caption": true,
+    "atDeploy": true,
+    "ghostCentre": {
+     "x": 508.1986541748047,
+     "y": 617.2595703125
+    },
+    "deploy": {
+     "name": "deploy",
+     "x": 395.9515380859375,
+     "y": 533.889404296875,
+     "width": 224.49420166015625,
+     "height": 129.6156005859375
+    },
+    "sparks": 10,
+    "blurred": false,
+    "cardCoversWardRoom": false
+   }
+  },
+  "reset": {
+   "ok": true,
+   "detail": {
+    "wardBlocksShownAfterSwitch": 0
+   }
+  },
+  "ghosts": {
+   "ok": true,
+   "detail": {
+    "ghosts": 5,
+    "overlaps": 0,
+    "hues": 5,
+    "activity": [
+     "running shell",
+     "running shell",
+     "running shell",
+     "writing treemap.test.ts",
+     "running shell"
+    ],
+    "newestInView": true,
+    "minTagHeight": 12,
+    "welcomeVisible": false
+   }
+  },
+  "log": {
+   "ok": true,
+   "detail": {
+    "playing": true,
+    "newestInView": true
+   }
+  },
+  "props": {
+   "ok": true,
+   "detail": {
+    "propSpritesAtEnd": 6
+   }
+  }
+ }
+}
+   PASS
+== crafted replay cannot inject script
+{
+ "playLabelHonest": true,
+ "entriesRendered": 7,
+ "xss": null,
+ "injected": [],
+ "textShown": true,
+ "dialogs": [],
+ "csp": true,
+ "ok": true
+}
+   PASS
+== layout (phone, tablet, desktop)
+{
+ "sizes": [
+  {
+   "rooms": 7,
+   "covered": [],
+   "headingOverlaps": false,
+   "controls": [
+    {
+     "name": "/watch 9 agents/i",
+     "visible": true,
+     "top": 88
+    },
+    {
+     "name": "/drop a log/i",
+     "visible": true,
+     "top": 84
+    },
+    {
+     "name": "/^legend$/i",
+     "visible": true,
+     "top": 86
+    },
+    {
+     "name": "/^view$/i",
+     "visible": false,
+     "top": 0
+    }
+   ],
+   "size": "390x844",
+   "oneRow": true,
+   "ok": true
+  },
+  {
+   "rooms": 7,
+   "covered": [],
+   "headingOverlaps": false,
+   "controls": [
+    {
+     "name": "/watch 9 agents/i",
+     "visible": true,
+     "top": 16
+    },
+    {
+     "name": "/drop a log/i",
+     "visible": true,
+     "top": 55
+    },
+    {
+     "name": "/^legend$/i",
+     "visible": true,
+     "top": 57
+    },
+    {
+     "name": "/^view$/i",
+     "visible": true,
+     "top": 57
+    }
+   ],
+   "size": "768x1024",
+   "oneRow": true,
+   "ok": true
+  },
+  {
+   "rooms": 7,
+   "covered": [],
+   "headingOverlaps": false,
+   "controls": [
+    {
+     "name": "/watch 9 agents/i",
+     "visible": true,
+     "top": 14
+    },
+    {
+     "name": "/drop a log/i",
+     "visible": true,
+     "top": 12
+    },
+    {
+     "name": "/^legend$/i",
+     "visible": true,
+     "top": 14
+    },
+    {
+     "name": "/^view$/i",
+     "visible": true,
+     "top": 14
+    }
+   ],
+   "size": "1600x900",
+   "oneRow": true,
+   "ok": true
+  }
+ ],
+ "ok": true
+}
+   PASS
+== live drag-to-ward
+heavy.sh: started at 72C after 0s in the queue
+{
+ "steps": [
+  [
+   "binary assets byte-identical",
+   [
+    [
+     "assets/sprites/character-ghost.png",
+     true,
+     13951,
+     13951
+    ],
+    [
+     "assets/sprites/coffin.png",
+     true,
+     11169,
+     11169
+    ],
+    [
+     "assets/kenney/graveyard/character-ghost.glb",
+     true,
+     114016,
+     114016
+    ]
+   ]
+  ],
+  [
+   "ghost image",
+   {
+    "found": 1,
+    "href": "/assets/sprites/character-ghost.png",
+    "status": 200,
+    "type": "image/png",
+    "w": 69.2559814453125,
+    "h": 69.2559814453125
+   }
+  ],
+  [
+   "deploy rect",
+   {
+    "name": "deploy",
+    "x": 561.650146484375,
+    "y": 617.4080200195312,
+    "width": 167.00860595703125,
+    "height": 96.42529296875
+   }
+  ],
+  [
+   "all rooms visible in Rooms panel",
+   {
+    "rooms": 9,
+    "items": 9,
+    "allVisible": true
+   }
+  ],
+  [
+   "confirm card visible",
+   true
+  ],
+  [
+   "card lists deploy",
+   true
+  ],
+  [
+   "rooms selected by loop",
+   [
+    "deploy"
+   ]
+  ],
+  [
+   "card centred",
+   {
+    "box": {
+     "x": 500,
+     "y": 288.5,
+     "w": 600,
+     "h": 323
+    },
+    "centred": true
+   }
+  ]
+ ],
+ "console": [],
+ "ok": true,
+ "screenshot": "/tmp/live-drag.png"
+}
+   PASS
+== live: human approves one write
+heavy.sh: started at 72C after 0s in the queue
+{
+ "firstWrite": 2,
+ "buttonShown": true,
+ "banner": "Ward 'Protect deploy' blocked Kiro ·a110: fs_write deploy/app.py\nAllow this write once\n✕",
+ "buttonStillShownAfter10s": true,
+ "passFile": true,
+ "secondWrite": 0,
+ "thirdWrite": 2,
+ "ok": true
+}
+   PASS
+== live e2e
+heavy.sh: started at 70C after 0s in the queue
+Setting up test environment...
+Test dir: /tmp/poltergeist-live-test-qdyBxt
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /tmp/poltergeist-live-test-qdyBxt/.git/
+Initializing Poltergeist...
+✓ .poltergeist/ directory already exists
+✓ Created .poltergeist/wards.json (empty)
+✓ Wrote .kiro/hooks/poltergeist-collector.json
+✓ Wrote .kiro/hooks/poltergeist-wards.json (stable --all hook, no wards yet)
+✓ Updated .gitignore
+✓ Poltergeist initialized: 11 collector triggers, 0 wards (stable --all hook ready).
+Hooks will activate on the next Kiro session.
+Initialized poltergeist
+Starting watch server on port 7800...
+[watch] Poltergeist watch server running at http://127.0.0.1:7800
+Press Ctrl+C to stop
+Watch server is running
+=== Running E2E test ===
+Opening viewer...
+[watch] WebSocket client connected
+✓ Page loaded
+✓ Live mode active: ● Live · connected
+Appending test events...
+Waiting for events to appear in viewer...
+✓ Received 1 events
+✓ Timeline shows: LIVE
+✓ Event counter shows: 2 events · 00:00 uptime
+✓ Ghost sprite has valid href: /assets/sprites/character-ghost.png
+Drawing ward loop around deploy room...
+Deploy room rect: {"name":"deploy","x":306.46356201171875,"y":428.3902282714844,"width":494.387451171875,"height":285.4430847167969}
+All room rects: [{"name":"Foyer (repo root)","x":105.05533599853516,"y":189.1666717529297,"width":564.8972778320312,"height":326.15313720703125},{"name":".kiro","x":457.02569580078125,"y":305.45318603515625,"width":556.7523193359375,"height":321.45050048828125},{"name":"deploy","x":306.46356201171875,"y":428.3902282714844,"width":494.387451171875,"height":285.4430847167969}]
+✓ Loop drawn
+Selected rooms: deploy
+Checking ward dialog...
+✓ Ward dialog open
+Casting ward...
+✓ Ward cast successfully
+Ward created with paths: ["deploy"]
+✓ No test-session events in events.jsonl
+✓ Ward paths are real repo-relative paths (["deploy"]), not display names
+✓ wards.json created with ward: Protect deploy
+✓ Hook file created
+Testing ward block...
+✓ Ward blocked write (exit 2)
+Checking for ward_block event in log...
+✓ Ward block event appeared in log
+Ward blocks shown counter: 1
+=== All tests passed! ===
+Screenshots:
+  - /tmp/poltergeist-live-test-qdyBxt/screenshot-1-loaded.png
+  - /tmp/poltergeist-live-test-qdyBxt/screenshot-1b-ghost.png
+  - /tmp/poltergeist-live-test-qdyBxt/screenshot-2-loop-drawn.png
+  - /tmp/poltergeist-live-test-qdyBxt/screenshot-3-ward-dialog.png
+  - /tmp/poltergeist-live-test-qdyBxt/screenshot-4-ward-cast.png
+  - /tmp/poltergeist-live-test-qdyBxt/screenshot-5-ward-in-log.png
+  - /tmp/poltergeist-live-test-qdyBxt/screenshot-6-ward-block.png
+Cleaning up...
+Stopping watch server...
+Test directory removed
+   PASS
+== ward hook fails closed
+ok   init wrote .poltergeist/wards.json
+ok   doctor passes right after init
+ok   installed block: ward reason only
+ok   doctor passes with one ward
+ok   ward missing -> exit 2 with fix hint
+failures: 0
+   PASS
+== adding a ward never weakens wards
+{
+ "ok": true,
+ "checks": [
+  {
+   "name": "mcp add_ward [\"a/..\"] rejected, wards.json unchanged",
+   "ok": true,
+   "detail": {
+    "rejected": true,
+    "unchanged": true,
+    "exists": true
+   }
+  },
+  {
+   "name": "mcp add_ward [\".\"] rejected, wards.json unchanged",
+   "ok": true,
+   "detail": {
+    "rejected": true,
+    "unchanged": true,
+    "exists": true
+   }
+  },
+  {
+   "name": "mcp add_ward never drops a ward it could not parse",
+   "ok": true,
+   "detail": {
+    "infraWardKept": true,
+    "error": true
+   }
+  },
+  {
+   "name": "watch POST paths ['a/..'] rejected, wards.json unchanged",
+   "ok": true,
+   "detail": {
+    "status": 400,
+    "unchanged": true
+   }
+  },
+  {
+   "name": "watch self-test failure restores the previous wards.json",
+   "ok": true,
+   "detail": {
+    "status": 400,
+    "infraWardKept": true,
+    "exists": true
+   }
+  }
+ ]
+}
+   PASS
+== allow once, ward list/rm
+ok   write blocked
+ok   block message names 'poltergeist allow deploy/a.py'
+ok   allow without a TTY refuses
+ok   no pass after a refused allow
+ok   cli allow in a terminal
+ok   allowed once after cli allow
+ok   pass consumed: blocked again
+ok   pass is per path
+ok   agent cannot run poltergeist allow
+ok   agent cannot run the cli allow by path
+ok   agent cannot call /api/allow
+ok   agent cannot write passes.json
+ok   POST /api/allow without token refused
+ok   POST /api/allow with token
+ok   allowed once after /api/allow
+ok   api pass consumed
+ok   /api/events keeps the ward name
+ok   ward list
+ok   ward rm
+ok   removed ward no longer blocks
+ok   self-protection still on with zero wards
+ok   export accepts the id sessions prints (sess_00000000-0000-4000-8000-0000000000bb)
+failures: 0
+   PASS
+== pack + install in a fresh project
+poltergeist-cli-0.1.0.tgz
+poltergeist-collector-0.1.0.tgz
+poltergeist-compiler-0.1.0.tgz
+poltergeist-medium-mcp-0.1.0.tgz
+poltergeist-reducer-0.1.0.tgz
+poltergeist-schema-0.1.0.tgz
+poltergeist-viewer-0.1.0.tgz
+poltergeist-ward-0.1.0.tgz
+ok   npm install of the tarballs
+ok   no node_modules link into the source repo (0)
+ok   poltergeist init
+ok   ward hook blocks deploy/b.py (rc=2)
+ok   ward hook allows docs/b.md (rc=0)
+ok   collector hook appends one event (2 -> 3)
+ok   poltergeist doctor
+ok   watch serves the viewer
+ok   watch serves a sprite byte-identical
+workdir: <scratch>
+failures: 0
+   PASS
+== failures: 0  (fresh copy kept at <fresh-copy>)

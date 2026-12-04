@@ -47,12 +47,20 @@ class PoltergeistViewer {
   private modelsLoaded = 0
   private modelsFailed = 0
   private wardBlocksShown = 0
+  private wardBlocksSeenInSession: Set<string> = new Set()  // Track which blocks we've shown dialog for
   private lastLoggedEventIndex = -1
 
   private wardManifestMap: Map<string, string> = new Map()
   private showInternalEvents = false
   private sceneUpdateInProgress = false
   private wardUI: WardUI | null = null
+  private userScrolledUp = false
+  private lastAutoScrollCheck = 0
+  private blockMomentPaused = false  // Track if paused due to block moment
+  private lastProcessedEventForActivity = -1  // Track last event processed for activity captions
+  private initialAutoPlayComplete = false  // Track if initial auto-play has finished
+  private ctaTriggeredPlay = false  // Track if playback was triggered by CTA button
+  private inAutoPlay = false  // Track if currently in auto-play mode
   
   // Live mode
   private isLiveMode = false
@@ -493,6 +501,9 @@ class PoltergeistViewer {
   private autoPlay(): void {
     if (!this.currentReplay) return
     
+    // Mark that we're in auto-play mode
+    this.inAutoPlay = true
+    
     // Calculate auto speed to fit replay into ~60 seconds
     const duration = this.maxTs - this.minTs
     const targetDuration = 60000 // 60 seconds in ms
@@ -517,7 +528,6 @@ class PoltergeistViewer {
       <div class="top-bar">
         <h1>Poltergeist</h1>
         <div id="replay-caption" class="replay-caption" style="display: none;"></div>
-        <div id="ward-banner" class="ward-banner" style="display: none;"></div>
         <div class="replay-picker-group">
           <button id="parallel-promo" class="btn btn-promo" style="display: none;" aria-label="Watch 9 agents build this app">
             <span class="btn-promo-full">Watch 9 agents build this app</span>
@@ -543,6 +553,7 @@ class PoltergeistViewer {
       
       <div class="main-content">
         <div class="scene-container">
+          <div id="ward-banner" class="ward-banner" style="display: none;"></div>
           <div id="canvas-container"></div>
           <div id="onboarding-card" class="onboarding-card" style="display: none;">
             <div class="onboarding-content">
@@ -575,6 +586,7 @@ class PoltergeistViewer {
             <button id="log-toggle" class="btn">Hide</button>
           </div>
           <div class="event-log-content" id="log-content" role="log" aria-live="polite" aria-atomic="false"></div>
+          <button id="jump-to-latest" class="btn btn-jump-to-latest" style="display: none;">↓ Jump to latest</button>
         </div>
       </div>
       
@@ -588,6 +600,17 @@ class PoltergeistViewer {
         </div>
         <div class="time-display" id="time-display">00:00 / 00:00</div>
         <div class="event-counter" id="event-counter">0 events</div>
+      </div>
+      
+      <div id="block-moment-dialog" class="block-moment-dialog" role="dialog" aria-modal="true" style="display: none;">
+        <div class="block-moment-content">
+          <h3>⚡ Ward Blocked!</h3>
+          <p id="block-moment-message"></p>
+          <div class="block-moment-actions">
+            <button id="continue-replay-btn" class="btn btn-primary">Continue replay</button>
+            <button id="how-wards-work-btn" class="btn">How wards work</button>
+          </div>
+        </div>
       </div>
     `
   }
@@ -608,16 +631,21 @@ class PoltergeistViewer {
           option.textContent = fullText
           option.title = fullText
           
-          // Show promo button for the 9-session replay (index 1 assumed)
-          if (index === 1) {
-            const promoBtn = document.getElementById('parallel-promo') as HTMLButtonElement
-            if (promoBtn) {
-              promoBtn.style.display = 'inline-block'
-              promoBtn.addEventListener('click', () => {
-                select.value = String(index)
-                select.dispatchEvent(new Event('change'))
-              })
-            }
+          // Show promo button for the multi-session replay
+          const promoBtn = document.getElementById('parallel-promo') as HTMLButtonElement
+          if (promoBtn) {
+            promoBtn.style.display = 'inline-block'
+            promoBtn.addEventListener('click', () => {
+              // Dismiss onboarding card when promo is clicked
+              const onboardingCard = document.getElementById('onboarding-card')
+              if (onboardingCard) {
+                onboardingCard.style.display = 'none'
+                localStorage.setItem('poltergeist-onboarding-seen', 'true')
+              }
+              
+              select.value = String(index)
+              select.dispatchEvent(new Event('change'))
+            })
           }
         } else {
           const fullText = `${replay.description} (${replay.date})`
@@ -645,15 +673,20 @@ class PoltergeistViewer {
     const view3D = document.getElementById('view-3d')
     
     if (viewMenuToggle && viewMenuDropdown) {
+      viewMenuToggle.setAttribute('aria-expanded', 'false')
+      viewMenuToggle.setAttribute('aria-controls', 'view-menu-dropdown')
+      
       viewMenuToggle.addEventListener('click', (e) => {
         e.stopPropagation()
         const isHidden = viewMenuDropdown.style.display === 'none'
         viewMenuDropdown.style.display = isHidden ? 'block' : 'none'
+        viewMenuToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false')
       })
       
       // Close menu when clicking outside
       document.addEventListener('click', () => {
         viewMenuDropdown.style.display = 'none'
+        viewMenuToggle.setAttribute('aria-expanded', 'false')
       })
     }
     
@@ -668,6 +701,13 @@ class PoltergeistViewer {
     select.addEventListener('change', async (e) => {
       const index = parseInt((e.target as HTMLSelectElement).value)
       if (!isNaN(index) && this.manifest[index]) {
+        // Dismiss onboarding card when selecting a replay
+        const onboardingCard = document.getElementById('onboarding-card')
+        if (onboardingCard) {
+          onboardingCard.style.display = 'none'
+          localStorage.setItem('poltergeist-onboarding-seen', 'true')
+        }
+        
         await this.loadReplay(this.manifest[index])
       }
     })
@@ -677,6 +717,13 @@ class PoltergeistViewer {
     fileInput.addEventListener('change', async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0]
       if (file) {
+        // Dismiss onboarding card when dropping a file
+        const onboardingCard = document.getElementById('onboarding-card')
+        if (onboardingCard) {
+          onboardingCard.style.display = 'none'
+          localStorage.setItem('poltergeist-onboarding-seen', 'true')
+        }
+        
         const data = await parseDroppedFile(file)
         await this.displayReplay(data)
       }
@@ -691,6 +738,13 @@ class PoltergeistViewer {
       e.preventDefault()
       const file = e.dataTransfer?.files[0]
       if (file && file.name.endsWith('.jsonl')) {
+        // Dismiss onboarding card when dropping a file
+        const onboardingCard = document.getElementById('onboarding-card')
+        if (onboardingCard) {
+          onboardingCard.style.display = 'none'
+          localStorage.setItem('poltergeist-onboarding-seen', 'true')
+        }
+        
         const data = await parseDroppedFile(file)
         await this.displayReplay(data)
       }
@@ -733,6 +787,12 @@ class PoltergeistViewer {
           })
           
           if (firstUserWardBlock && this.minTs && this.maxTs) {
+            // Mark this as a CTA-triggered play so block dialog will show
+            this.ctaTriggeredPlay = true
+            
+            // Clear seen blocks so the upcoming block will show its dialog
+            this.wardBlocksSeenInSession.clear()
+            
             // Jump to 3 seconds before the block
             const targetTs = Math.max(this.minTs, firstUserWardBlock.ts - 3000)
             const percentage = ((targetTs - this.minTs) / (this.maxTs - this.minTs)) * 100
@@ -751,6 +811,9 @@ class PoltergeistViewer {
           localStorage.setItem('poltergeist-onboarding-seen', 'true'  )
         }
       })
+      
+      // Update button visibility based on current replay
+      this.updateJumpToWardButton()
     }
 
     // Log toggle
@@ -760,6 +823,29 @@ class PoltergeistViewer {
       eventLog.classList.toggle('collapsed')
       logToggle.textContent = eventLog.classList.contains('collapsed') ? 'Show' : 'Hide'
     })
+    
+    // Log content scroll tracking
+    const logContent = document.getElementById('log-content')!
+    logContent.addEventListener('scroll', () => {
+      const isAtBottom = logContent.scrollHeight - logContent.scrollTop - logContent.clientHeight < 50
+      this.userScrolledUp = !isAtBottom
+      
+      // Show/hide jump to latest button
+      const jumpButton = document.getElementById('jump-to-latest')
+      if (jumpButton) {
+        jumpButton.style.display = this.userScrolledUp ? 'block' : 'none'
+      }
+    })
+    
+    // Jump to latest button
+    const jumpToLatest = document.getElementById('jump-to-latest')
+    if (jumpToLatest) {
+      jumpToLatest.addEventListener('click', () => {
+        logContent.scrollTop = logContent.scrollHeight
+        this.userScrolledUp = false
+        jumpToLatest.style.display = 'none'
+      })
+    }
 
     // Internal events toggle
     const showInternalToggle = document.getElementById('show-internal-toggle') as HTMLInputElement
@@ -771,6 +857,29 @@ class PoltergeistViewer {
       this.lastLoggedEventIndex = -1
       this.updateLog()
     })
+
+    // Block moment dialog buttons
+    const continueReplayBtn = document.getElementById('continue-replay-btn')
+    const howWardsWorkBtn = document.getElementById('how-wards-work-btn')
+    
+    if (continueReplayBtn) {
+      continueReplayBtn.addEventListener('click', () => {
+        this.hideBlockMomentDialog()
+        if (!this.playing) {
+          this.togglePlayback()
+        }
+      })
+    }
+    
+    if (howWardsWorkBtn) {
+      howWardsWorkBtn.addEventListener('click', () => {
+        // Open legend with wards section
+        const legend = document.getElementById('legend')!
+        legend.classList.remove('hidden')
+        this.updateLegend()
+        this.hideBlockMomentDialog()
+      })
+    }
 
     // Play/pause
     const playPause = document.getElementById('play-pause')!
@@ -823,6 +932,19 @@ class PoltergeistViewer {
   private async displayReplay(data: ReplayData) {
     this.currentReplay = data
     
+    // Reset all per-replay state
+    this.wardBlocksShown = 0
+    this.wardBlocksSeenInSession.clear()
+    this.eventsApplied = 0
+    this.lastLoggedEventIndex = -1
+    this.playing = false
+    
+    // Hide ward banner
+    const banner = document.getElementById('ward-banner')
+    if (banner) {
+      banner.style.display = 'none'
+    }
+    
     // Build ward manifest map
     this.wardManifestMap.clear()
     if (data.meta.wardManifest) {
@@ -870,7 +992,7 @@ class PoltergeistViewer {
     this.roomLayout = computeRoomLayout(folders)
 
     // Precompute keyframes
-    this.keyframes = precomputeKeyframes(data.events, this.roomLayout)
+    this.keyframes = precomputeKeyframes(data.events, this.roomLayout, data.meta.wardManifest)
 
     // Set time bounds
     if (data.events.length > 0) {
@@ -952,7 +1074,13 @@ class PoltergeistViewer {
     // Reset timeline
     this.eventsApplied = 0
     this.lastLoggedEventIndex = -1
+    this.lastProcessedEventForActivity = -1
     this.playing = false
+    this.wardBlocksShown = 0
+    this.blockMomentPaused = false
+    this.initialAutoPlayComplete = false
+    this.ctaTriggeredPlay = false
+    this.inAutoPlay = false
     
     const timeline = document.getElementById('timeline') as HTMLInputElement
     timeline.disabled = false
@@ -961,6 +1089,7 @@ class PoltergeistViewer {
     const playPause = document.getElementById('play-pause') as HTMLButtonElement
     playPause.disabled = false
     playPause.textContent = '▶'
+    playPause.setAttribute('aria-label', 'Play')
     
     const speedToggle = document.getElementById('speed-toggle') as HTMLButtonElement
     speedToggle.disabled = false
@@ -1046,9 +1175,13 @@ class PoltergeistViewer {
     if (!onboardingSeen && !this.isLiveMode) {
       const onboardingCard = document.getElementById('onboarding-card')
       if (onboardingCard) {
+        this.positionOnboardingCard()
         onboardingCard.style.display = 'flex'
       }
     }
+    
+    // Update jump-to-ward button visibility
+    this.updateJumpToWardButton()
     
     // Update legend with actual event types
     this.updateLegend()
@@ -1082,66 +1215,70 @@ class PoltergeistViewer {
     
     legendItems.innerHTML = ''
     
+    const createLegendItem = (iconStyle: string, text: string) => {
+      const item = document.createElement('div')
+      item.className = 'legend-item'
+      
+      const icon = document.createElement('div')
+      icon.className = 'legend-icon'
+      icon.style.cssText = iconStyle
+      
+      const span = document.createElement('span')
+      span.textContent = text
+      
+      item.appendChild(icon)
+      item.appendChild(span)
+      return item
+    }
+    
     // Always show ghost
-    legendItems.innerHTML += `
-      <div class="legend-item">
-        <div class="legend-icon" style="background: ${ghostColor}; border-radius: 50%; opacity: 0.7;"></div>
-        <span>Ghost (agent)</span>
-      </div>
-    `
+    legendItems.appendChild(createLegendItem(
+      `background: ${ghostColor}; border-radius: 50%; opacity: 0.7;`,
+      'Ghost (agent)'
+    ))
     
     // Show ectoplasm if writes exist
     if (hasWrites) {
-      legendItems.innerHTML += `
-        <div class="legend-item">
-          <div class="legend-icon" style="background: #7cff9b;"></div>
-          <span>Ectoplasm (written file)</span>
-        </div>
-      `
+      legendItems.appendChild(createLegendItem(
+        'background: #7cff9b;',
+        'Ectoplasm (written file)'
+      ))
     }
     
     // Show user wards if they exist
     if (hasUserWardBlocks) {
-      legendItems.innerHTML += `
-        <div class="legend-item">
-          <div class="legend-icon" style="background: transparent; border: 2px solid #fff; border-radius: 50%;"></div>
-          <span>User ward (salt circle)</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-icon" style="background: #ff4d4d;"></div>
-          <span>Sparks (ward block)</span>
-        </div>
-      `
+      legendItems.appendChild(createLegendItem(
+        'background: transparent; border: 2px solid #fff; border-radius: 50%;',
+        'User ward (salt circle)'
+      ))
+      legendItems.appendChild(createLegendItem(
+        'background: #ff4d4d;',
+        'Sparks (ward block)'
+      ))
     }
     
     // Show self-protection if it appears
     if (hasSelfProtection) {
-      legendItems.innerHTML += `
-        <div class="legend-item">
-          <div class="legend-icon" style="background: transparent; border: 2px solid #c9b6ff; border-radius: 50%;"></div>
-          <span>Self-protection (.kiro/ &amp; .poltergeist/)</span>
-        </div>
-      `
+      legendItems.appendChild(createLegendItem(
+        'background: transparent; border: 2px solid #c9b6ff; border-radius: 50%;',
+        'Self-protection (.kiro/ & .poltergeist/)'
+      ))
     }
     
     // Show candles if tasks exist
     if (hasTasks) {
-      legendItems.innerHTML += `
-        <div class="legend-item">
-          <div class="legend-icon" style="background: #ffa500;"></div>
-          <span>Candle (spec task)</span>
-        </div>
-      `
+      legendItems.appendChild(createLegendItem(
+        'background: #ffa500;',
+        'Candle (spec task)'
+      ))
     }
     
     // Show gravestones if deletes exist
     if (hasDeletes) {
-      legendItems.innerHTML += `
-        <div class="legend-item">
-          <div class="legend-icon" style="background: #666;"></div>
-          <span>Gravestone (deleted file)</span>
-        </div>
-      `
+      legendItems.appendChild(createLegendItem(
+        'background: #666;',
+        'Gravestone (deleted file)'
+      ))
     }
   }
   
@@ -1179,14 +1316,137 @@ class PoltergeistViewer {
   }
 
   private togglePlayback() {
+    // Dismiss onboarding card when play is pressed
+    const onboardingCard = document.getElementById('onboarding-card')
+    if (onboardingCard && onboardingCard.style.display !== 'none') {
+      onboardingCard.style.display = 'none'
+      localStorage.setItem('poltergeist-onboarding-seen', 'true')
+    }
+    
+    if (this.blockMomentPaused) {
+      // If paused by block moment, hide dialog and resume
+      this.hideBlockMomentDialog()
+    }
+    
+    // Mark initial auto-play as complete and exit auto-play mode when user manually interacts
+    if (this.inAutoPlay) {
+      this.inAutoPlay = false
+      this.initialAutoPlayComplete = true
+    }
+    // Clear CTA flag when user manually controls playback
+    this.ctaTriggeredPlay = false
+    
     this.playing = !this.playing
     const playPause = document.getElementById('play-pause')!
-    playPause.textContent = this.playing ? '⏸' : '▶'
-    playPause.setAttribute('aria-label', this.playing ? 'Pause' : 'Play')
-
+    
     if (this.playing) {
+      playPause.textContent = '⏸'
+      playPause.setAttribute('aria-label', 'Pause')
       this.startPlayback()
+    } else {
+      playPause.textContent = '▶'
+      playPause.setAttribute('aria-label', 'Play')
     }
+  }
+
+  private showBlockMomentDialog(tool: string, path: string, wardName: string) {
+    const dialog = document.getElementById('block-moment-dialog')
+    const message = document.getElementById('block-moment-message')
+    
+    if (!dialog || !message) return
+    
+    // Only show ONCE per unique ward block event (by path+ward combo)
+    const blockKey = `${path}:${wardName}`
+    if (this.wardBlocksSeenInSession.has(blockKey)) {
+      return  // Already shown this block
+    }
+    
+    // Don't show during initial auto-play (only after user interaction or CTA)
+    if (this.inAutoPlay && !this.ctaTriggeredPlay) {
+      return
+    }
+    
+    this.wardBlocksSeenInSession.add(blockKey)
+    
+    // Pause playback
+    this.playing = false
+    this.blockMomentPaused = true
+    if (this.animationFrame) {
+      cancelAnimationFrame(this.animationFrame)
+      this.animationFrame = null
+    }
+    
+    // Update play button
+    const playPause = document.getElementById('play-pause')!
+    playPause.textContent = '▶'
+    playPause.setAttribute('aria-label', 'Play')
+    
+    // Set message (safely escape HTML)
+    const escapePath = document.createTextNode(path)
+    const escapeTool = document.createTextNode(tool)
+    const escapeWard = document.createTextNode(wardName)
+    
+    message.textContent = ''
+    message.appendChild(document.createTextNode('Kiro tried to edit '))
+    const pathCode = document.createElement('code')
+    pathCode.appendChild(escapePath)
+    message.appendChild(pathCode)
+    message.appendChild(document.createTextNode(' ('))
+    const toolCode = document.createElement('code')
+    toolCode.appendChild(escapeTool)
+    message.appendChild(toolCode)
+    message.appendChild(document.createTextNode('). The ward "'))
+    const wardStrong = document.createElement('strong')
+    wardStrong.appendChild(escapeWard)
+    message.appendChild(wardStrong)
+    message.appendChild(document.createTextNode('" blocked it before the file changed. Kiro was told why.'))
+    
+    // Show dialog
+    dialog.style.display = 'flex'
+    
+    // Auto-dismiss after 8 seconds to unblock UI
+    setTimeout(() => {
+      if (dialog.style.display === 'flex') {
+        this.hideBlockMomentDialog()
+        // Resume playback automatically after auto-dismiss
+        if (!this.playing && !this.blockMomentPaused) {
+          this.togglePlayback()
+        }
+      }
+    }, 8000)
+    
+    // Focus the continue button
+    const continueBtn = document.getElementById('continue-replay-btn')
+    if (continueBtn) {
+      setTimeout(() => continueBtn.focus(), 100)
+    }
+  }
+
+  private hideBlockMomentDialog() {
+    const dialog = document.getElementById('block-moment-dialog')
+    if (dialog) {
+      dialog.style.display = 'none'
+    }
+    this.blockMomentPaused = false
+  }
+
+  private positionOnboardingCard() {
+    // Position onboarding card to avoid intersecting the deploy room
+    const card = document.getElementById('onboarding-card')
+    if (!card) return
+    
+    // Get deploy room screen rect (if available)
+    const roomRects = (window as any).__POLTERGEIST__?.roomRects?.() || []
+    const deployRoom = roomRects.find((r: any) => r.name === 'deploy')
+    
+    if (deployRoom) {
+      // Position card in top-left corner to avoid deploy room (which is typically bottom-center)
+      card.style.position = 'absolute'
+      card.style.top = '32px'
+      card.style.left = '32px'
+      card.style.transform = 'none'
+    }
+    // Otherwise keep default centered position
   }
 
   private cycleSpeed() {
@@ -1210,6 +1470,10 @@ class PoltergeistViewer {
     const minTs = events[0].ts
     const maxTs = events[events.length - 1].ts
     this.currentTime = minTs + (maxTs - minTs) * (percentage / 100)
+
+    // Reset activity tracking when seeking
+    const newEventIndex = events.findIndex(e => e.ts > this.currentTime)
+    this.lastProcessedEventForActivity = newEventIndex === -1 ? events.length - 1 : newEventIndex - 1
 
     this.updateScene()
     this.updateLog()
@@ -1241,6 +1505,12 @@ class PoltergeistViewer {
         this.playing = false
         const playPause = document.getElementById('play-pause')!
         playPause.textContent = '▶'
+        playPause.setAttribute('aria-label', 'Play')
+        
+        // Mark initial auto-play as complete and exit auto-play mode
+        this.inAutoPlay = false
+        this.initialAutoPlayComplete = true
+        // Note: don't clear ctaTriggeredPlay here - let it persist for the full CTA flow
         
         // Show first-time ward nudge after replay finishes
         if (this.wardUI && !this.wardUI.firstTimeNudgeShown) {
@@ -1248,6 +1518,7 @@ class PoltergeistViewer {
             this.wardUI?.showFirstTimeNudge()
           }, 500)
         }
+        return
       }
 
       const percentage = ((this.currentTime - minTs) / duration) * 100
@@ -1275,7 +1546,8 @@ class PoltergeistViewer {
       const state = mapEventsToScene(
         this.currentReplay.events,
         this.currentTime,
-        this.roomLayout
+        this.roomLayout,
+        this.currentReplay.meta.wardManifest
       )
 
       // Count events applied
@@ -1286,11 +1558,71 @@ class PoltergeistViewer {
       }
       if (this.isoRenderer) {
         await this.isoRenderer.updateState(state)
+        
+        // Update ghost activities for new events
+        this.updateGhostActivities()
       }
       this.updateTimeDisplay()
     } finally {
       this.sceneUpdateInProgress = false
     }
+  }
+
+  /**
+   * Process new events and show ghost activity captions
+   */
+  private updateGhostActivities() {
+    if (!this.currentReplay || !this.isoRenderer) return
+
+    const events = this.currentReplay.events
+    const newEventIndex = events.findIndex(e => e.ts > this.currentTime)
+    const lastVisibleIndex = newEventIndex === -1 ? events.length - 1 : newEventIndex - 1
+
+    // Process events we haven't processed for activities yet
+    for (let i = Math.max(0, this.lastProcessedEventForActivity + 1); i <= lastVisibleIndex; i++) {
+      const event = events[i]
+      
+      // Determine which ghost performed this action
+      const ghostId = event.session || event.agent?.id || event.agent?.name || 'main'
+      
+      // Generate activity text based on event
+      let activityText = ''
+      
+      if (event.kind === 'file_save' || event.kind === 'file_create') {
+        const filename = event.paths[0]?.split('/').pop() || 'file'
+        activityText = `writing ${filename}`
+      } else if (event.kind === 'tool_post' && event.tool === 'fs_write') {
+        const filename = event.paths[0]?.split('/').pop() || 'file'
+        activityText = `writing ${filename}`
+      } else if (event.kind === 'tool_post' && event.tool === 'read_file') {
+        const filename = event.paths[0]?.split('/').pop() || 'file'
+        activityText = `reading ${filename}`
+      } else if (event.kind === 'tool_post' && event.tool === 'execute_bash') {
+        activityText = 'running shell'
+      } else if (event.kind === 'tool_post' && event.tool === 'invoke_sub_agent') {
+        activityText = 'spawning sub-agent'
+      } else if (event.kind === 'ward_block') {
+        activityText = 'blocked'
+      } else if (event.tool && event.kind === 'tool_pre') {
+        // Show upcoming action
+        if (event.tool === 'fs_write' || event.tool === 'str_replace') {
+          const filename = event.paths[0]?.split('/').pop() || 'file'
+          activityText = `editing ${filename}`
+        } else if (event.tool === 'read_file') {
+          const filename = event.paths[0]?.split('/').pop() || 'file'
+          activityText = `reading ${filename}`
+        } else if (event.tool === 'execute_bash') {
+          activityText = 'running shell'
+        }
+      }
+      
+      // Show activity if we have text
+      if (activityText) {
+        this.isoRenderer.updateGhostActivity(ghostId, activityText)
+      }
+    }
+
+    this.lastProcessedEventForActivity = lastVisibleIndex
   }
 
   private updateLog() {
@@ -1335,7 +1667,16 @@ class PoltergeistViewer {
       timeSpan.textContent = entry.time
 
       const textDiv = document.createElement('div')
-      if (entry.isWardBlock) {
+      if (entry.isWardAllow) {
+        // Ward allow (pass used): show with green checkmark
+        const text = document.createElement('span')
+        text.textContent = entry.action
+        text.style.color = '#7cff9b'
+        text.style.fontWeight = '500'
+        textDiv.appendChild(text)
+        
+        entryDiv.style.borderLeftColor = '#7cff9b'
+      } else if (entry.isWardBlock) {
         // Check if this is a self-protection block
         const isSelfProtection = entry.wardName === 'self-protection'
         
@@ -1368,12 +1709,29 @@ class PoltergeistViewer {
 
           // Flash effect
           entryDiv.style.animation = 'flash-once 0.5s ease-out'
+          entryDiv.classList.add('highlighted-block')
 
           // Show ward banner (only for user wards)
-          this.showWardBanner(entry.action)
+          this.showWardBanner(entry.action, entry.event)
+          
+          // Show block moment dialog
+          const tool = entry.event.tool || 'unknown'
+          const path = entry.event.paths[0] || 'unknown'
+          this.showBlockMomentDialog(tool, path, entry.wardName || 'unknown')
         }
       } else {
-        textDiv.innerHTML = `<span class="log-ghost" style="color: ${entry.ghostColor}">${entry.ghost}</span> <span class="log-action">${entry.action}</span>`
+        const ghostSpan = document.createElement('span')
+        ghostSpan.className = 'log-ghost'
+        ghostSpan.style.color = entry.ghostColor
+        ghostSpan.textContent = entry.ghost
+        textDiv.appendChild(ghostSpan)
+
+        textDiv.appendChild(document.createTextNode(' '))
+
+        const actionSpan = document.createElement('span')
+        actionSpan.className = 'log-action'
+        actionSpan.textContent = entry.action
+        textDiv.appendChild(actionSpan)
       }
 
       entryDiv.appendChild(timeSpan)
@@ -1393,23 +1751,105 @@ class PoltergeistViewer {
 
     this.lastLoggedEventIndex = lastVisibleIndex
 
-    // Auto-scroll to bottom unless user has scrolled up
-    const shouldScroll = logContent.scrollHeight - logContent.scrollTop - logContent.clientHeight < 50
-    if (shouldScroll) {
+    // Auto-scroll to bottom while playing, unless user has scrolled up
+    if (this.playing && !this.userScrolledUp) {
       logContent.scrollTop = logContent.scrollHeight
     }
   }
 
-  private showWardBanner(message: string) {
+  private showWardBanner(message: string, blockEvent?: NormalisedEvent) {
     const banner = document.getElementById('ward-banner')!
-    banner.textContent = message
-    banner.style.display = 'block'
+    banner.innerHTML = '' // Clear first
+    
+    const messageSpan = document.createElement('span')
+    messageSpan.textContent = message
+    banner.appendChild(messageSpan)
+    
+    // If in live mode and we have block event details, add allow button
+    if (this.isLiveMode && blockEvent && blockEvent.paths.length > 0) {
+      const path = blockEvent.paths[0]
+      
+      const allowBtn = document.createElement('button')
+      allowBtn.className = 'btn btn-allow-once'
+      allowBtn.textContent = 'Allow this write once'
+      allowBtn.style.marginLeft = '12px'
+      
+      allowBtn.addEventListener('click', async () => {
+        try {
+          const response = await fetch('/api/allow', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Poltergeist-Token': this.liveToken || '',
+            },
+            body: JSON.stringify({ path }),
+          })
+          
+          if (!response.ok) {
+            if (response.status === 404) {
+              // /api/allow not implemented yet - show fallback message
+              const errorText = document.createElement('span')
+              errorText.textContent = ' (Server does not support /api/allow yet)'
+              errorText.style.color = '#ff4d4d'
+              errorText.style.fontSize = '12px'
+              banner.appendChild(errorText)
+            } else {
+              throw new Error(`Server returned ${response.status}`)
+            }
+          } else {
+            // Success - show confirmation
+            allowBtn.textContent = '✓ Approved'
+            allowBtn.disabled = true
+            allowBtn.style.background = '#7cff9b'
+            allowBtn.style.color = '#0a0a1a'
+          }
+        } catch (err: any) {
+          const errorText = document.createElement('span')
+          errorText.textContent = ` (Error: ${err.message})`
+          errorText.style.color = '#ff4d4d'
+          errorText.style.fontSize = '12px'
+          banner.appendChild(errorText)
+        }
+      })
+      
+      banner.appendChild(allowBtn)
+      
+      // Add dismiss button for live mode
+      const dismissBtn = document.createElement('button')
+      dismissBtn.textContent = '✕'
+      dismissBtn.className = 'btn'
+      dismissBtn.style.marginLeft = '8px'
+      dismissBtn.style.padding = '2px 8px'
+      dismissBtn.style.fontSize = '14px'
+      dismissBtn.title = 'Dismiss'
+      dismissBtn.addEventListener('click', () => {
+        banner.style.display = 'none'
+      })
+      banner.appendChild(dismissBtn)
+      
+    } else if (!this.isLiveMode && blockEvent && blockEvent.paths.length > 0) {
+      // Hosted mode: show command
+      const path = blockEvent.paths[0]
+      const cmdSpan = document.createElement('span')
+      cmdSpan.style.marginLeft = '12px'
+      cmdSpan.style.fontSize = '12px'
+      cmdSpan.style.fontFamily = 'monospace'
+      cmdSpan.textContent = `  Run: npx poltergeist allow ${path}`
+      banner.appendChild(cmdSpan)
+    }
+    
+    banner.style.display = 'flex'
+    banner.style.alignItems = 'center'
+    banner.style.gap = '8px'
     this.wardBlocksShown++
 
-    // Hide after 3 seconds
-    setTimeout(() => {
-      banner.style.display = 'none'
-    }, 3000)
+    // In live mode, keep the banner visible until user dismisses or a new block arrives
+    // In replay mode, hide after 5 seconds
+    if (!this.isLiveMode) {
+      setTimeout(() => {
+        banner.style.display = 'none'
+      }, 5000)
+    }
   }
 
   private updateTimeDisplay() {
@@ -1443,6 +1883,21 @@ class PoltergeistViewer {
       timeDisplay.textContent = `${formatTime(elapsed)} / ${formatTime(duration)}`
       eventCounter.textContent = `${this.currentReplay.events.length} events`
     }
+  }
+
+  private updateJumpToWardButton() {
+    if (!this.currentReplay) return
+    
+    const jumpButton = document.getElementById('jump-to-ward')
+    if (!jumpButton) return
+    
+    // Check if current replay has any user ward blocks
+    const hasUserWardBlock = this.currentReplay.events.some(e => {
+      if (e.kind !== 'ward_block') return false
+      return !e.paths.some(p => p.startsWith('.kiro/') || p.startsWith('.poltergeist/'))
+    })
+    
+    jumpButton.style.display = hasUserWardBlock ? 'block' : 'none'
   }
 
   private showError(message: string, error: any) {

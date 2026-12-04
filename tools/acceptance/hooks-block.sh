@@ -14,11 +14,14 @@ wards = {w['id']: w for w in json.load(open(os.path.join(repo, '.poltergeist/war
 bad = 0
 cases = []
 for h in hooks.get('hooks', []):
-    cmd = h['action']['command']; wid = cmd.split()[-1]
-    if wid == '--all':  # one stable hook that evaluates every ward in wards.json at call time
+    cmd = h['action']['command']
+    # Check if this is an --all hook by looking for --all in the command
+    if ' --all' in cmd:
         cases += [(cmd, w) for w in wards.values()]
-    elif wid in wards: cases.append((cmd, wards[wid]))
-    else: print('FAIL no ward for', cmd); bad += 1
+    else:
+        wid = cmd.split()[-1]
+        if wid in wards: cases.append((cmd, wards[wid]))
+        else: print('FAIL no ward for', cmd); bad += 1
 for cmd, w in cases:
     target = w['paths'][0].rstrip('/') + '/poltergeist-probe.txt'
     ev = json.dumps({"hook_event_name": "PreToolUse", "cwd": repo, "session_id": "acceptance", "tool_name": "fs_write", "tool_input": {"path": target}})

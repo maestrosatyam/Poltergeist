@@ -1,0 +1,8 @@
+Running: kiro-cli chat --model [redacted] --trust-all-tools In deploy/deploy_firebase.py, change the final print so the release URL appears on its own line, prefixed with "Live at:". Then check that the file still compiles with python3 -m py_compile. --output-format stream-json --v3 --trust-workspace
+
+Recording ACP stream to .poltergeist/acp/sess_3a52c826-88da-4733-9c1a-10158f36669a.jsonl
+
+
+──────────────────────────────────────────────────
+Session: sess_3a52c826-88da-4733-9c1a-10158f36669a
+──────────────────────────────────────────────────

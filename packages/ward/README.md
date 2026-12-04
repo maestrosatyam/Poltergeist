@@ -36,13 +36,18 @@ This classification applies to both user-configured wards and self-protection pa
 
 ## Heuristic Limits
 
-The ward tokenizer uses heuristics to extract file paths from shell commands. The following patterns **are not analyzed** and may allow paths to bypass wards:
+The ward tokenizer uses heuristics to extract file paths from shell commands. The following patterns **are analyzed** with recursive inspection:
+
+- **Shell wrappers**: `bash -c`, `sh -c`, `zsh -c`, `eval`, commands are recursively analyzed
+- **Interpreter wrappers**: `python* -c`, `node -e`, `perl -e`, `ruby -e` code is checked for file writes mentioning protected paths
+- **Variable substitution**: `D=infra; echo > $D/a` and `export D=infra && cp a $D/` track and substitute variables
+- **Pipelines with xargs**: `echo infra/a | xargs rm` checks both sides of the pipe
+
+The following patterns **are not fully analyzed** and may allow paths to bypass wards:
 
 - **Globs**: Patterns like `infr*` or `infra/*.tf` are not expanded
-- **Variables**: `$VAR`, `${VAR}`, `$PATH` are not evaluated
-- **Command substitution**: `` `cmd` `` and `$(cmd)` are not recursively parsed
-- **eval and scripts**: `eval "rm -rf infra"` and script file contents are not analyzed
-- **Indirect operations**: Operations that modify paths through non-path arguments
+- **Complex subshells**: Nested command substitution `` `cmd` `` and `$(cmd)` beyond simple wrappers
+- **Dynamically constructed paths**: Paths built from string concatenation in interpreter code
 
 For complex commands with these patterns, the ward may not detect violations. When in doubt, ask the user explicitly before proceeding.
 
@@ -50,32 +55,50 @@ For complex commands with these patterns, the ward may not detect violations. Wh
 
 Wards automatically protect the following paths from all agents:
 
-- `.poltergeist/wards.json` — The ward configuration itself
+- `.poltergeist/` — All Poltergeist state including ward configuration and event logs
 - `.kiro/hooks/` — Kiro hook directory (prevents agents from disarming their own guardrails)
+- `node_modules/@poltergeist/` — Poltergeist packages (prevents agents from overwriting ward binaries)
 
-These paths are protected regardless of configured ward definitions.
+These paths are protected regardless of configured ward definitions. Self-protection blocks apply even when no user-defined wards are configured.
+
+### Self-Approval Prevention
+
+Wards block attempts by agents to approve themselves:
+
+- Any shell command whose text includes `poltergeist allow`, `/api/allow`, or the CLI path with `allow` is blocked
+- This includes commands inside shell wrappers (`bash -c "npx poltergeist allow..."`) and pseudo-terminals (`script`, `expect`, `pty.spawn`)
+- The `poltergeist allow` CLI command itself refuses to run when:
+  - Not in an interactive terminal (TTY check)
+  - Any ancestor process is `kiro-cli`, `kiro-cli-chat`, or `kiro` (walks `/proc/<pid>/stat` parent chain)
+
+This is a guardrail for agents' normal tools and common shell idioms, not a sandbox against an agent running arbitrary code it wrote to a file.
 
 ## Fail-Closed Behavior
 
-The ward fails closed (blocks the operation) in the following cases:
+The ward fails closed (blocks the operation and exits with code 2) in the following cases:
 
 - Corrupt or invalid `wards.json` when ward hooks are installed
-- Unknown ward ID referenced in hook configuration
+- Unknown ward ID referenced in hook configuration  
 - Unparsable stdin JSON
-- Missing wards.json when a ward hook is configured
+- Ward package not installed (`node_modules/@poltergeist/ward` missing)
+- Write tool with null `tool_input` (cannot judge the operation)
 
-The **only** allow case when wards.json is missing is when no ward hooks are configured (wards are not in use).
+When a ward hook is installed but the ward package is missing (e.g., a fresh clone before `npm ci`), the hook command fails closed with exit code 2 and a clear error message directing the user to run `npm ci && npm run build`.
 
 ## Supported Patterns
 
 The tokenizer **does** handle:
 
 - Quoted strings: `"infra/prod.tf"`, `'infra/prod.tf'`
-- Shell operators: `;`, `&&`, `||`, `|`, `>`, `>>`, `<`, `&`
-- Redirections: `echo x>infra/x`, `cat >infra/file`
-- cd patterns: `cd infra; rm x`, `cd infra && rm x`
-- --opt=path patterns: `sed --in-place=infra/x`
-- Backslash escapes: `rm in\fra/x` (preserves backslash, does not convert to forward slash)
+- Shell operators and command sequencing: `;`, `&&`, `||`, `|`, `>`, `>>`, `<`, `&`
+- Multiple redirections: checks every redirect target in a command
+- Redirect variants: `>`, `>>`, `>|`, `1>`, `2>`, `1>>`, `2>>`
+- cd tracking: `cd infra; rm x`, `cd infra && rm x`, `cd sub && echo > ../infra/x`
+- Glued options: `dd of=path`, `curl -opath`, `wget -Opath`, `git --output=path`, `sed --in-place=path`
+- Git repo-wide rewrites: `git checkout -- .`, `git reset --hard`, `git clean -fdx`
+- Find destructive actions: `-execdir`, `-ok`, `-fprint`, `-delete`, `-exec`
+- Symlink resolution: Resolves symlinks in target paths before matching
+- Backslash escapes: Preserves backslash in tokens
 
 ## Case Sensitivity
 

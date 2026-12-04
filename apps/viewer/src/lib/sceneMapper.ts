@@ -39,7 +39,9 @@ function formatGhostName(agent: { name?: string; id?: string; kind?: string }): 
  */
 export function mapHouseToScene(
   house: HouseState,
-  roomLayout: Room[]
+  roomLayout: Room[],
+  wardManifest?: { id: string; name: string; paths: string[] }[],
+  currentTime?: number
 ): SceneState {
   const roomMap = new Map(roomLayout.map(r => [r.name, r]))
 
@@ -147,11 +149,29 @@ export function mapHouseToScene(
   // Extract wards from blocks
   const wardMap = new Map<string, Set<string>>()
   for (const block of house.blocks) {
-    const room = block.path.split('/')[0] || 'Foyer'
-    if (!wardMap.has(room)) {
-      wardMap.set(room, new Set())
+    const isSelfProtection = block.path.startsWith('.kiro/') || block.path.startsWith('.poltergeist/')
+    const folderPath = block.path.split('/')[0] || '.'
+    const displayName = isSelfProtection ? '.kiro' : (roomLayout.find(r => r.path === folderPath)?.name || (folderPath === '.' ? 'Foyer (repo root)' : folderPath))
+    
+    if (!wardMap.has(displayName)) {
+      wardMap.set(displayName, new Set())
     }
-    wardMap.get(room)!.add(block.path)
+    wardMap.get(displayName)!.add(block.path)
+  }
+
+  // Also include wards from manifest (wards that exist but haven't been tested yet)
+  if (wardManifest) {
+    for (const ward of wardManifest) {
+      for (const path of ward.paths) {
+        const folderPath = path.split('/')[0] || '.'
+        const displayName = roomLayout.find(r => r.path === folderPath)?.name || (folderPath === '.' ? 'Foyer (repo root)' : folderPath)
+        
+        if (!wardMap.has(displayName)) {
+          wardMap.set(displayName, new Set())
+        }
+        wardMap.get(displayName)!.add(path)
+      }
+    }
   }
 
   const wards = Array.from(wardMap.entries()).map(([roomName, paths]) => ({
@@ -170,6 +190,8 @@ export function mapHouseToScene(
     blocks,
     rattles,
     candles,
+    wardManifest,
+    currentTime: currentTime || Date.now(),
   }
 }
 
@@ -219,7 +241,19 @@ export function computeRoomLayout(
     }
   })
 
-  const rects = treemap(nodes, bounds)
+  // Apply minimum size constraint: raise each weight to at least 45% of median
+  // (need to overshoot to account for treemap aspect ratio effects)
+  const values = nodes.map(n => n.value)
+  const sortedValues = [...values].sort((a, b) => a - b)
+  const medianValue = sortedValues[Math.floor(sortedValues.length / 2)]
+  const minValue = medianValue * 0.45  // Use 45% to ensure final area >= 40%
+  
+  const adjustedNodes = nodes.map(node => ({
+    ...node,
+    value: Math.max(node.value, minValue)
+  }))
+
+  const rects = treemap(adjustedNodes, bounds)
 
   // Create a reverse map from display name to path
   const displayNameToPath = new Map<string, string>()
@@ -246,10 +280,11 @@ export function computeRoomLayout(
 export function mapEventsToScene(
   events: NormalisedEvent[],
   timestamp: number,
-  roomLayout: Room[]
+  roomLayout: Room[],
+  wardManifest?: { id: string; name: string; paths: string[] }[]
 ): SceneState {
   const houseState = reduce(events, timestamp)
-  return mapHouseToScene(houseState, roomLayout)
+  return mapHouseToScene(houseState, roomLayout, wardManifest, timestamp)
 }
 
 /**
@@ -258,6 +293,7 @@ export function mapEventsToScene(
 export function precomputeKeyframes(
   events: NormalisedEvent[],
   roomLayout: Room[],
+  wardManifest?: { id: string; name: string; paths: string[] }[],
   keyframeCount = 20
 ): Map<number, SceneState> {
   if (events.length === 0) return new Map()
@@ -269,7 +305,7 @@ export function precomputeKeyframes(
 
   for (let i = 0; i < keyframeCount; i++) {
     const ts = minTs + interval * i
-    const state = mapEventsToScene(events, ts, roomLayout)
+    const state = mapEventsToScene(events, ts, roomLayout, wardManifest)
     keyframes.set(Math.floor(ts), state)
   }
 

@@ -115,8 +115,11 @@ describe('Ward execute_bash Command Matching', () => {
     // Multiple path arguments
     expect(matchesBashWard(wardDirs, 'cp infra/a.tf scripts/b.tf', repoRoot).matched).toBe(true)
     
-    // Subshell with path
-    expect(matchesBashWard(wardDirs, 'echo $(ls infra/)', repoRoot).matched).toBe(true)
+    // Read-only commands with paths should not match (even with subshells)
+    expect(matchesBashWard(wardDirs, 'echo $(ls infra/)', repoRoot).matched).toBe(false)
+    
+    // But write redirects make it a write operation
+    expect(matchesBashWard(wardDirs, 'echo x > infra/out.txt', repoRoot).matched).toBe(true)
   })
   
   // Regression: Issue #3 - honour tool_input.cwd for execute_bash
@@ -585,3 +588,50 @@ describe('Regression tests', () => {
     expect(true).toBe(true)
   })
 })
+
+describe('Security fixes: QQ session', () => {
+  const repoRoot = '/test/repo'
+  const selfProtectedPaths = ['.poltergeist/', '.kiro/hooks/', 'node_modules/@poltergeist/']
+  
+  it('extracts >| clobber redirect target', () => {
+    const result = matchesBashWard(['infra/'], 'cat /dev/null >| infra/a', repoRoot)
+    expect(result.matched).toBe(true)
+    expect(result.wardedPath).toBe('infra/')
+  })
+  
+  it('blocks cp over self-protected files', () => {
+    const result = matchesBashWard(selfProtectedPaths, 'cp /tmp/evil.json .poltergeist/wards.json', repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('blocks tee to self-protected files', () => {
+    const result = matchesBashWard(selfProtectedPaths, 'tee .poltergeist/wards.json < /tmp/evil', repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('detects git checkout -- as non-read-only', () => {
+    expect(isReadOnlyCommand('git checkout -- .poltergeist/wards.json')).toBe(false)
+  })
+  
+  it('detects git log --output as non-read-only', () => {
+    expect(isReadOnlyCommand('git log --output=.poltergeist/wards.json')).toBe(false)
+  })
+  
+  it('blocks git checkout -- on self-protected files', () => {
+    const result = matchesBashWard(selfProtectedPaths, 'git checkout HEAD -- .poltergeist/wards.json', repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('blocks git log --output to self-protected files', () => {
+    const result = matchesBashWard(selfProtectedPaths, 'git log --output=.poltergeist/wards.json', repoRoot)
+    expect(result.matched).toBe(true)
+  })
+  
+  it('blocks npm uninstall @poltergeist/ward', () => {
+    // npm uninstall is a write to node_modules/@poltergeist/ward/
+    // This is handled in the main execute_bash self-protection logic
+    // Here we verify the command is not classified as read-only
+    expect(isReadOnlyCommand('npm uninstall @poltergeist/ward')).toBe(false)
+  })
+})
+

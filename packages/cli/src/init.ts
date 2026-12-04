@@ -117,7 +117,16 @@ export async function init(): Promise<void> {
   // 3. Ensure .kiro/hooks/ directory exists
   await fs.mkdir('.kiro/hooks', { recursive: true })
 
-  // 4. Build collector hook file with repo-relative path (hooks run from workspace root)
+  // 4. Create .poltergeist/wards.json if it doesn't exist
+  const wardsPath = '.poltergeist/wards.json'
+  if (!existsSync(wardsPath)) {
+    await fs.writeFile(wardsPath, JSON.stringify({ version: 1, wards: [] }, null, 2) + '\n', 'utf-8')
+    console.log('✓ Created .poltergeist/wards.json (empty)')
+  } else {
+    console.log('✓ .poltergeist/wards.json already exists')
+  }
+
+  // 5. Build collector hook file with repo-relative path (hooks run from workspace root)
   const collectorEntry = 'node_modules/@poltergeist/collector/dist/index.js'
   
   const collectorTriggers = [
@@ -164,7 +173,7 @@ export async function init(): Promise<void> {
   )
   console.log('✓ Wrote .kiro/hooks/poltergeist-collector.json')
 
-  // 5. Load existing wards and compile them
+  // 6. Load existing wards and compile them
   const wards = await loadWards()
   const wardsHookFile = compileAllWards(wards)
 
@@ -174,7 +183,7 @@ export async function init(): Promise<void> {
     'utf-8'
   )
 
-  // 6. Self-test each ward (only if wards exist)
+  // 7. Self-test each ward (only if wards exist)
   if (wards.length > 0) {
     const repoRoot = process.cwd()
     const testResult = await selfTestWardHook('.kiro/hooks/poltergeist-wards.json', repoRoot, wards)
@@ -190,16 +199,18 @@ export async function init(): Promise<void> {
       process.exit(1)
     }
     
-    console.log(`✓ Wrote .kiro/hooks/poltergeist-wards.json (${wards.length} wards verified blocking)`)
+    const plural = wards.length === 1 ? 'ward' : 'wards'
+    console.log(`✓ Wrote .kiro/hooks/poltergeist-wards.json (${wards.length} ${plural} verified blocking)`)
   } else {
     console.log('✓ Wrote .kiro/hooks/poltergeist-wards.json (stable --all hook, no wards yet)')
   }
 
-  // 7. Add .poltergeist/ to .gitignore
+  // 8. Add .poltergeist/ to .gitignore
   await updateGitignore()
   console.log('✓ Updated .gitignore')
 
-  // 8. Print summary
-  console.log(`\n✓ Poltergeist initialized: ${collectorTriggers.length} collector triggers, ${wards.length} wards${wards.length > 0 ? ' verified blocking' : ' (stable --all hook ready)'}.`)
+  // 9. Print summary
+  const plural = wards.length === 1 ? 'ward' : 'wards'
+  console.log(`\n✓ Poltergeist initialized: ${collectorTriggers.length} collector triggers, ${wards.length} ${plural}${wards.length > 0 ? ' verified blocking' : ' (stable --all hook ready)'}.`)
   console.log('Hooks will activate on the next Kiro session.')
 }

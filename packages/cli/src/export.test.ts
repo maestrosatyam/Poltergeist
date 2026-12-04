@@ -771,7 +771,7 @@ describe('exportSession with manifest', () => {
       expect(manifest.replays.length).toBe(1)
       
       const entry = manifest.replays[0]
-      expect(entry.file).toBe(`${session1.substring(0, 8)}.jsonl`)
+      expect(entry.file).toBe(`${session1}.jsonl`)
       expect(entry.session).toBe(session1)
       expect(entry.description).toBe('Test single session export')
       expect(entry.tree).toBeDefined()
@@ -810,9 +810,9 @@ describe('exportSession with manifest', () => {
       // Manifest should not be created
       expect(existsSync(manifestPath)).toBe(false)
       
-      // But the .jsonl and .tree.json files should exist
-      expect(existsSync(path.join(outDir, `${session1.substring(0, 8)}.jsonl`))).toBe(true)
-      expect(existsSync(path.join(outDir, `${session1.substring(0, 8)}.tree.json`))).toBe(true)
+      // But the .jsonl and .tree.json files should exist using full session ID
+      expect(existsSync(path.join(outDir, `${session1}.jsonl`))).toBe(true)
+      expect(existsSync(path.join(outDir, `${session1}.tree.json`))).toBe(true)
     } finally {
       process.chdir(originalCwd)
     }

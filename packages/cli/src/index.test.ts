@@ -4,7 +4,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import fs from 'fs/promises'
-import { existsSync } from 'fs'
+import { existsSync, readdirSync } from 'fs'
 import path from 'path'
 import { execSync } from 'child_process'
 import { tmpdir } from 'os'
@@ -292,7 +292,16 @@ describe('poltergeist export', () => {
     )
 
     const outDir = path.join(testDir, 'output')
-    runCli(testDir, ['export', 'sess_test', '--out', outDir])
+    const result = runCli(testDir, ['export', 'sess_test', '--out', outDir])
+    
+    // Debug: check what files were created
+    if (!existsSync(outDir)) {
+      throw new Error(`Output directory not created. stderr: ${result.stderr}`)
+    }
+    const files = readdirSync(outDir)
+    if (files.length === 0) {
+      throw new Error(`No files in output directory. stderr: ${result.stderr}`)
+    }
 
     // Check output in the specified directory
     const outputPath = path.join(outDir, 'sess_test.jsonl')

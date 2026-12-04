@@ -7,7 +7,7 @@
       "matcher": "^(fs_write|fs_append|str_replace|delete_file|execute_bash)$",
       "action": {
         "type": "command",
-        "command": "node node_modules/@poltergeist/ward/dist/bin.js --all"
+        "command": "node node_modules/@poltergeist/ward/dist/bin.js --all; s=$?; test $s -eq 0 -o $s -eq 2 || { echo \"Poltergeist ward not installed: run npm ci && npm run build\" >&2; exit 2; }; exit $s"
       },
       "timeout": 10000
     }

@@ -404,17 +404,17 @@ process.exit(2);`,
       'utf-8'
     )
     
-    // Update wards hook
+    // Update wards hook with fail-closed wrapper
     const wardsHook = {
       version: 'v1',
       hooks: [
         {
-          name: 'test-ward',
+          name: 'poltergeist-wards',
           trigger: 'PreToolUse',
           matcher: '^(fs_write|fs_append|str_replace|delete_file|execute_bash)$',
           action: {
             type: 'command',
-            command: 'node node_modules/@poltergeist/ward/dist/bin.js test-ward'
+            command: 'node node_modules/@poltergeist/ward/dist/bin.js --all; s=$?; test $s -eq 0 -o $s -eq 2 || { echo "Poltergeist ward not installed: run npm ci && npm run build" >&2; exit 2; }; exit $s'
           }
         }
       ]
@@ -464,28 +464,49 @@ process.exit(2);`,
       'utf-8'
     )
     
-    // Create a mock ward binary
+    // Create a mock ward binary that handles --all flag
     const wardPath = path.join(testDir, 'node_modules', '@poltergeist', 'ward', 'dist')
     await fs.mkdir(wardPath, { recursive: true })
     await fs.writeFile(
       path.join(wardPath, 'bin.js'),
       `#!/usr/bin/env node
-process.stderr.write("Blocked by ward 'test-ward': write under src/ is not allowed. Ask the user.\\n");
-process.exit(2);`,
+const args = process.argv.slice(2);
+if (args.includes('--all')) {
+  // Read stdin for the hook event
+  const chunks = [];
+  process.stdin.on('data', chunk => chunks.push(chunk));
+  process.stdin.on('end', () => {
+    try {
+      const input = Buffer.concat(chunks).toString();
+      const event = JSON.parse(input);
+      // Check if this is a write to src/
+      if (event.tool_input && event.tool_input.path && event.tool_input.path.startsWith('src/')) {
+        process.stderr.write("Blocked by ward 'test-ward': write under src/ is not allowed. Ask the user.\\n");
+        process.exit(2);
+      } else {
+        process.exit(0);
+      }
+    } catch (err) {
+      process.exit(0);
+    }
+  });
+} else {
+  process.exit(2);
+}`,
       'utf-8'
     )
     
-    // Update wards hook
+    // Update wards hook with fail-closed wrapper
     const wardsHook = {
       version: 'v1',
       hooks: [
         {
-          name: 'test-ward',
+          name: 'poltergeist-wards',
           trigger: 'PreToolUse',
           matcher: '^(fs_write|fs_append|str_replace|delete_file|execute_bash)$',
           action: {
             type: 'command',
-            command: 'node node_modules/@poltergeist/ward/dist/bin.js test-ward'
+            command: 'node node_modules/@poltergeist/ward/dist/bin.js --all; s=$?; test $s -eq 0 -o $s -eq 2 || { echo "Poltergeist ward not installed: run npm ci && npm run build" >&2; exit 2; }; exit $s'
           }
         }
       ]
@@ -511,6 +532,6 @@ process.exit(2);`,
     
     expect(result.stdout).toContain('wards git-tracking')
     expect(result.stdout).toContain('✓ PASS')
-    expect(result.stdout).toContain('tracked by git')
+    expect(result.stdout).toContain('not ignored; commit it')
   })
 })

@@ -150,11 +150,10 @@ export async function listSessions(): Promise<void> {
   console.log(`\nFound ${sessions.length} session(s):\n`)
   
   for (const session of sessions) {
-    const prefix = session.id.substring(5, 13) // Skip "sess_" and take 8 chars
     const duration = formatDuration(session.end - session.start)
     const acpIndicator = session.hasACP ? '✓' : ' '
     
-    console.log(`Session: ${prefix}...`)
+    console.log(`Session: ${session.id}`)
     console.log(`  Start:  ${formatTime(session.start)}`)
     console.log(`  End:    ${formatTime(session.end)}`)
     console.log(`  Duration: ${duration}`)

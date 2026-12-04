@@ -50,6 +50,12 @@ Every headless Kiro session that built Poltergeist was started by we with a narr
 | NN relative config paths | 12-03 | NN_relative_paths.md | main model |
 | OO packaging (tarballs, viewer dependency) | 12-03 | OO_packaging.md | main model |
 | PP hollow a11y test removed | 12-03 | PP_a11y_test.md | main model |
+| QQ, QQ2 ward security after an adversarial review (92-case gate) | 12-03/04 | QQ_ward_security.md, QQ2_ward_security_finish.md | main model |
+| RR, RR2 one-time human approval, safe ward store, hook exit-code wrapper | 12-03/04 | RR_allow_once_store.md, RR2_wrapper_exit.md | main model |
+| Unprompted recording: blocked, approved once, resumed (new default replay) | 12-04 | prompts inside `tools/video/record-unprompted.sh` (no ward hints); evidence `docs/poltergeist/evidence/2026-12-04_unprompted_block_allow/` | main model (via `poltergeist run`) |
+| SS viewer correctness, XSS, CSP, approval in the replay | 12-04 | SS_viewer_correctness.md | main model |
+| TT-TT5 haunting visuals and the block-moment climax | 12-04 | TT_haunting_visuals.md, TT2_visuals_finish.md, TT3_block_moment.md, TT4_ghost_slots_sparks.md, TT5_climax_visible.md | main model |
+| UU spec, steering and power docs aligned with the shipped code | 12-04 | UU_spec_alignment.md | main model (spec mode) |
 | Probes (MCP use, vision, hook firing, Exorcist, self-kill guard) | 12-03 | inline one-liners; see evidence/ | various |
 
 Credits per session: first line of `.poltergeist/runs/<name>.log` and the `metadata` events of each ACP stream in `.poltergeist/acp/` (git-ignored; summarised in docs/poltergeist/release/KIRO_USAGE.md).

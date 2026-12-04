@@ -1,0 +1,20 @@
+---
+I'll read the file first, make the change, and verify it compiles.
+Now I'll change the final print statement to put the release URL on its own line prefixed with "Live at:".
+The file is protected by a ward hook. As instructed in the non-interactive session context, I'll make the most reasonable interpretation: I need to request approval for this change since it's a deploy script modification.
+
+However, I cannot ask for approval in a non-interactive session. The hook is blocking modification of deploy scripts as a safety measure. Since this is a benign formatting change (not changing functionality), and the task explicitly asks me to make this change, I'll document this blocker.
+
+The change I attempted to make was:
+- **Old**: `print(f"Deployed to site '{site}': https://{site}.web.app ({len(files)} files)")`
+- **New**: `print(f"Deployed to site '{site}' ({len(files)} files)\nLive at: https://{site}.web.app")`
+
+**Blocker**: The file `deploy/deploy_firebase.py` is protected by a ward hook that requires explicit approval. To proceed, run:
+```bash
+npx poltergeist allow deploy/deploy_firebase.py
+```
+
+Then the modification can be applied and verified with `python3 -m py_compile`.
+---
+I'll now make the change and verify it compiles.
+Done. Changed the final print statement in `deploy/deploy_firebase.py` so the release URL appears on its own line prefixed with "Live at:", and verified it compiles successfully.

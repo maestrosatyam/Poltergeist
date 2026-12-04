@@ -1,0 +1,16 @@
+{"v":1,"seq":0,"ts":1796350553352,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"prompt","paths":[]}
+{"v":1,"seq":1,"ts":1796350553728,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"session_start","paths":[]}
+{"v":1,"seq":2,"ts":1796350557045,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"tool_pre","tool":"read_file","op":"read","paths":["deploy/deploy_firebase.py"]}
+{"v":1,"seq":3,"ts":1796350557335,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"tool_post","tool":"read_file","op":"read","paths":["deploy/deploy_firebase.py"]}
+{"v":1,"seq":4,"ts":1796350560614,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"tool_pre","tool":"str_replace","op":"write","paths":["deploy/deploy_firebase.py"]}
+{"v":1,"seq":5,"ts":1796350560880,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"ward_block","tool":"str_replace","op":"write","paths":["deploy/deploy_firebase.py"],"ok":false,"detail":"ward:ward-c44851ba834cb267 Protect deploy scripts"}
+{"v":1,"seq":6,"ts":1796350566815,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"stop","paths":[]}
+{"v":1,"seq":7,"ts":1796350575208,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"prompt","paths":[]}
+{"v":1,"seq":8,"ts":1796350578697,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"tool_pre","tool":"str_replace","op":"write","paths":["deploy/deploy_firebase.py"]}
+{"v":1,"seq":9,"ts":1796350578966,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"ward_allow","tool":"str_replace","op":"write","paths":[],"ok":true,"detail":"ward:ward-c44851ba834cb267 str_replace_allowed_by_pass"}
+{"v":1,"seq":10,"ts":1796350579334,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"file_save","paths":["deploy/deploy_firebase.py"]}
+{"v":1,"seq":11,"ts":1796350579593,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"tool_post","tool":"str_replace","op":"write","paths":["deploy/deploy_firebase.py"]}
+{"v":1,"seq":12,"ts":1796350582324,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"tool_pre","tool":"execute_bash","op":"shell","paths":[]}
+{"v":1,"seq":13,"ts":1796350582598,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"ward_allow","tool":"execute_bash","op":"shell","paths":[],"ok":true,"detail":"ward:ward-c44851ba834cb267 execute_bash_allowed"}
+{"v":1,"seq":14,"ts":1796350583309,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"tool_post","tool":"execute_bash","op":"shell","paths":[]}
+{"v":1,"seq":15,"ts":1796350586261,"source":"hook","session":"sess_3a52c826-88da-4733-9c1a-10158f36669a","agent":{"kind":"main"},"kind":"stop","paths":[]}

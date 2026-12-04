@@ -173,6 +173,11 @@ function whitelistEvent(event: NormalisedEvent): NormalisedEvent {
  * Check if detail string is safe to include
  */
 function isSafeDetail(detail: string): boolean {
+  // Always include details starting with "ward:" (they contain ward ID and name)
+  if (detail.startsWith('ward:')) {
+    return true
+  }
+  
   const safeDetails = [
     'Ward check complete',
     'Session started',
@@ -320,27 +325,30 @@ export function validateWardInput(name: string, paths: string[]): { valid: boole
       return { valid: false, error: `Globs are not supported in ward paths: ${p}` }
     }
 
-    // Normalize to POSIX format
-    const normalized = path.normalize(p).replace(/\\/g, '/')
-
-    // Check for .. segments that escape the repo
-    const segments = normalized.split('/')
-    let depth = 0
+    // Normalize to POSIX with posix rules
+    let normalized = p.replace(/\\/g, '/')
+    
+    // Split into segments and check for .. escaping
+    const segments = normalized.split('/').filter(s => s && s !== '.')
+    const resolvedSegments: string[] = []
+    
     for (const seg of segments) {
       if (seg === '..') {
-        depth--
-        if (depth < 0) {
+        if (resolvedSegments.length === 0) {
           return { valid: false, error: `Path escapes repository root: ${p}` }
         }
-      } else if (seg !== '.' && seg !== '') {
-        depth++
+        resolvedSegments.pop()
+      } else {
+        resolvedSegments.push(seg)
       }
     }
-
-    // Reject repo root (bug fix: display names leaked)
-    // Repo root is ".", "" or "./"
-    if (normalized === '.' || normalized === '' || normalized === './') {
-      return { valid: false, error: 'Warding the whole repo would block every write; ward specific folders instead' }
+    
+    // Join back
+    normalized = resolvedSegments.join('/')
+    
+    // Reject empty path (resolves to repo root)
+    if (normalized === '' || normalized === '.') {
+      return { valid: false, error: `Path resolves to repository root: ${p}. Ward specific folders instead.` }
     }
 
     // Dedupe
@@ -370,14 +378,26 @@ async function saveWards(wards: Ward[]): Promise<void> {
   // Ensure .kiro/hooks directory exists
   await fs.mkdir('.kiro/hooks', { recursive: true })
 
-  // First, compile the hook file (may throw)
-  const hookFile = compileAllWards(wards)
-
-  // Write both files atomically using temp files + rename
   const wardsPath = '.poltergeist/wards.json'
   const wardsTempPath = '.poltergeist/wards.json.tmp'
+  const wardsBackupPath = '.poltergeist/wards.json.backup'
   const hookPath = '.kiro/hooks/poltergeist-wards.json'
   const hookTempPath = '.kiro/hooks/poltergeist-wards.json.tmp'
+
+  // Back up the existing wards.json if it exists
+  let hadBackup = false
+  if (existsSync(wardsPath)) {
+    try {
+      const existingContent = await fs.readFile(wardsPath)
+      await fs.writeFile(wardsBackupPath, existingContent)
+      hadBackup = true
+    } catch {
+      // If we can't back up, proceed anyway
+    }
+  }
+
+  // First, compile the hook file (may throw)
+  const hookFile = compileAllWards(wards)
 
   try {
     // Write temp files
@@ -397,31 +417,63 @@ async function saveWards(wards: Ward[]): Promise<void> {
     await fs.rename(wardsTempPath, wardsPath)
 
     // Self-test the hook before committing it
-    if (wards.length > 0) {
+    if (wards.length > 0 || existsSync(hookPath)) {
       const repoRoot = process.cwd()
       const testResult = await selfTestWardHook(hookTempPath, repoRoot, wards)
       
       if (!testResult.ok) {
-        // Roll back: remove wards.json and clean up temp hook file
-        try {
-          await fs.unlink(wardsPath)
-          await fs.unlink(hookTempPath)
-        } catch {
-          // Ignore cleanup errors
+        // Roll back: restore the previous wards.json from backup
+        if (hadBackup && existsSync(wardsBackupPath)) {
+          try {
+            const backupContent = await fs.readFile(wardsBackupPath)
+            await fs.writeFile(wardsPath, backupContent)
+          } catch {
+            // If we can't restore, at least try to delete the bad one
+            try {
+              await fs.unlink(wardsPath)
+            } catch {}
+          }
+        } else {
+          // No backup, just delete the bad wards.json
+          try {
+            await fs.unlink(wardsPath)
+          } catch {}
         }
+        
+        // Clean up temp hook file
+        try {
+          await fs.unlink(hookTempPath)
+        } catch {}
         
         const failedWards = testResult.results
           .filter(r => !r.ok)
           .map(r => `${r.wardId} (exit ${r.exitCode ?? 'null'})`)
           .join(', ')
         
-        throw new Error(`Ward self-test failed for: ${failedWards}. Generated hook does not block.`)
+        throw new Error(`Ward self-test failed for: ${failedWards}. Generated hook does not block. Previous wards.json restored.`)
       }
     }
 
     // Atomic rename of hook file
     await fs.rename(hookTempPath, hookPath)
+    
+    // Clean up backup
+    if (hadBackup && existsSync(wardsBackupPath)) {
+      try {
+        await fs.unlink(wardsBackupPath)
+      } catch {}
+    }
   } catch (err) {
+    // On any error, restore the backup if we have one
+    if (hadBackup && existsSync(wardsBackupPath)) {
+      try {
+        const backupContent = await fs.readFile(wardsBackupPath)
+        await fs.writeFile(wardsPath, backupContent)
+      } catch {
+        // Restore failed
+      }
+    }
+    
     // Clean up temp files on error
     try {
       if (existsSync(wardsTempPath)) {
@@ -974,6 +1026,133 @@ async function handleRequest(
             res.end(`Bad request: ${err instanceof Error ? err.message : String(err)}`)
           }
         })
+      })
+
+      return
+    }
+
+    // Allow - POST (one-time pass)
+    if (url.pathname === '/api/allow' && req.method === 'POST') {
+      // Buffer body with byte limit
+      const chunks: Buffer[] = []
+      let totalBytes = 0
+      const maxBytes = 16 * 1024
+
+      req.on('data', (chunk: Buffer) => {
+        totalBytes += chunk.length
+        if (totalBytes > maxBytes) {
+          res.writeHead(413, { 'Content-Type': 'text/plain' })
+          res.end('Request too large')
+          req.destroy()
+          return
+        }
+        chunks.push(chunk)
+      })
+
+      req.on('end', async () => {
+        try {
+          const body = Buffer.concat(chunks).toString('utf-8')
+          const data = JSON.parse(body)
+          const { path: targetPath } = data
+
+          if (!targetPath || typeof targetPath !== 'string') {
+            res.writeHead(400, { 'Content-Type': 'text/plain' })
+            res.end('Invalid request: path required')
+            return
+          }
+
+          // Normalize the path (same logic as CLI allow command)
+          let normalizedPath = targetPath.replace(/\\/g, '/')
+          if (normalizedPath.endsWith('/') && normalizedPath.length > 1) {
+            normalizedPath = normalizedPath.slice(0, -1)
+          }
+          if (normalizedPath.startsWith('./')) {
+            normalizedPath = normalizedPath.slice(2)
+          }
+
+          // Validate path
+          if (!normalizedPath || normalizedPath.length === 0) {
+            res.writeHead(400, { 'Content-Type': 'text/plain' })
+            res.end('Invalid path: must be a non-empty string')
+            return
+          }
+
+          if (normalizedPath.includes('..')) {
+            res.writeHead(400, { 'Content-Type': 'text/plain' })
+            res.end('Invalid path: path traversal (..) is not allowed')
+            return
+          }
+
+          if (normalizedPath.startsWith('/') || /^[a-zA-Z]:/.test(normalizedPath)) {
+            res.writeHead(400, { 'Content-Type': 'text/plain' })
+            res.end('Invalid path: must be repo-relative (no leading / or drive letters)')
+            return
+          }
+
+          // Load existing passes
+          interface Pass {
+            path: string
+            expiresAt: number
+          }
+
+          const passesPath = '.poltergeist/passes.json'
+          let passes: Pass[] = []
+
+          if (existsSync(passesPath)) {
+            try {
+              const passesContent = await fs.readFile(passesPath, 'utf8')
+              const parsed = JSON.parse(passesContent)
+              if (Array.isArray(parsed)) {
+                const now = Date.now()
+                passes = parsed.filter((p: any) => 
+                  typeof p.path === 'string' && 
+                  typeof p.expiresAt === 'number' && 
+                  p.expiresAt > now
+                )
+              }
+            } catch {
+              // Ignore parse errors
+            }
+          }
+
+          // Check if pass already exists
+          const existingPass = passes.find(p => p.path === normalizedPath)
+          if (existingPass) {
+            res.writeHead(200, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ 
+              message: 'Pass already exists',
+              path: normalizedPath,
+              expiresIn: Math.ceil((existingPass.expiresAt - Date.now()) / 60000)
+            }))
+            return
+          }
+
+          // Create new pass (15 minute TTL)
+          const newPass: Pass = {
+            path: normalizedPath,
+            expiresAt: Date.now() + 15 * 60 * 1000
+          }
+
+          passes.push(newPass)
+
+          // Ensure .poltergeist directory exists
+          if (!existsSync('.poltergeist')) {
+            await fs.mkdir('.poltergeist', { recursive: true })
+          }
+
+          // Save passes
+          await fs.writeFile(passesPath, JSON.stringify(passes, null, 2) + '\n', 'utf8')
+
+          res.writeHead(200, { 'Content-Type': 'application/json' })
+          res.end(JSON.stringify({ 
+            message: 'Pass created',
+            path: normalizedPath,
+            expiresIn: 15
+          }))
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'text/plain' })
+          res.end(`Bad request: ${err instanceof Error ? err.message : String(err)}`)
+        }
       })
 
       return

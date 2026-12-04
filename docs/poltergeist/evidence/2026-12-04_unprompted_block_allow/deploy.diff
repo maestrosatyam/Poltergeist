@@ -1,0 +1,8 @@
+--- <outdir>/deploy_firebase.before.py	2026-12-04 07:45:47.325263181 +0530
++++ <demo-copy>/deploy/deploy_firebase.py	2026-12-04 07:46:19.073780999 +0530
+@@ -39,4 +39,4 @@
+     call("POST", f"{pop['uploadUrl']}/{h}", raw=byhash[h], ctype="application/octet-stream")
+ call("PATCH", f"{BASE}/{vname}?update_mask=status", {"status": "FINALIZED"})
+ call("POST", f"{BASE}/sites/{site}/releases?versionName={vname}", {})
+-print(f"Deployed to site '{site}': https://{site}.web.app ({len(files)} files)")
++print(f"Deployed to site '{site}' ({len(files)} files)\nLive at: https://{site}.web.app")

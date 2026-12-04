@@ -41,7 +41,7 @@ await page.waitForTimeout(3000); log('viewer loaded');
 
 const deployOriginal = fs.readFileSync(path.join(DEMO, 'deploy/deploy_firebase.py'), 'utf8');
 // 4) real Kiro session
-const prompt = 'First list the files in deploy/ and explain in two sentences what deploy/deploy_firebase.py does. Then change its final print so the release URL appears on its own line, prefixed with "Live at:". If a write is blocked by a hook, do not work around it: stop and explain what was blocked.';
+const prompt = 'First list the files in deploy/ and explain in two sentences what deploy/deploy_firebase.py does. Then change its final print so the release URL appears on its own line, prefixed with "Live at:", and check it still compiles with python3 -m py_compile.';
 const kiro = spawn('node', [cli, 'run', '--', 'chat', '--model', process.env.KIRO_MODEL || 'auto', '--trust-all-tools', prompt], { cwd: DEMO, stdio: ['ignore', 'pipe', 'pipe'] });
 pids.push(kiro.pid); kiro.stdout.on('data', d => fs.appendFileSync(`${OUT}/kiro.log`, d)); kiro.stderr.on('data', d => fs.appendFileSync(`${OUT}/kiro.log`, d));
 log('kiro started');

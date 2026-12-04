@@ -8,3 +8,4 @@ docs/poltergeist/release/video/narration/*.wav
 Kiroween_Handoff.zip
 packages/*/.poltergeist/
 apps/*/.poltergeist/
+packages/*/.test-*/

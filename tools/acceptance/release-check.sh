@@ -26,10 +26,18 @@ PORT=$((41000 + RANDOM % 9000))
 sleep 4
 step "viewer draw-a-ward" env WATCHDOG_MS=400000 taskset -c 0,1 nice -n 10 bash -c "node tools/acceptance/viewer-draw-ward.mjs http://localhost:$PORT $F/vdw > $F/vdw.json && python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get(\"e2e_ok\") is True else 1)' $F/vdw.json"
 step "axe-core in a real browser" taskset -c 0,1 nice -n 10 node tools/acceptance/axe-check.mjs http://localhost:$PORT
+step "hosted build under Firebase CSP" taskset -c 0,1 nice -n 10 node tools/acceptance/csp-check.mjs
+step "judge view (art, block moment, ghosts)" taskset -c 0,1 nice -n 10 node tools/acceptance/judge-visual.mjs http://localhost:$PORT
+step "crafted replay cannot inject script" taskset -c 0,1 nice -n 10 node tools/acceptance/xss-replay.mjs http://localhost:$PORT
+step "phone first screen (iPhone 13)" taskset -c 0,1 nice -n 10 node tools/acceptance/phone-first.mjs http://localhost:$PORT
 step "layout (phone, tablet, desktop)" taskset -c 0,1 nice -n 10 node tools/acceptance/layout-check.mjs http://localhost:$PORT
 kill $(ss -Htlpn "sport = :$PORT" | grep -o "pid=[0-9]*" | cut -d= -f2) "$(cat /tmp/release-check-preview.pid)" 2>/dev/null  # vite outlives its npm exec parent
 step "live drag-to-ward" $H node tools/acceptance/live-drag.mjs
+step "live: human approves one write" $H node tools/acceptance/live-allow.mjs
 step "live e2e"         $H node apps/viewer/e2e/live.e2e.mjs
+step "ward hook fails closed"  bash tools/acceptance/hook-fail-closed.sh
+step "adding a ward never weakens wards" node tools/acceptance/ward-store.mjs
+step "allow once, ward list/rm" bash tools/acceptance/ward-pass.sh
 step "pack + install in a fresh project" bash tools/acceptance/pack-install.sh
 echo "== failures: $fail  (fresh copy kept at $F)"
 [ "$fail" = 0 ]

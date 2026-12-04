@@ -309,3 +309,30 @@ Poltergeist is a TypeScript monorepo (Node 22, npm workspaces) with these packag
 4. WHEN a `ward_block` event is replayed, THE Viewer SHALL display a banner caption ONLY if the ward was created by the user via the "Draw a ward" UI or manually installed, not for internal build-time wards.
 5. THE Viewer SHALL render a legend that shows only the event kinds and visual symbols present in the currently loaded replay (e.g., if no tombstones exist in the replay, the legend omits the tombstone entry).
 6. THE legend SHALL be accessible via keyboard navigation and screen readers.
+
+### Requirement 24: Human One-Time Approval
+
+**User Story:** As a developer, WHEN an agent is blocked by a ward, I want to grant one-time permission for that specific write via a command that only I (not the agent) can run, SO THAT the agent can proceed without permanently removing the ward.
+
+#### Acceptance Criteria
+
+1. WHEN a ward blocks a write, THE ward SHALL include the command `poltergeist allow <path>` in its stderr message to the agent.
+2. WHEN `poltergeist allow <path>` is invoked in an interactive terminal (TTY), THE CLI SHALL create a one-time pass for that exact path, valid for 15 minutes, stored in `.poltergeist/passes.json`.
+3. WHEN `poltergeist allow` is invoked without a TTY (e.g., piped, redirected, or from a script), THE CLI SHALL refuse and exit with an error, preventing agents from approving themselves.
+4. WHEN a warded write occurs and a valid non-expired pass exists for that path, THE ward SHALL consume the pass (delete it), log a `ward_allow` event, and exit 0 (allow).
+5. WHEN `poltergeist watch` is running, THE server SHALL expose `POST /api/allow` with token-based authentication (token from `/api/token`, one per session) for browser-based approval.
+6. WHEN a pass is consumed or expires, THE ward SHALL NOT reuse it; each pass is single-use.
+7. THE acceptance gate `tools/acceptance/ward-pass.sh` SHALL verify: human approval succeeds, agent cannot run `poltergeist allow`, agent cannot call `/api/allow`, agent cannot write `passes.json`.
+
+### Requirement 25: Ward Self-Protection and Fail-Closed
+
+**User Story:** As a developer, I want the ward to protect its own configuration and fail closed on errors, SO THAT agents cannot disable wards by editing ward files or exploiting hook failures.
+
+#### Acceptance Criteria
+
+1. THE ward SHALL treat `.poltergeist/`, `.kiro/hooks/`, and `node_modules/@poltergeist/` as self-protected paths: any write tool or shell command targeting these paths SHALL be blocked, regardless of user-defined wards.
+2. WHEN the ward encounters an internal error (cannot read `wards.json`, cannot parse JSON, cannot access `.poltergeist/passes.json`), THE ward SHALL exit 2 (block) with a clear error message, NOT exit 0 (allow).
+3. THE stable `--all` hook wrapper in `.kiro/hooks/poltergeist-wards.json` SHALL check the ward exit code and SHALL exit 2 if the ward package is missing or the hook script fails.
+4. THE ward SHALL implement shell command segment parsing with 92 test cases covering quotes, escapes, redirects, pipes, and command substitution (see `tools/acceptance/ward-pass.sh`).
+5. THE acceptance gate `tools/acceptance/ward-pass.sh` SHALL verify self-protection: attempts to edit `.poltergeist/wards.json`, `.kiro/hooks/*.json`, or `node_modules/@poltergeist/ward/dist/bin.js` are blocked.
+6. THE acceptance gate `tools/acceptance/hook-fail-closed.sh` SHALL verify fail-closed behavior: when the ward package is missing, writes are blocked, not allowed.

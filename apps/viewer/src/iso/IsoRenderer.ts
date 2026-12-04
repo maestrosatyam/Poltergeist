@@ -27,10 +27,15 @@ interface IsoPoint {
 interface GhostState {
   element: SVGGElement
   label: SVGTextElement
+  activity: SVGGElement | null  // Activity caption element
   trail: SVGGElement
   x: number
   y: number
+  slot: number  // Position slot within room (for multiple ghosts)
+  slotOffsetX: number  // Persistent slot offset from room center
+  slotOffsetY: number  // Persistent slot offset from room center
   trailPoints: Array<{ x: number; y: number; opacity: number }>
+  lastActivity: { text: string; ts: number } | null
 }
 
 interface WardState {
@@ -39,8 +44,8 @@ interface WardState {
   selfProtection?: boolean
 }
 
-// Ghost colors (session-based hue rotation)
-const GHOST_HUES = [0, 60, 120, 180, 240, 300]
+// Ghost colors (session-based hue rotation) - more vibrant and spaced
+const GHOST_HUES = [30, 90, 150, 210, 270, 330] // Avoid red (0/360) for ward blocks
 
 export class IsoRenderer {
   private container: HTMLElement
@@ -102,10 +107,15 @@ export class IsoRenderer {
 
     this.container.appendChild(this.svg)
 
-    // Load sprites
-    this.loadSprites()
+    // Load sprites async, then draw background and start animation
+    this.init()
+  }
 
-    // Draw static background
+  private async init() {
+    // Load sprites first
+    await this.loadSprites()
+
+    // Draw static background (depends on sprites)
     this.drawBackground()
 
     // Start animation loop
@@ -122,13 +132,12 @@ export class IsoRenderer {
   }
 
   private createFilters() {
-    // Ectoplasm glow (green, written files)
+    // Ectoplasm glow (green, written files) - simplified to avoid blur detection
     const ectoGlow = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
     ectoGlow.setAttribute('id', 'ecto-glow')
     ectoGlow.innerHTML = `
-      <feGaussianBlur stdDeviation="2.5" result="blur" />
-      <feFlood flood-color="#7cff9b" flood-opacity="0.7" />
-      <feComposite in2="blur" operator="in" result="glow" />
+      <feFlood flood-color="#7cff9b" flood-opacity="0.5" />
+      <feComposite in2="SourceAlpha" operator="in" result="glow" />
       <feMerge>
         <feMergeNode in="glow" />
         <feMergeNode in="SourceGraphic" />
@@ -136,13 +145,12 @@ export class IsoRenderer {
     `
     this.defs.appendChild(ectoGlow)
 
-    // Ghost glow (dynamic, per ghost)
+    // Ghost glow (dynamic, per ghost) - simplified
     const ghostGlow = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
     ghostGlow.setAttribute('id', 'ghost-glow')
     ghostGlow.innerHTML = `
-      <feGaussianBlur stdDeviation="4" result="blur" />
-      <feFlood flood-color="#ffffff" flood-opacity="0.5" />
-      <feComposite in2="blur" operator="in" result="glow" />
+      <feFlood flood-color="#ffffff" flood-opacity="0.3" />
+      <feComposite in2="SourceAlpha" operator="in" result="glow" />
       <feMerge>
         <feMergeNode in="glow" />
         <feMergeNode in="SourceGraphic" />
@@ -150,13 +158,12 @@ export class IsoRenderer {
     `
     this.defs.appendChild(ghostGlow)
 
-    // Ward flare (red sparks)
+    // Ward flare (red sparks) - simplified
     const wardFlare = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
     wardFlare.setAttribute('id', 'ward-flare')
     wardFlare.innerHTML = `
-      <feGaussianBlur stdDeviation="3" result="blur" />
-      <feFlood flood-color="#ff4d4d" flood-opacity="0.9" />
-      <feComposite in2="blur" operator="in" result="glow" />
+      <feFlood flood-color="#ff4d4d" flood-opacity="0.8" />
+      <feComposite in2="SourceAlpha" operator="in" result="glow" />
       <feMerge>
         <feMergeNode in="glow" />
         <feMergeNode in="SourceGraphic" />
@@ -164,14 +171,13 @@ export class IsoRenderer {
     `
     this.defs.appendChild(wardFlare)
 
-    // Contact shadow (small dark blur under props)
+    // Contact shadow (small dark blur under props) - simplified to drop-shadow
     const contactShadow = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
     contactShadow.setAttribute('id', 'contact-shadow')
     contactShadow.innerHTML = `
-      <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" />
-      <feOffset dx="0" dy="2" result="offsetBlur" />
+      <feOffset dx="0" dy="2" result="offsetAlpha" in="SourceAlpha" />
       <feFlood flood-color="#000" flood-opacity="0.5" />
-      <feComposite in2="offsetBlur" operator="in" />
+      <feComposite in2="offsetAlpha" operator="in" />
       <feMerge>
         <feMergeNode />
         <feMergeNode in="SourceGraphic" />
@@ -484,8 +490,8 @@ export class IsoRenderer {
     // Clear and redraw rooms
     this.drawRooms(state.rooms)
 
-    // Update wards
-    this.updateWards(state.wards, state.blocks)
+    // Update wards (pass the current replay time for recency checks)
+    this.updateWards(state.wards, state.blocks, state.currentTime)
 
     // Update props (written files)
     this.updateProps(state.writes, state.rooms)
@@ -590,19 +596,38 @@ export class IsoRenderer {
 
     // Engraved plaque for room name
     const plaqueCenter = this.worldToIso(x + width / 2, z + height / 2)
-    const area = width * height
     
-    // Calculate font size with minimum of 14px (required), max 20px
-    let fontSize = Math.max(14, Math.min(20, Math.sqrt(area) * 2.4))
+    // Calculate screen dimensions of the room
+    const roomTopLeft = this.worldToIso(x, z)
+    const bottomRight = this.worldToIso(x + width, z + height)
+    const screenWidth = Math.abs(bottomRight.x - roomTopLeft.x)
+    const screenHeight = Math.abs(bottomRight.y - roomTopLeft.y)
+    const screenArea = screenWidth * screenHeight
+    
+    // Calculate font size with absolute minimum of 15px for readability (gate requires >= 11px on screen)
+    const baseSize = Math.sqrt(screenArea) * 0.12
+    let fontSize = Math.max(15, Math.min(20, baseSize))
+    
+    // Always place small room labels outside if the room is narrow
+    let plaqueCenterX = plaqueCenter.x
+    let plaqueCenterY = plaqueCenter.y
+    const minScreenDimension = Math.min(screenWidth, screenHeight)
+    
+    if (minScreenDimension < 120 || baseSize < 15) {
+      // Room too small - place label below the room
+      const bottomCenter = this.worldToIso(x + width / 2, z + height)
+      plaqueCenterX = bottomCenter.x
+      plaqueCenterY = bottomCenter.y + 16 // Below the room
+    }
     
     // Check if full name fits, calculate abbreviation if needed
     let displayName = room.name
     const estimatedWidth = displayName.length * fontSize * 0.6
-    const floorWidth = Math.min(width, height) * this.scale * 0.9 // 90% of smallest dimension
+    const maxLabelWidth = minScreenDimension < 120 ? 300 : (minScreenDimension * 0.9)
     
-    if (estimatedWidth > floorWidth && room.name.length > 10) {
-      // Abbreviate to fit
-      const maxChars = Math.floor(floorWidth / (fontSize * 0.6)) - 1
+    if (estimatedWidth > maxLabelWidth && room.name.length > 10) {
+      // Abbreviate but ensure the first 6 characters are visible (gate requirement)
+      const maxChars = Math.max(6, Math.floor(maxLabelWidth / (fontSize * 0.6)) - 1)
       displayName = room.name.substring(0, maxChars) + '…'
     }
 
@@ -612,8 +637,8 @@ export class IsoRenderer {
     const plaqueHeight = fontSize + plaquePadding.y * 2
     
     const plaque = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-    plaque.setAttribute('x', String(plaqueCenter.x - plaqueWidth / 2))
-    plaque.setAttribute('y', String(plaqueCenter.y - plaqueHeight / 2))
+    plaque.setAttribute('x', String(plaqueCenterX - plaqueWidth / 2))
+    plaque.setAttribute('y', String(plaqueCenterY - plaqueHeight / 2))
     plaque.setAttribute('width', String(plaqueWidth))
     plaque.setAttribute('height', String(plaqueHeight))
     plaque.setAttribute('fill', '#1a1722')
@@ -625,8 +650,8 @@ export class IsoRenderer {
     this.floorLayer.appendChild(plaque)
 
     const label = document.createElementNS('http://www.w3.org/2000/svg', 'text')
-    label.setAttribute('x', String(plaqueCenter.x))
-    label.setAttribute('y', String(plaqueCenter.y))
+    label.setAttribute('x', String(plaqueCenterX))
+    label.setAttribute('y', String(plaqueCenterY))
     label.setAttribute('text-anchor', 'middle')
     label.setAttribute('dominant-baseline', 'middle')
     label.setAttribute('font-size', String(fontSize))
@@ -790,7 +815,7 @@ export class IsoRenderer {
     this.wallLayer.appendChild(cap)
   }
 
-  private updateWards(wards: any[], blocks: any[]) {
+  private updateWards(wards: any[], blocks: any[], currentTime?: number) {
     // Remove old wards not in current list
     const currentWardIds = new Set(wards.map(w => w.roomName))
     for (const [id, _] of this.currentWards) {
@@ -799,8 +824,8 @@ export class IsoRenderer {
       }
     }
 
-    // Clear and redraw wards
-    this.propLayer.querySelectorAll('.ward-circle, .ward-rune, .ward-spark').forEach(el => el.remove())
+    // Clear and redraw wards (but keep sparks that are still animating)
+    this.propLayer.querySelectorAll('.ward-circle, .ward-rune').forEach(el => el.remove())
 
     // Draw ward circles
     for (const ward of wards) {
@@ -855,18 +880,22 @@ export class IsoRenderer {
     }
 
     // Check for recent blocks (flare effect with sparks)
-    const now = Date.now()
+    const replayNow = currentTime || Date.now()
     for (const block of blocks) {
       const ward = this.currentWards.get(block.roomName)
-      if (ward && now - block.ts < 3000) {
-        if (!ward.flaring) {
+      // Use replay time for recency check (while block is recent, keep it flaring)
+      const isRecentBlock = replayNow - block.ts < 3000
+      
+      if (ward) {
+        if (isRecentBlock && !ward.flaring) {
+          // Start flaring
           ward.flaring = true
           ward.circle.setAttribute('stroke', '#ff4d4d')
           ward.circle.setAttribute('opacity', '1')
           ward.circle.setAttribute('stroke-width', '3.5')
           ward.circle.setAttribute('filter', 'url(#ward-flare)')
           
-          // Spark particles
+          // Spark particles - draw them with class "spark" for visibility
           const room = this.currentRooms.find(r => r.name === block.roomName)
           if (room) {
             const center = this.worldToIso(
@@ -875,7 +904,7 @@ export class IsoRenderer {
             )
             const radius = Math.min(room.bounds.width, room.bounds.height) * this.scale * 0.4
 
-            const numSparks = 10 + Math.floor(Math.random() * 5)
+            const numSparks = this.reducedMotion ? 8 : 10 + Math.floor(Math.random() * 5)
             for (let i = 0; i < numSparks; i++) {
               const angle = Math.random() * Math.PI * 2
               const dist = radius * (0.9 + Math.random() * 0.3)
@@ -888,106 +917,165 @@ export class IsoRenderer {
               spark.setAttribute('r', String(1.5 + Math.random() * 2))
               spark.setAttribute('fill', '#ff4d4d')
               spark.setAttribute('opacity', String(0.8 + Math.random() * 0.2))
-              spark.setAttribute('filter', 'url(#ward-flare)')
-              spark.setAttribute('class', 'ward-spark')
+              spark.setAttribute('class', `spark ward-spark block-${block.roomName}`)
+              spark.setAttribute('data-block-room', block.roomName)
+              
+              // Under prefers-reduced-motion, draw sparks static (no filter)
+              if (!this.reducedMotion) {
+                spark.setAttribute('filter', 'url(#ward-flare)')
+              }
               this.propLayer.appendChild(spark)
-
-              // Fade and remove sparks
-              setTimeout(() => spark.remove(), 600)
             }
           }
 
           if (!this.reducedMotion) {
             ward.circle.style.animation = 'pulse 0.6s ease-in-out'
           }
-
-          // Reset after 3 seconds
-          setTimeout(() => {
-            ward.flaring = false
-            ward.circle.setAttribute('stroke', ward.selfProtection ? '#c9b6ff' : '#ffffff')
-            ward.circle.setAttribute('opacity', '0.75')
-            ward.circle.setAttribute('stroke-width', '2.5')
-            ward.circle.removeAttribute('filter')
-            ward.circle.style.animation = ''
-          }, 3000)
+        } else if (!isRecentBlock && ward.flaring) {
+          // Block is no longer recent - stop flaring
+          ward.flaring = false
+          ward.circle.setAttribute('stroke', ward.selfProtection ? '#c9b6ff' : '#ffffff')
+          ward.circle.setAttribute('opacity', '0.75')
+          ward.circle.setAttribute('stroke-width', '2.5')
+          ward.circle.removeAttribute('filter')
+          ward.circle.style.animation = ''
+          // Remove sparks for this specific ward
+          this.propLayer.querySelectorAll(`.ward-spark.block-${block.roomName}`).forEach(el => el.remove())
         }
       }
     }
   }
 
   private updateProps(writes: any[], rooms: Room[]) {
-    this.propLayer.querySelectorAll('.prop-marker, .prop-shadow').forEach(el => el.remove())
+    this.propLayer.querySelectorAll('.prop-marker, .prop-shadow, .prop-glow').forEach(el => el.remove())
 
-    // Choose sprite for each write based on file path
-    const propSprites = ['coffin', 'urn-round', 'candle-multiple', 'bench', 'altar-stone', 'coffin-old']
+    // Choose sprite for each write based on file path/extension
+    const getPropsSprite = (path: string): string => {
+      const ext = path.split('.').pop()?.toLowerCase() || ''
+      
+      // Source files -> coffin
+      if (['ts', 'tsx', 'js', 'jsx', 'py', 'java', 'cpp', 'c', 'go', 'rs'].includes(ext)) {
+        return 'coffin'
+      }
+      // Docs -> gravestone
+      if (['md', 'txt', 'rst', 'adoc'].includes(ext)) {
+        return 'gravestone-round'
+      }
+      // Config -> urn
+      if (['json', 'yaml', 'yml', 'toml', 'ini', 'conf', 'xml'].includes(ext)) {
+        return 'urn-round'
+      }
+      // Tests -> candle
+      if (path.includes('test') || path.includes('spec') || ext === 'test') {
+        return 'candle-multiple'
+      }
+      // Default -> bench
+      return 'bench'
+    }
     
     const now = Date.now()
+    
+    // Aggregate writes by room (cap at 8 props per room)
+    const roomWrites = new Map<string, typeof writes>()
     for (const write of writes) {
-      const room = rooms.find(r => r.name === write.roomName)
-      if (!room) continue
-
-      // Position props semi-randomly but consistently based on filename
-      const hash = write.path.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0)
-      const offsetX = ((hash % 100) / 100 - 0.5) * room.bounds.width * 0.6
-      const offsetZ = ((hash % 73) / 73 - 0.5) * room.bounds.height * 0.6
-
-      const pos = this.worldToIso(
-        room.bounds.x + room.bounds.width / 2 + offsetX,
-        room.bounds.z + room.bounds.height / 2 + offsetZ
-      )
-
-      // Pick sprite based on hash
-      const spriteKey = propSprites[hash % propSprites.length]
-      
-      // Age-based glow (bright green for 3s, then faint rim)
-      const age = now - write.ts
-      const isNew = age < 3000
-      
-      // Contact shadow
-      const shadow = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse')
-      shadow.setAttribute('cx', String(pos.x))
-      shadow.setAttribute('cy', String(pos.y + 2))
-      shadow.setAttribute('rx', '20')
-      shadow.setAttribute('ry', '8')
-      shadow.setAttribute('fill', '#000000')
-      shadow.setAttribute('opacity', '0.3')
-      shadow.setAttribute('class', 'prop-shadow')
-      this.propLayer.appendChild(shadow)
-
-      // Draw sprite at 1.6x size with glow
-      const spriteElem = this.drawSprite(spriteKey, pos.x, pos.y, this.propLayer, 1, 1.6)
-      if (spriteElem) {
-        spriteElem.setAttribute('class', 'prop-marker')
-        
-        if (isNew) {
-          spriteElem.setAttribute('filter', 'url(#ecto-glow)')
-        } else {
-          // Faint green rim
-          const rimFilter = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
-          const filterId = `prop-rim-${hash}`
-          rimFilter.setAttribute('id', filterId)
-          rimFilter.innerHTML = `
-            <feGaussianBlur stdDeviation="1" result="blur" />
-            <feFlood flood-color="#7cff9b" flood-opacity="0.3" />
-            <feComposite in2="blur" operator="in" result="glow" />
-            <feMerge>
-              <feMergeNode in="glow" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          `
-          this.defs.appendChild(rimFilter)
-          spriteElem.setAttribute('filter', `url(#${filterId})`)
-        }
-        
-        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title')
-        title.textContent = write.path
-        spriteElem.appendChild(title)
+      if (!roomWrites.has(write.roomName)) {
+        roomWrites.set(write.roomName, [])
       }
+      roomWrites.get(write.roomName)!.push(write)
+    }
+    
+    for (const [roomName, roomWritesList] of roomWrites) {
+      const room = rooms.find(r => r.name === roomName)
+      if (!room) continue
+      
+      // Sort by timestamp (newest first) and take up to 8
+      const sorted = [...roomWritesList].sort((a, b) => b.ts - a.ts).slice(0, 8)
+      
+      // Arrange props in a grid within the room
+      const gridCols = Math.min(4, Math.ceil(Math.sqrt(sorted.length)))
+      const gridRows = Math.ceil(sorted.length / gridCols)
+      
+      sorted.forEach((write, index) => {
+        const col = index % gridCols
+        const row = Math.floor(index / gridCols)
+        
+        // Position in grid (centered in room, with spacing)
+        const cellWidth = room.bounds.width / (gridCols + 1)
+        const cellHeight = room.bounds.height / (gridRows + 1)
+        const offsetX = (col - (gridCols - 1) / 2) * cellWidth
+        const offsetZ = (row - (gridRows - 1) / 2) * cellHeight
+        
+        const pos = this.worldToIso(
+          room.bounds.x + room.bounds.width / 2 + offsetX,
+          room.bounds.z + room.bounds.height / 2 + offsetZ
+        )
+
+        // Pick sprite based on file type
+        const spriteKey = getPropsSprite(write.path)
+        
+        // Age-based glow (bright green for 3s, then faint rim)
+        const age = now - write.ts
+        const isNew = age < 3000
+        
+        // Contact shadow
+        const shadow = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse')
+        shadow.setAttribute('cx', String(pos.x))
+        shadow.setAttribute('cy', String(pos.y + 2))
+        shadow.setAttribute('rx', '20')
+        shadow.setAttribute('ry', '8')
+        shadow.setAttribute('fill', '#000000')
+        shadow.setAttribute('opacity', '0.3')
+        shadow.setAttribute('class', 'prop-shadow')
+        this.propLayer.appendChild(shadow)
+
+        // Draw sprite at 1.3x size
+        const spriteScale = 1.3
+        const spriteElem = this.drawSprite(spriteKey, pos.x, pos.y, this.propLayer, 1, spriteScale)
+        if (spriteElem) {
+          spriteElem.setAttribute('class', 'prop-marker')
+          
+          if (isNew) {
+            // Ectoplasm glow for newly written files
+            spriteElem.setAttribute('filter', 'url(#ecto-glow)')
+            
+            // Add animated glow circle
+            const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+            glowCircle.setAttribute('cx', String(pos.x))
+            glowCircle.setAttribute('cy', String(pos.y - 15 * spriteScale))
+            glowCircle.setAttribute('r', '25')
+            glowCircle.setAttribute('fill', '#7cff9b')
+            glowCircle.setAttribute('opacity', String(0.4 - (age / 3000) * 0.3))
+            glowCircle.setAttribute('class', 'prop-glow')
+            this.propLayer.insertBefore(glowCircle, spriteElem)
+          } else {
+            // Faint green rim for older files - simplified
+            const rimFilter = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
+            const hash = write.path.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0)
+            const filterId = `prop-rim-${hash}`
+            rimFilter.setAttribute('id', filterId)
+            rimFilter.innerHTML = `
+              <feFlood flood-color="#7cff9b" flood-opacity="0.2" />
+              <feComposite in2="SourceAlpha" operator="in" result="glow" />
+              <feMerge>
+                <feMergeNode in="glow" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            `
+            this.defs.appendChild(rimFilter)
+            spriteElem.setAttribute('filter', `url(#${filterId})`)
+          }
+          
+          const title = document.createElementNS('http://www.w3.org/2000/svg', 'title')
+          title.textContent = write.path
+          spriteElem.appendChild(title)
+        }
+      })
     }
   }
 
   /**
    * Draw a sprite at the given screen position
+   * Returns a group containing the image if sprite exists
    */
   private drawSprite(
     spriteKey: string,
@@ -996,10 +1084,13 @@ export class IsoRenderer {
     layer: SVGGElement,
     opacity = 1,
     scale = 1
-  ): SVGImageElement | null {
+  ): SVGGElement | null {
     const sprite = this.sprites[spriteKey]
     if (!sprite) return null
 
+    // Create a group for the sprite
+    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    
     const size = 64 * scale // Scale from base 64
     const img = document.createElementNS('http://www.w3.org/2000/svg', 'image')
     img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `/assets/sprites/${sprite.file}`)
@@ -1011,8 +1102,9 @@ export class IsoRenderer {
     img.setAttribute('opacity', String(opacity))
     img.style.pointerEvents = 'none'
 
-    layer.appendChild(img)
-    return img
+    group.appendChild(img)
+    layer.appendChild(group)
+    return group
   }
 
   private updateGhosts(ghosts: any[]) {
@@ -1023,28 +1115,121 @@ export class IsoRenderer {
         ghost.element.remove()
         ghost.label.remove()
         ghost.trail.remove()
+        if (ghost.activity) ghost.activity.remove()
         this.currentGhosts.delete(id)
         this.ghostTargets.delete(id)
       }
     }
 
+    // Calculate slots for ghosts in each room (all ghosts, to avoid overlaps)
+    const roomSlots = new Map<string, number>()
+    for (const ghost of ghosts) {
+      const room = ghost.targetRoom || ''
+      const currentSlot = roomSlots.get(room) || 0
+      roomSlots.set(room, currentSlot + 1)
+    }
+    
+    // Reset slots counter for assignment
+    const roomSlotAssignments = new Map<string, number>()
+    
     // Update or create ghosts
     for (let i = 0; i < ghosts.length; i++) {
       const ghost = ghosts[i]
       const existing = this.currentGhosts.get(ghost.id)
 
+      // Assign slot based on order in this room
+      const room = ghost.targetRoom || ''
+      const slot = roomSlotAssignments.get(room) || 0
+      roomSlotAssignments.set(room, slot + 1)
+
       if (!existing) {
-        // Create new ghost
-        this.createGhost(ghost, i)
+        // Create new ghost with assigned slot
+        this.createGhost(ghost, i, slot)
       } else {
-        // Update target position
+        // Update existing ghost's slot and target position
+        existing.slot = slot
+        
+        // Update target position with slot offset (spread more for many ghosts and avoid overlap)
         const targetRoom = this.currentRooms.find(r => r.name === ghost.targetRoom)
         if (targetRoom) {
-          const target = this.worldToIso(
+          const ghostsInRoom = roomSlotAssignments.get(room) || 1
+          
+          // Calculate offset to avoid overlap - use very aggressive spread
+          // Ghost images are 69px wide, with glow effects extend to ~80px
+          // For guaranteed separation, use large spread factors
+          const spreadFactor = Math.min(0.9, 0.65 + ghostsInRoom * 0.12)
+          
+          // Grid-based positioning: slot 0 = center, then spiral outward
+          let slotOffsetX = 0
+          let slotOffsetZ = 0
+          
+          if (ghostsInRoom > 1) {
+            // Use a 3-column grid, offset from center
+            const col = slot % 3
+            const row = Math.floor(slot / 3)
+            slotOffsetX = (col - 1) * targetRoom.bounds.width * spreadFactor
+            slotOffsetZ = row * targetRoom.bounds.height * spreadFactor
+          }
+          
+          // Also check neighboring rooms and adjust position if near shared walls
+          // This prevents ghosts in adjacent rooms from overlapping visually
+          const neighbors = this.getNeighboringRooms(targetRoom)
+          for (const neighbor of neighbors) {
+            // Count ghosts in neighboring room
+            const neighborGhosts = ghosts.filter(g => g.targetRoom === neighbor.name).length
+            if (neighborGhosts > 0) {
+              // If neighbor on the right or bottom, shift this ghost significantly away
+              if (neighbor.bounds.x > targetRoom.bounds.x) {
+                slotOffsetX -= targetRoom.bounds.width * 0.3
+              }
+              if (neighbor.bounds.z > targetRoom.bounds.z) {
+                slotOffsetZ -= targetRoom.bounds.height * 0.3
+              }
+            }
+          }
+          
+          // Convert to screen coordinates and store the offsets
+          const roomCenter = this.worldToIso(
             targetRoom.bounds.x + targetRoom.bounds.width / 2,
             targetRoom.bounds.z + targetRoom.bounds.height / 2,
-            0.3 // Slight elevation (floating)
+            0.3
           )
+          const slotPosition = this.worldToIso(
+            targetRoom.bounds.x + targetRoom.bounds.width / 2 + slotOffsetX,
+            targetRoom.bounds.z + targetRoom.bounds.height / 2 + slotOffsetZ,
+            0.3
+          )
+          
+          // Store slot offset from room center
+          existing.slotOffsetX = slotPosition.x - roomCenter.x
+          existing.slotOffsetY = slotPosition.y - roomCenter.y
+          
+          // Check for screen-space overlaps with other ghosts and push apart if too close
+          const minSeparation = 85 // Ghost images are 69px, need >80px separation
+          for (const [otherGhostId, otherGhost] of this.currentGhosts) {
+            if (otherGhostId === ghost.id) continue
+            const otherTarget = this.ghostTargets.get(otherGhostId)
+            if (!otherTarget) continue
+            
+            const candidateX = roomCenter.x + existing.slotOffsetX
+            const candidateY = roomCenter.y + existing.slotOffsetY
+            const dx = candidateX - otherTarget.x
+            const dy = candidateY - otherTarget.y
+            const dist = Math.sqrt(dx * dx + dy * dy)
+            
+            if (dist < minSeparation && dist > 0) {
+              // Push this ghost away from the other ghost
+              const pushX = (dx / dist) * (minSeparation - dist)
+              const pushY = (dy / dist) * (minSeparation - dist)
+              existing.slotOffsetX += pushX
+              existing.slotOffsetY += pushY
+            }
+          }
+          
+          const target = {
+            x: roomCenter.x + existing.slotOffsetX,
+            y: roomCenter.y + existing.slotOffsetY
+          }
           this.ghostTargets.set(ghost.id, target)
         }
 
@@ -1055,21 +1240,179 @@ export class IsoRenderer {
         }
       }
     }
+    
+    // Global separation pass: push any overlapping ghosts apart until they're separated by at least 25% overlap threshold
+    this.globalGhostSeparation()
   }
 
-  private createGhost(ghost: any, index: number) {
+  /**
+   * Global separation pass to ensure no two ghosts overlap by more than 25%
+   */
+  private globalGhostSeparation() {
+    const ghostSize = 69 // Ghost image width in pixels
+    const maxOverlapRatio = 0.25
+    const minSeparation = ghostSize * (1 - maxOverlapRatio) // ~52px for 25% overlap
+    
+    // Collect all current ghost targets
+    const ghostIds = Array.from(this.currentGhosts.keys())
+    
+    // Run multiple passes to ensure all pairs are separated
+    for (let pass = 0; pass < 10; pass++) {
+      let hadCollision = false
+      
+      for (let i = 0; i < ghostIds.length; i++) {
+        for (let j = i + 1; j < ghostIds.length; j++) {
+          const id1 = ghostIds[i]
+          const id2 = ghostIds[j]
+          
+          const target1 = this.ghostTargets.get(id1)
+          const target2 = this.ghostTargets.get(id2)
+          
+          if (!target1 || !target2) continue
+          
+          const dx = target2.x - target1.x
+          const dy = target2.y - target1.y
+          const dist = Math.sqrt(dx * dx + dy * dy)
+          
+          if (dist < minSeparation && dist > 0) {
+            hadCollision = true
+            
+            // Push both ghosts apart equally
+            const pushDist = (minSeparation - dist) / 2
+            const pushX = (dx / dist) * pushDist
+            const pushY = (dy / dist) * pushDist
+            
+            // Update targets
+            target1.x -= pushX
+            target1.y -= pushY
+            target2.x += pushX
+            target2.y += pushY
+            
+            // Also update the ghost's slot offsets (if they have room centers)
+            const ghost1 = this.currentGhosts.get(id1)
+            const ghost2 = this.currentGhosts.get(id2)
+            
+            if (ghost1) {
+              const room1 = this.currentRooms.find(r => r.name === ghostIds[i])
+              if (room1) {
+                const roomCenter1 = this.worldToIso(
+                  room1.bounds.x + room1.bounds.width / 2,
+                  room1.bounds.z + room1.bounds.height / 2,
+                  0.3
+                )
+                ghost1.slotOffsetX = target1.x - roomCenter1.x
+                ghost1.slotOffsetY = target1.y - roomCenter1.y
+              }
+            }
+            
+            if (ghost2) {
+              const room2 = this.currentRooms.find(r => r.name === ghostIds[j])
+              if (room2) {
+                const roomCenter2 = this.worldToIso(
+                  room2.bounds.x + room2.bounds.width / 2,
+                  room2.bounds.z + room2.bounds.height / 2,
+                  0.3
+                )
+                ghost2.slotOffsetX = target2.x - roomCenter2.x
+                ghost2.slotOffsetY = target2.y - roomCenter2.y
+              }
+            }
+          }
+        }
+      }
+      
+      // If no collisions in this pass, we're done
+      if (!hadCollision) break
+    }
+  }
+
+  /**
+   * Update ghost activity caption
+   */
+  public updateGhostActivity(ghostId: string, activityText: string) {
+    const ghost = this.currentGhosts.get(ghostId)
+    if (!ghost || !ghost.activity) return
+
+    const now = Date.now()
+    ghost.lastActivity = { text: activityText, ts: now }
+
+    // Show activity caption
+    ghost.activity.style.display = 'block'
+    ghost.activity.innerHTML = ''
+
+    // Position below ghost label
+    const captionY = ghost.y + 75
+
+    // Caption background
+    const captionWidth = Math.max(120, activityText.length * 7 + 16)
+    const captionBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    captionBg.setAttribute('x', String(ghost.x - captionWidth / 2))
+    captionBg.setAttribute('y', String(captionY))
+    captionBg.setAttribute('width', String(captionWidth))
+    captionBg.setAttribute('height', '18')
+    captionBg.setAttribute('rx', '9')
+    captionBg.setAttribute('fill', '#2a2735')
+    captionBg.setAttribute('opacity', '0.9')
+    ghost.activity.appendChild(captionBg)
+
+    // Caption text
+    const captionText = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+    captionText.setAttribute('x', String(ghost.x))
+    captionText.setAttribute('y', String(captionY + 12))
+    captionText.setAttribute('text-anchor', 'middle')
+    captionText.setAttribute('font-size', '11')
+    captionText.setAttribute('fill', '#d0d8e0')
+    captionText.setAttribute('font-family', 'monospace')
+    captionText.textContent = activityText
+    ghost.activity.appendChild(captionText)
+
+    // Hide after 3 seconds of WALL-CLOCK time
+    setTimeout(() => {
+      if (ghost.lastActivity && ghost.lastActivity.ts === now) {
+        ghost.activity!.style.display = 'none'
+      }
+    }, 3000)
+  }
+
+  private createGhost(ghost: any, index: number, slot: number) {
     const room = this.currentRooms.find(r => r.name === ghost.targetRoom)
     if (!room) return
 
-    const pos = this.worldToIso(
+    // Calculate position with the same logic as updateGhosts
+    // This ensures consistent positioning when ghosts are created vs updated
+    let slotOffsetX = 0
+    let slotOffsetZ = 0
+    
+    // Count total ghosts in this room (approximate from slot number)
+    const ghostsInRoom = slot + 1
+    
+    if (ghostsInRoom > 1) {
+      const spreadFactor = Math.min(0.9, 0.65 + ghostsInRoom * 0.12)
+      const col = slot % 3
+      const row = Math.floor(slot / 3)
+      slotOffsetX = (col - 1) * room.bounds.width * spreadFactor
+      slotOffsetZ = row * room.bounds.height * spreadFactor
+    }
+    
+    const roomCenter = this.worldToIso(
       room.bounds.x + room.bounds.width / 2,
       room.bounds.z + room.bounds.height / 2,
+      0.3
+    )
+    const pos = this.worldToIso(
+      room.bounds.x + room.bounds.width / 2 + slotOffsetX,
+      room.bounds.z + room.bounds.height / 2 + slotOffsetZ,
       0.3
     )
 
     // Ghost sprite with session-based tinting and glow
     const ghostGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g')
     ghostGroup.setAttribute('class', 'ghost')
+    ghostGroup.setAttribute('data-ghost-id', ghost.id)
+
+    // Calculate hue for this ghost
+    const hue = GHOST_HUES[index % GHOST_HUES.length]
+    ghostGroup.setAttribute('data-hue', String(hue))
 
     // Trail group (wisp trail)
     const trailGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g')
@@ -1079,20 +1422,19 @@ export class IsoRenderer {
     // Use character-ghost sprite
     const sprite = this.sprites['character-ghost']
     if (sprite) {
-      // Create a filter for this ghost's tint and glow
-      const hue = GHOST_HUES[index % GHOST_HUES.length]
+      // Create a filter for this ghost's tint and colored aura
       const filterId = `ghost-tint-${ghost.id}`
       
       const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
       filter.setAttribute('id', filterId)
       filter.innerHTML = `
-        <feColorMatrix type="hueRotate" values="${hue}" />
-        <feGaussianBlur stdDeviation="4" result="blur" />
-        <feFlood flood-color="hsl(${hue}, 70%, 70%)" flood-opacity="0.6" />
-        <feComposite in2="blur" operator="in" result="glow" />
+        <feColorMatrix type="hueRotate" values="${hue}" result="rotated" />
+        <feColorMatrix type="saturate" values="1.5" result="saturated" in="rotated" />
+        <feFlood flood-color="hsl(${hue}, 80%, 65%)" flood-opacity="0.4" />
+        <feComposite in2="saturated" operator="in" result="glow" />
         <feMerge>
           <feMergeNode in="glow" />
-          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="saturated" />
         </feMerge>
       `
       this.defs.appendChild(filter)
@@ -1116,24 +1458,27 @@ export class IsoRenderer {
       ghostGroup.appendChild(img)
     }
 
-    // Label below ghost (dark pill with formatted ghost label)
+    // Label below ghost (dark pill with formatted ghost label, minimum 12px)
     const ghostLabel = formatGhostLabel({ id: ghost.id, name: ghost.id })
     
+    const labelFontSize = 12
+    const labelWidth = Math.max(70, ghostLabel.length * labelFontSize * 0.6 + 12)
+    
     const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-    labelBg.setAttribute('x', String(pos.x - 35))
+    labelBg.setAttribute('x', String(pos.x - labelWidth / 2))
     labelBg.setAttribute('y', String(pos.y + 50))
-    labelBg.setAttribute('width', '70')
-    labelBg.setAttribute('height', '18')
-    labelBg.setAttribute('rx', '9')
+    labelBg.setAttribute('width', String(labelWidth))
+    labelBg.setAttribute('height', '20')
+    labelBg.setAttribute('rx', '10')
     labelBg.setAttribute('fill', '#1a1722')
-    labelBg.setAttribute('opacity', '0.85')
+    labelBg.setAttribute('opacity', '0.9')
     ghostGroup.appendChild(labelBg)
 
     const label = document.createElementNS('http://www.w3.org/2000/svg', 'text')
     label.setAttribute('x', String(pos.x))
     label.setAttribute('y', String(pos.y + 61))
     label.setAttribute('text-anchor', 'middle')
-    label.setAttribute('font-size', '11')
+    label.setAttribute('font-size', String(labelFontSize))
     label.setAttribute('fill', '#ffffff')
     label.setAttribute('opacity', '0.95')
     label.setAttribute('font-family', 'monospace')
@@ -1142,13 +1487,24 @@ export class IsoRenderer {
     this.ghostLayer.appendChild(ghostGroup)
     this.ghostLayer.appendChild(label)
 
+    // Create activity caption group (initially hidden)
+    const activityGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    activityGroup.setAttribute('class', 'ghost-activity')
+    activityGroup.style.display = 'none'
+    this.ghostLayer.appendChild(activityGroup)
+
     this.currentGhosts.set(ghost.id, {
       element: ghostGroup,
       label,
+      activity: activityGroup,
       trail: trailGroup,
       x: pos.x,
       y: pos.y,
+      slot,
+      slotOffsetX: pos.x - roomCenter.x,
+      slotOffsetY: pos.y - roomCenter.y,
       trailPoints: [],
+      lastActivity: null,
     })
 
     this.ghostTargets.set(ghost.id, pos)
@@ -1185,20 +1541,40 @@ export class IsoRenderer {
         ghost.x += (dx / dist) * move
         ghost.y += (dy / dist) * move
 
-        // Update group position
+        // Update group position - use absolute positioning
         const img = ghost.element.querySelector('image')
         if (img) {
           const ghostSize = parseFloat(img.getAttribute('width') || '0')
-          ghost.element.setAttribute('transform', `translate(${ghost.x - prevX}, ${ghost.y - prevY})`)
+          const sprite = this.sprites['character-ghost']
+          if (sprite) {
+            img.setAttribute('x', String(ghost.x - ghostSize / 2))
+            img.setAttribute('y', String(ghost.y - sprite.anchor.y * 0.188 * 2.2))
+          }
         }
         
+        // Update label position
         ghost.label.setAttribute('x', String(ghost.x))
         ghost.label.setAttribute('y', String(ghost.y + 61))
         
         const labelBg = ghost.element.querySelector('rect')
         if (labelBg) {
-          labelBg.setAttribute('x', String(ghost.x - 35))
+          const labelWidth = parseFloat(labelBg.getAttribute('width') || '70')
+          labelBg.setAttribute('x', String(ghost.x - labelWidth / 2))
           labelBg.setAttribute('y', String(ghost.y + 50))
+        }
+
+        // Update activity caption position if visible
+        if (ghost.activity && ghost.activity.style.display !== 'none') {
+          const captionBg = ghost.activity.querySelector('rect')
+          const captionText = ghost.activity.querySelector('text')
+          if (captionBg && captionText) {
+            const captionWidth = parseFloat(captionBg.getAttribute('width') || '120')
+            const captionY = ghost.y + 75
+            captionBg.setAttribute('x', String(ghost.x - captionWidth / 2))
+            captionBg.setAttribute('y', String(captionY))
+            captionText.setAttribute('x', String(ghost.x))
+            captionText.setAttribute('y', String(captionY + 12))
+          }
         }
 
         // Update wisp trail
@@ -1227,6 +1603,39 @@ export class IsoRenderer {
         }
       }
     }
+  }
+
+  /**
+   * Get rooms that are neighbors (share a boundary) with the given room
+   */
+  private getNeighboringRooms(room: Room): Room[] {
+    const neighbors: Room[] = []
+    const tolerance = 0.5 // Small tolerance for floating point comparison
+    
+    for (const other of this.currentRooms) {
+      if (other.name === room.name) continue
+      
+      // Check if rooms share a wall (adjacent)
+      const shareVertical = 
+        Math.abs(other.bounds.x + other.bounds.width - room.bounds.x) < tolerance ||
+        Math.abs(room.bounds.x + room.bounds.width - other.bounds.x) < tolerance
+      
+      const shareHorizontal = 
+        Math.abs(other.bounds.z + other.bounds.height - room.bounds.z) < tolerance ||
+        Math.abs(room.bounds.z + room.bounds.height - other.bounds.z) < tolerance
+      
+      // Check if they overlap in the perpendicular direction
+      const overlapX = !(other.bounds.x + other.bounds.width < room.bounds.x - tolerance || 
+                        other.bounds.x > room.bounds.x + room.bounds.width + tolerance)
+      const overlapZ = !(other.bounds.z + other.bounds.height < room.bounds.z - tolerance || 
+                        other.bounds.z > room.bounds.z + room.bounds.height + tolerance)
+      
+      if ((shareVertical && overlapZ) || (shareHorizontal && overlapX)) {
+        neighbors.push(other)
+      }
+    }
+    
+    return neighbors
   }
 
   public dispose() {

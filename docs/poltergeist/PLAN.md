@@ -1,6 +1,6 @@
 > **History.** This was the day-1 plan (2026-12-02), kept as written, so its "PLAN ONLY" status, its ~39-credit budget and ideas such as candles for spec tasks are out of date.
 > For what was actually built, see `README.md` and `docs/poltergeist/release/DEVPOST_DRAFT.md`.
-> Actual spend: about 561 credits metered across 74 Kiro sessions (`docs/poltergeist/release/KIRO_USAGE.md`).
+> Actual spend: about 791 credits metered across 86 Kiro sessions (`docs/poltergeist/release/KIRO_USAGE.md`).
 
 # Poltergeist — build plan (draft 2026-12-02)
 

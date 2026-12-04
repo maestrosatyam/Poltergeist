@@ -6,6 +6,7 @@
 
 import { describe, it, expect } from "vitest"
 import fc from "fast-check"
+import { existsSync } from "fs"
 import { compileWard, compileAllWards, Ward } from "./index.js"
 
 /**
@@ -175,7 +176,10 @@ describe("compileAllWards", () => {
           expect(hook.trigger).toBe("PreToolUse")
           expect(hook.matcher).toBe("^(fs_write|fs_append|str_replace|delete_file|execute_bash)$")
           expect(hook.action.type).toBe("command")
-          expect(hook.action.command).toBe(`node node_modules/@poltergeist/ward/dist/bin.js --all`)
+          
+          // Extract the base command (before the semicolon)
+          const baseCommand = hook.action.command.split(';')[0].trim()
+          expect(baseCommand).toBe(`node node_modules/@poltergeist/ward/dist/bin.js --all`)
           expect(hook.timeout).toBe(10000)
         }
       ),
@@ -189,7 +193,10 @@ describe("compileAllWards", () => {
     expect(result.version).toBe("v1")
     expect(result.hooks.length).toBe(1) // Stable hook even with no wards
     expect(result.hooks[0].name).toBe("poltergeist-ward-all")
-    expect(result.hooks[0].action.command).toContain("--all")
+    
+    // Extract base command before the semicolon
+    const baseCommand = result.hooks[0].action.command.split(';')[0].trim()
+    expect(baseCommand).toContain("--all")
   })
 
   it("does not validate ward ids in --all mode", () => {
@@ -242,7 +249,7 @@ describe("Property 6: Ward compiler round-trip equivalence", () => {
     )
   })
 
-  it("command format is exactly node <path> --all", () => {
+  it("command format is exactly node <path> --all with fail-closed wrapper", () => {
     fc.assert(
       fc.property(
         fc.array(wardArb(), { minLength: 0, maxLength: 10 }),
@@ -250,21 +257,22 @@ describe("Property 6: Ward compiler round-trip equivalence", () => {
           const hookFile = compileAllWards(wards)
           const hook = hookFile.hooks[0]
           
-          // Command must match the expected pattern
-          expect(hook.action.command).toMatch(/^node [A-Za-z0-9_./@-]+ --all$/)
+          // Command must include the base format and fail-closed wrapper
+          expect(hook.action.command).toContain('node')
+          expect(hook.action.command).toContain('--all')
+          expect(hook.action.command).toContain('exit 2')
           
-          // Command must end with --all
-          const parts = hook.action.command.split(' ')
-          expect(parts[0]).toBe('node')
-          expect(parts[parts.length - 1]).toBe('--all')
+          // Extract base command before the semicolon (new format: node ... --all; s=$?; ...)
+          const baseCommand = hook.action.command.split(';')[0].trim()
+          expect(baseCommand).toMatch(/^node [A-Za-z0-9_./@-]+ --all$/)
         }
       ),
       { numRuns: 300 }
     )
   })
 
-  it("produces deterministic command format", () => {
-    // For any ward set, the command should always be: "node <path> --all"
+  it("produces deterministic command format with fail-closed wrapper", () => {
+    // For any ward set, the command should always be: "node <path> --all; s=$?; test $s -eq 0 -o $s -eq 2 || { ... exit 2; }; exit $s"
     fc.assert(
       fc.property(
         fc.array(wardArb(), { minLength: 0, maxLength: 10 }),
@@ -273,14 +281,19 @@ describe("Property 6: Ward compiler round-trip equivalence", () => {
           const result2 = compileAllWards(wards)
           
           expect(result1.hooks[0].action.command).toBe(result2.hooks[0].action.command)
-          expect(result1.hooks[0].action.command).toBe(`node node_modules/@poltergeist/ward/dist/bin.js --all`)
+          
+          // Extract base command to check determinism
+          const base1 = result1.hooks[0].action.command.split(';')[0].trim()
+          const base2 = result2.hooks[0].action.command.split(';')[0].trim()
+          expect(base1).toBe(`node node_modules/@poltergeist/ward/dist/bin.js --all`)
+          expect(base2).toBe(`node node_modules/@poltergeist/ward/dist/bin.js --all`)
         }
       ),
       { numRuns: 300 }
     )
   })
 
-  it("command format is always --all in stable mode", () => {
+  it("command format is always --all in stable mode with fail-closed wrapper", () => {
     fc.assert(
       fc.property(
         fc.array(wardArb(), { minLength: 1, maxLength: 10 }),
@@ -289,7 +302,10 @@ describe("Property 6: Ward compiler round-trip equivalence", () => {
           
           // Should always have exactly one hook with --all command
           expect(result.hooks.length).toBe(1)
-          expect(result.hooks[0].action.command).toBe(`node node_modules/@poltergeist/ward/dist/bin.js --all`)
+          
+          // Extract base command before the semicolon
+          const baseCommand = result.hooks[0].action.command.split(';')[0].trim()
+          expect(baseCommand).toBe(`node node_modules/@poltergeist/ward/dist/bin.js --all`)
           
           // The --all command means ward names never appear in the command
           // (as opposed to per-ward mode where the hook command included the ward ID)
@@ -327,7 +343,10 @@ describe("CompileOptions", () => {
     
     // With --all mode, there's only one hook command
     expect(result.hooks.length).toBe(1)
-    expect(result.hooks[0].action.command).toBe("node custom/ward.js --all")
+    
+    // Extract base command before the semicolon
+    const baseCommand = result.hooks[0].action.command.split(';')[0].trim()
+    expect(baseCommand).toBe("node custom/ward.js --all")
   })
 })
 
@@ -335,5 +354,155 @@ describe("selfTestWardHook", () => {
   it("is exported and has correct signature", async () => {
     const mod = await import("./index.js")
     expect(typeof mod.selfTestWardHook).toBe("function")
+  })
+})
+
+describe("Ward hook command behavior", () => {
+  it.skipIf(!existsSync('node_modules/@poltergeist/ward/dist/bin.js'))("exits 2 with block message when ward blocks (no hint)", async () => {
+    const { spawn } = await import("child_process")
+    const { compileAllWards } = await import("./index.js")
+    
+    const wards = [{ id: "test-ward", name: "Test Ward", paths: ["deploy/"] }]
+    const hookFile = compileAllWards(wards)
+    const command = hookFile.hooks[0].action.command
+    
+    // Simulate a block by providing a synthetic event that will trigger a ward
+    const syntheticEvent = JSON.stringify({
+      hook_event_name: "PreToolUse",
+      tool_name: "fs_write",
+      tool_input: { path: "deploy/test.txt", text: "test" },
+      session_id: "test-session",
+      cwd: process.cwd()
+    })
+    
+    const result = await new Promise<{ code: number | null; stderr: string }>((resolve) => {
+      let stderr = ""
+      const proc = spawn("bash", ["-c", command], {
+        cwd: process.cwd(),
+        stdio: ["pipe", "pipe", "pipe"]
+      })
+      
+      proc.stderr.on("data", (chunk) => {
+        stderr += chunk.toString()
+      })
+      
+      proc.stdin.write(syntheticEvent)
+      proc.stdin.end()
+      
+      proc.on("close", (code) => {
+        resolve({ code, stderr })
+      })
+      
+      proc.on("error", () => {
+        resolve({ code: null, stderr })
+      })
+      
+      setTimeout(() => {
+        proc.kill()
+        resolve({ code: null, stderr })
+      }, 5000)
+    })
+    
+    expect(result.code).toBe(2)
+    expect(result.stderr).toContain("Blocked by ward")
+    expect(result.stderr).not.toContain("Poltergeist ward not installed")
+  })
+
+  it.skipIf(!existsSync('node_modules/@poltergeist/ward/dist/bin.js'))("exits 0 with no stderr when ward allows", async () => {
+    const { spawn } = await import("child_process")
+    const { compileAllWards } = await import("./index.js")
+    
+    const wards = [{ id: "test-ward", name: "Test Ward", paths: ["deploy/"] }]
+    const hookFile = compileAllWards(wards)
+    const command = hookFile.hooks[0].action.command
+    
+    // Simulate an allow by providing an event outside the warded path
+    const syntheticEvent = JSON.stringify({
+      hook_event_name: "PreToolUse",
+      tool_name: "fs_write",
+      tool_input: { path: "src/test.txt", text: "test" },
+      session_id: "test-session",
+      cwd: process.cwd()
+    })
+    
+    const result = await new Promise<{ code: number | null; stderr: string }>((resolve) => {
+      let stderr = ""
+      const proc = spawn("bash", ["-c", command], {
+        cwd: process.cwd(),
+        stdio: ["pipe", "pipe", "pipe"]
+      })
+      
+      proc.stderr.on("data", (chunk) => {
+        stderr += chunk.toString()
+      })
+      
+      proc.stdin.write(syntheticEvent)
+      proc.stdin.end()
+      
+      proc.on("close", (code) => {
+        resolve({ code, stderr })
+      })
+      
+      proc.on("error", () => {
+        resolve({ code: null, stderr })
+      })
+      
+      setTimeout(() => {
+        proc.kill()
+        resolve({ code: null, stderr })
+      }, 5000)
+    })
+    
+    expect(result.code).toBe(0)
+    expect(result.stderr).toBe("")
+  })
+
+  it("exits 2 with hint when ward binary is missing", async () => {
+    const { spawn } = await import("child_process")
+    const { compileAllWards } = await import("./index.js")
+    
+    const wards = [{ id: "test-ward", name: "Test Ward", paths: ["deploy/"] }]
+    // Use a non-existent ward path
+    const hookFile = compileAllWards(wards, { wardEntry: "nonexistent/ward/bin.js" })
+    const command = hookFile.hooks[0].action.command
+    
+    const syntheticEvent = JSON.stringify({
+      hook_event_name: "PreToolUse",
+      tool_name: "fs_write",
+      tool_input: { path: "deploy/test.txt", text: "test" },
+      session_id: "test-session",
+      cwd: process.cwd()
+    })
+    
+    const result = await new Promise<{ code: number | null; stderr: string }>((resolve) => {
+      let stderr = ""
+      const proc = spawn("bash", ["-c", command], {
+        cwd: process.cwd(),
+        stdio: ["pipe", "pipe", "pipe"]
+      })
+      
+      proc.stderr.on("data", (chunk) => {
+        stderr += chunk.toString()
+      })
+      
+      proc.stdin.write(syntheticEvent)
+      proc.stdin.end()
+      
+      proc.on("close", (code) => {
+        resolve({ code, stderr })
+      })
+      
+      proc.on("error", () => {
+        resolve({ code: null, stderr })
+      })
+      
+      setTimeout(() => {
+        proc.kill()
+        resolve({ code: null, stderr })
+      }, 5000)
+    })
+    
+    expect(result.code).toBe(2)
+    expect(result.stderr).toContain("Poltergeist ward not installed")
   })
 })

@@ -188,7 +188,7 @@ describe('listSessions', () => {
       
       // Session 1 should have 4 events
       const lines = output.split('\n')
-      const session1LineIdx = lines.findIndex(l => l.includes('Session: 11111111'))
+      const session1LineIdx = lines.findIndex(l => l.includes('Session: sess_11111111-1111-1111-1111-111111111111'))
       expect(session1LineIdx).toBeGreaterThan(-1)
       
       // Find events line after session1
@@ -196,7 +196,7 @@ describe('listSessions', () => {
       expect(eventsLine1).toContain('Events:   4')
       
       // Session 2 should have 3 events
-      const session2LineIdx = lines.findIndex(l => l.includes('Session: 22222222'))
+      const session2LineIdx = lines.findIndex(l => l.includes('Session: sess_22222222-2222-2222-2222-222222222222'))
       expect(session2LineIdx).toBeGreaterThan(-1)
       
       const eventsLine2 = lines.slice(session2LineIdx).find(l => l.includes('Events:'))
@@ -227,14 +227,14 @@ describe('listSessions', () => {
       
       // Session 1 should have 1 block
       const lines = output.split('\n')
-      const session1LineIdx = lines.findIndex(l => l.includes('Session: 11111111'))
+      const session1LineIdx = lines.findIndex(l => l.includes('Session: sess_11111111-1111-1111-1111-111111111111'))
       expect(session1LineIdx).toBeGreaterThan(-1)
       
       const blocksLine1 = lines.slice(session1LineIdx).find(l => l.includes('Blocks:'))
       expect(blocksLine1).toContain('Blocks:   1')
       
       // Session 2 should have 0 blocks
-      const session2LineIdx = lines.findIndex(l => l.includes('Session: 22222222'))
+      const session2LineIdx = lines.findIndex(l => l.includes('Session: sess_22222222-2222-2222-2222-222222222222'))
       expect(session2LineIdx).toBeGreaterThan(-1)
       
       const blocksLine2 = lines.slice(session2LineIdx).find(l => l.includes('Blocks:'))
@@ -265,14 +265,14 @@ describe('listSessions', () => {
       
       // Session 1 should not have ACP
       const lines = output.split('\n')
-      const session1LineIdx = lines.findIndex(l => l.includes('Session: 11111111'))
+      const session1LineIdx = lines.findIndex(l => l.includes('Session: sess_11111111-1111-1111-1111-111111111111'))
       expect(session1LineIdx).toBeGreaterThan(-1)
       
       const acpLine1 = lines.slice(session1LineIdx).find(l => l.includes('ACP:'))
       expect(acpLine1).toContain('ACP:      [ ]')
       
       // Session 2 should have ACP
-      const session2LineIdx = lines.findIndex(l => l.includes('Session: 22222222'))
+      const session2LineIdx = lines.findIndex(l => l.includes('Session: sess_22222222-2222-2222-2222-222222222222'))
       expect(session2LineIdx).toBeGreaterThan(-1)
       
       const acpLine2 = lines.slice(session2LineIdx).find(l => l.includes('ACP:'))
@@ -327,8 +327,8 @@ describe('listSessions', () => {
       const output = logs.join('\n')
       
       // Session 1 should appear before Session 2
-      const session1Pos = output.indexOf('Session: 11111111')
-      const session2Pos = output.indexOf('Session: 22222222')
+      const session1Pos = output.indexOf('Session: sess_11111111-1111-1111-1111-111111111111')
+      const session2Pos = output.indexOf('Session: sess_22222222-2222-2222-2222-222222222222')
       
       expect(session1Pos).not.toBe(-1)
       expect(session2Pos).not.toBe(-1)

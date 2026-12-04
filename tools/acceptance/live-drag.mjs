@@ -60,7 +60,7 @@ try {
     await page.mouse.up();
     const cast = page.getByRole('button', { name: /cast/i }).first();
     cardOk = await cast.waitFor({ state: "visible", timeout: 20000 }).then(() => true).catch(() => false);
-    const cardText = cardOk ? await page.locator('[role=dialog], .ward-confirm, dialog').first().innerText().catch(() => '') : '';
+    const cardText = cardOk ? await page.evaluate(() => [...document.querySelectorAll('[role=dialog], .ward-confirm, dialog')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && /cast/i.test(e.textContent); }).map(e => e.innerText).join('\n')) : '';  // the visible ward card (other dialogs, e.g. the block moment, may come first in the DOM)
     // the loop encloses deploy only, so exactly deploy must be selected (no more, no fewer)
     const selected = await page.evaluate(() => [...document.querySelectorAll('#room-list input[type=checkbox]:checked')].map(c => c.value || c.dataset.room || c.closest('label, .room-item')?.textContent?.trim()));
     // the card is a centred modal, not pinned to the top-left corner

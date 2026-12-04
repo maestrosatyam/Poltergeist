@@ -1,3 +1,5 @@
+> **Superseded** by `VIDEO_V3.md` (2026-12-04). Kept as a record of the earlier plan; some facts here are out of date.
+
 # Poltergeist: video script (target 2:40, hard limit under 3:00)
 
 Draft updated 2026-12-03 around 10:00 IST. Companion to `DEVPOST_DRAFT.md` (its [Cn] tags) and `KIRO_USAGE.md` (session letters).

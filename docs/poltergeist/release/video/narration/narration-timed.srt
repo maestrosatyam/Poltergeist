@@ -1,0 +1,40 @@
+1
+00:00:00,000 --> 00:00:06,336
+You left an AI agent working in your repo for an hour. Here is everything you get back: a diff.
+
+2
+00:00:10,000 --> 00:00:15,632
+Poltergeist turns your repo into a haunted house, so you can see your agents, and stop them.
+
+3
+00:00:20,000 --> 00:00:28,533
+Each room is a folder. Each ghost is a Kiro session, live, through Kiro hooks. This one is reading my deploy script.
+
+4
+00:00:40,000 --> 00:00:43,605
+I don't want it touching deploys. So I draw a ward.
+
+5
+00:00:55,000 --> 00:01:00,739
+Its next edit is stopped before the file changes. Kiro is told why, and asks me.
+
+6
+00:01:15,000 --> 00:01:18,968
+I approve that one write. Only that one. The ward stays up.
+
+7
+00:01:30,000 --> 00:01:36,336
+Afterwards, replay any run. These are nine Kiro sessions that built this app at the same time.
+
+8
+00:01:45,000 --> 00:01:57,160
+A ward is not a drawing. It compiles to a real Kiro pre-tool-use hook, tested to block before it is saved. It also judges shell commands, and protects its own files.
+
+9
+00:02:05,000 --> 00:02:16,221
+Built with Kiro: a spec written in spec mode, steering, hooks that recorded the whole build, an MCP server, a custom agent, a power, and property-based tests.
+
+10
+00:02:25,000 --> 00:02:30,973
+Poltergeist. Open source. Replay it in your browser, or run it next to your own agents.
+

@@ -27,7 +27,11 @@ for root, _, names in os.walk(dist):
         p = os.path.join(root, n)
         gz = gzip.compress(open(p, "rb").read(), mtime=0)
         files["/" + os.path.relpath(p, dist)] = (hashlib.sha256(gz).hexdigest(), gz)
-ver = call("POST", f"{BASE}/sites/{site}/versions", {"config": {"headers": [{"glob": "**", "headers": {"Cache-Control": "no-cache", "X-Frame-Options": "DENY"}}, {"glob": "assets/**", "headers": {"Cache-Control": "public, max-age=31536000, immutable", "X-Frame-Options": "DENY"}}, {"glob": "replays/**", "headers": {"Cache-Control": "public, max-age=300", "X-Frame-Options": "DENY"}}]}})
+# Headers come from firebase.json (one source of truth with `firebase deploy`), e.g. the Content-Security-Policy.
+fb = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "firebase.json")))
+headers = [{"glob": h["source"].lstrip("/") or "**", "headers": {x["key"]: x["value"] for x in h["headers"]}}
+           for h in fb["hosting"].get("headers", [])]
+ver = call("POST", f"{BASE}/sites/{site}/versions", {"config": {"headers": headers}})
 vname = ver["name"]
 pop = call("POST", f"{BASE}/{vname}:populateFiles", {"files": {k: v[0] for k, v in files.items()}})
 byhash = {v[0]: v[1] for v in files.values()}
