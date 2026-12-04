@@ -102,7 +102,7 @@ Kiro session ──hooks──▶ collector ──▶ .poltergeist/events.jsonl 
 
 | Kiro feature | Used? | What and where |
 |---|---|---|
-| Kiro CLI (headless, V3) | Yes, for all product code | 94 sessions (881 metered credits), run through `tools/kiro-run.sh`; several in parallel. Ledger: `docs/poltergeist/release/KIRO_USAGE.md` |
+| Kiro CLI (headless, V3) | Yes | 94 sessions (881 metered credits), run through `tools/kiro-run.sh`; several in parallel. Ledger: `docs/poltergeist/release/KIRO_USAGE.md` |
 | Kiro IDE, Web, Crew | No | Not used; everything ran in the CLI |
 | Spec-driven development | Yes | `.kiro/specs/poltergeist/` (requirements, design, tasks), written and extended by Kiro in CLI spec mode |
 | Steering | Yes | `.kiro/steering/` (event contract, privacy, honesty, visual language, conventions, thermal limits) |
@@ -112,7 +112,7 @@ Kiro session ──hooks──▶ collector ──▶ .poltergeist/events.jsonl 
 | Powers | Yes | `power/` packages Medium, steering and an `init` skill |
 | Property-based testing | Yes, with fast-check | Properties for the normaliser, ward matching, compiler, reducer and layout, run by vitest. This is not Kiro IDE's PBT feature, which we did not use (IDE only) |
 
-Every Kiro session, its prompt and its metered credits are listed in `docs/poltergeist/release/KIRO_USAGE.md` and `docs/poltergeist/prompts/00_INDEX.md`; a redacted summary of the raw logs is in `docs/poltergeist/evidence/ledger-summary.json`. we () coordinated, reviewed, and wrote the acceptance gates in `tools/`; its few edits outside `tools/` are listed in the commit history. `tools/acceptance/release-check.sh` runs every gate from a fresh copy.
+Every Kiro session, its prompt and its metered credits are listed in `docs/poltergeist/release/KIRO_USAGE.md` and `docs/poltergeist/prompts/00_INDEX.md`; a redacted summary of the raw logs is in `docs/poltergeist/evidence/ledger-summary.json`. Kiro CLI wrote the product code. we (), as reviewer, wrote the prompts and the acceptance gates in `tools/`, checked every session against those gates, and made the edits listed in the commit history: packaging, config and test fixes, one CSS colour fix, and, after the last visual session (FFF6), bug and performance fixes in 10 viewer source files that it found by probing the built viewer (a start-up crash that stopped the lightning and ghost animation from running, a redraw leak, ghost clicks while the camera follows, zoom centring, the lightning's timing). `tools/acceptance/release-check.sh` runs every gate from a fresh copy.
 
 ## Limits
 
