@@ -7,12 +7,12 @@ You left an AI agent working in your repo for an hour. Here is everything you ge
 Poltergeist turns your repo into a haunted house, so you can see your agents, and stop them.
 
 3
-00:00:20,000 --> 00:00:30,645
-Each room is a folder. Each ghost is a Kiro session, live, through Kiro hooks. This one is reading my docs, and its task ends in my deploy script.
+00:00:20,000 --> 00:00:31,200
+Each room is a folder of my repo. I have just given a Kiro agent a task that ends in my deploy script. I don't want it touching deploys, so I draw a ward.
 
 4
-00:00:40,000 --> 00:00:43,605
-I don't want it touching deploys. So I draw a ward.
+00:00:40,000 --> 00:00:44,693
+Here it comes. Each ghost is a Kiro session, live, through Kiro hooks.
 
 5
 00:00:55,000 --> 00:01:00,739

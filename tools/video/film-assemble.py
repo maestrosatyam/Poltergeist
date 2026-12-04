@@ -25,7 +25,7 @@ def concat_list(frames_dir, name):
 
 def clip(lst, a, b, target, out, extra=''):
     a = max(a, 0.0); speed = target / (b - a)
-    vf = f"trim=start={a}:end={b},setpts=(PTS-STARTPTS)*{speed},fps={FPS},scale=1920:1080,format=yuv420p" + extra
+    vf = f"trim=start={a}:end={b},setpts=(PTS-STARTPTS)*{speed},tpad=stop_mode=clone:stop_duration={target},fps={FPS},scale=1920:1080,format=yuv420p" + extra  # screencast frames are sparse: hold the last one
     run('-f', 'concat', '-safe', '0', '-i', lst, '-vf', vf, '-t', f'{target}', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', out)
 
 def still(png, target, out, mode='zoom'):

@@ -25,7 +25,7 @@ async function card(name, html, full = false) {
   await page.screenshot({ path: path.join(OUT, name), fullPage: full }); console.log('card', name);
 }
 // 1) the problem: a real unattended Kiro run's final report, then the real size of the diff it leaves
-const report = fs.readFileSync(path.join(ROOT, '.poltergeist/runs/TT_visuals.log'), 'utf8').split('\n').slice(1, 60).join('\n');
+const report = fs.readFileSync(path.join(ROOT, '.poltergeist/runs/UU_spec_alignment.log'), 'utf8').split('\n').slice(1, 60).join('\n');  // a real unattended session's closing report
 await card('c01_terminal.png', `<div class="pad"><pre style="font-size:22px">$ kiro-cli chat --no-interactive --trust-all-tools "…"\n${esc(report)}</pre></div>`, true);
 const stat = sh('git', ['diff', '--shortstat', '93336b8', 'HEAD']).trim();
 const files = sh('git', ['diff', '--stat=110', '93336b8', 'HEAD']).split('\n').slice(0, 22).join('\n');
@@ -40,21 +40,25 @@ await card('c03_title.png', `<div style="position:absolute;inset:0;background:ur
 const reply1 = fs.existsSync(path.join(LIVE, 'kiro_reply_1.txt')) ? fs.readFileSync(path.join(LIVE, 'kiro_reply_1.txt'), 'utf8') : '';
 const reply2 = fs.existsSync(path.join(LIVE, 'kiro_reply_2.txt')) ? fs.readFileSync(path.join(LIVE, 'kiro_reply_2.txt'), 'utf8') : '';
 const diff = fs.existsSync(path.join(LIVE, 'deploy.diff')) ? fs.readFileSync(path.join(LIVE, 'deploy.diff'), 'utf8') : '';
-await card('c05_reply.png', `<div class="pad"><h2>Kiro's reply, after the block</h2><pre style="font-size:23px">${esc(reply1.slice(-1500))}</pre></div>`);
+// Kiro's own words: the paragraphs about approval, quoted in full (nothing rewritten), in reading order
+const paras = reply1.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+const keep = paras.filter(x => /approv|cannot complete|ward/i.test(x)).slice(-3);
+await card('c05_reply.png', `<div class="pad"><h2>Kiro's reply, after the block (quoted)</h2><pre style="font-size:25px">${esc(keep.join('\n\n'))}</pre></div>`);
 await card('c06_resumed.png', `<div class="pad"><h2>One approval later: the resumed session</h2><pre style="font-size:24px">${esc(reply2.slice(-600))}</pre><pre style="font-size:23px;margin-top:26px">${esc(diff).replace(/^(\+[^+].*)$/gm, '<span class="grn">$1</span>').replace(/^(-[^-].*)$/gm, '<span class="red">$1</span>')}</pre></div>`);
 // 4) how it works: the real hook file, a real logged event, the real block message
 const hook = read('.kiro/hooks/poltergeist-wards.json');
+const nCases = read('tools/ward-acceptance.sh').split('\n').filter(l => /^ta? [02] "/.test(l)).length + 2;  // + garbage stdin and unknown ward id (counted inline)
 const evline = fs.readFileSync(path.join(ROOT, 'docs/poltergeist/evidence/2026-12-04_unprompted_block_allow/replay.jsonl'), 'utf8').split('\n')[2];
 const tmp = fs.mkdtempSync('/tmp/film-ward-'); fs.mkdirSync(path.join(tmp, '.poltergeist')); fs.mkdirSync(path.join(tmp, '.git'));
 fs.writeFileSync(path.join(tmp, '.poltergeist/wards.json'), JSON.stringify({ version: 1, wards: [{ id: 'ward-c44851ba834cb267', name: 'Protect deploy scripts', paths: ['deploy/'] }] }));
 let blockMsg = ''; try { execFileSync('node', [path.join(ROOT, 'packages/ward/dist/bin.js'), '--all'], { cwd: tmp, input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: tmp, session_id: 's', tool_name: 'str_replace', tool_input: { path: 'deploy/deploy_firebase.py' } }) }); } catch (e) { blockMsg = `exit ${e.status}\n${e.stderr}`; }
-await card('c08_how.png', `<div class="pad"><h2>A ward is not a drawing. It is a real Kiro hook.</h2><div class="grid"><div><p class="lbl">.kiro/hooks/poltergeist-wards.json (written by poltergeist init)</p><pre style="font-size:19px">${esc(hook)}</pre></div><div><p class="lbl">one hook event, as the collector logged it</p><pre style="font-size:19px">${esc(JSON.stringify(JSON.parse(evline), null, 1))}</pre><p class="lbl" style="margin-top:26px">what the agent reads when it is blocked</p><pre style="font-size:20px" class="red">${esc(blockMsg.trim())}</pre></div></div><p class="note">Every new ward is self-tested before it is saved. 116 adversarial shell cases in tools/ward-acceptance.sh.</p></div>`);
+await card('c08_how.png', `<div class="pad"><h2>A ward is not a drawing. It is a real Kiro hook.</h2><div class="grid"><div><p class="lbl">.kiro/hooks/poltergeist-wards.json (written by poltergeist init)</p><pre style="font-size:19px">${esc(hook)}</pre></div><div><p class="lbl">one hook event, as the collector logged it</p><pre style="font-size:19px">${esc(JSON.stringify(JSON.parse(evline), null, 1))}</pre><p class="lbl" style="margin-top:26px">what the agent reads when it is blocked</p><pre style="font-size:20px" class="red">${esc(blockMsg.trim())}</pre></div></div><p class="note">Every new ward is self-tested before it is saved. ${nCases} adversarial shell cases in tools/ward-acceptance.sh.</p></div>`);
 // 5) Kiro depth: real files and a real MCP answer
 const req = sh('grep', ['-m', '6', '^### Requirement', '.kiro/specs/poltergeist/requirements.md']);
 const steering = fs.readdirSync(path.join(ROOT, '.kiro/steering')).join('\n'); const hooks = fs.readdirSync(path.join(ROOT, '.kiro/hooks')).join('\n');
 const mcp = sh('node', ['/tmp/film-cards/mcp.mjs']).split('\n').slice(0, 18).join('\n');
-const agent = read('.kiro/agents/exorcist.json', 12);
-const props = sh('grep', ['-h', '-m', '4', 'fc.assert', 'packages/ward/src/index.test.ts', 'packages/compiler/src/index.test.ts', 'packages/reducer/src/index.test.ts']).split('\n').slice(0, 6).join('\n');
+const agentJ = JSON.parse(read('.kiro/agents/exorcist.json')); const agent = JSON.stringify({ name: agentJ.name, description: agentJ.description, tools: agentJ.tools, includeMcpJson: agentJ.includeMcpJson }, null, 1);
+const props = sh('bash', ['-c', "grep -rhoE \"it\\\\(['\\\"][^'\\\"]*[Pp]roperty[^'\\\"]*\" packages/*/src/*.test.ts apps/viewer/src/lib/*.test.ts | sed -E \"s/^it\\\\(['\\\"]//\" | head -7"]);
 const power = sh('find', ['power', '-maxdepth', '3', '-type', 'f']).split('\n').sort().join('\n');
 await card('c09_kiro.png', `<div class="pad" style="padding:60px 90px"><h2>Built with Kiro</h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:24px">
 <div><p class="lbl">Spec (spec mode): requirements</p><pre style="font-size:17px">${esc(req)}…25 requirements</pre></div>
@@ -62,7 +66,7 @@ await card('c09_kiro.png', `<div class="pad" style="padding:60px 90px"><h2>Built
 <div><p class="lbl">Hooks (recorded and guarded the build)</p><pre style="font-size:17px">${esc(hooks)}</pre></div>
 <div><p class="lbl">MCP "Medium": who_touched(deploy/…)</p><pre style="font-size:14px">${esc(mcp)}</pre></div>
 <div><p class="lbl">Custom agent: Exorcist</p><pre style="font-size:14px">${esc(agent)}</pre></div>
-<div><p class="lbl">Property tests (fast-check) and the power</p><pre style="font-size:14px">${esc(props)}</pre><pre style="font-size:15px;margin-top:12px">${esc(power)}</pre></div></div></div>`);
+<div><p class="lbl">Property tests (fast-check) and the power</p><pre style="font-size:15px">${esc(props)}</pre><pre style="font-size:15px;margin-top:12px">${esc(power)}</pre></div></div></div>`);
 await card('c10_end.png', `<div class="moon"></div><div class="pad" style="position:relative;top:230px"><h1 style="font-size:96px">Poltergeist</h1><div class="sub">poltergeist-kiroween26.web.app</div><div class="sub" style="margin-top:14px">github.com/maestrosatyam/Devpost-Kiroween-2026 · MIT</div><p class="note" style="margin-top:60px">Real Kiro CLI sessions, recorded live. Narration: synthetic voice (text-to-speech).<br>The approval click in this recording was scripted on the owner's behalf.</p></div>`);
 // 6) the 9-agent replay, screencast
 await page.goto(URL_, { waitUntil: 'networkidle' }); await page.waitForTimeout(2000);
